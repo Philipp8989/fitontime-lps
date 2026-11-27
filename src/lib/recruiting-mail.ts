@@ -7,6 +7,7 @@
 // From-Adresse auf GMAIL_USER um, wenn job@ dort kein verifizierter "Senden als"-
 // Alias ist. Fuer sauberen Versand eigene job@-SMTP-Creds via RECRUITING_MAIL_*.
 import nodemailer from 'nodemailer';
+import { RUNDE } from './bewerberrunde';
 
 const ABSENDER = 'job@fitontime.ch';
 const ABSENDER_NAME = 'Fit on Time';
@@ -43,6 +44,27 @@ Ich freue mich und wünsche dir noch einen schönen Abend.
 
 Liebe Grüsse
 Fabian`,
+  },
+  // ENTWURF 27.11.2026, von Filip freizugeben. Einladung zur Bewerberrunde, Termin und Link aus lib/bewerberrunde.ts.
+  'recruiting-sales-career': {
+    betreff: `Deine Einladung zur Bewerberrunde am ${RUNDE.datumText}`,
+    text: `Hallo {vorname}
+
+Danke für deine Bewerbung zum Sales Career Program von Fit on Time und für deine ausführlichen Antworten. Wir lesen jede davon.
+
+Hier ist deine Einladung zur Bewerberrunde:
+
+${RUNDE.datumText}, ${RUNDE.zeitText}, online per Zoom
+Link: ${RUNDE.link}
+In den Kalender: ${RUNDE.icsUrl}
+
+Ich stelle dir dort das Programm vor, zeige dir, wie wir im Vertrieb arbeiten, und beantworte deine Fragen. Danach entscheidest du, ob du weiter willst.
+
+Falls du an diesem Termin nicht kannst, antworte kurz auf diese Mail.
+
+Liebe Grüsse
+Filip
+Fit on Time`,
   },
   // ENTWURF (Fabian hat keine Admin-Vorlage geliefert) — vor Live von Fabian freigeben lassen.
   'recruiting-admin': {

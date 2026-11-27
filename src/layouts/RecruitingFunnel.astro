@@ -14,8 +14,20 @@ export interface QuizQuestion {
   bottomNote?: string;
 }
 
+// Offene Frage mit Freitext (Assessment). Antwort landet in state.answers[id] wie beim Quiz.
+export interface TextQuestion {
+  id: 't1' | 't2' | 't3' | 't4';
+  title: string;
+  subtitle?: string;
+  placeholder?: string;
+  minLength: number;            // Weiter-Button erst ab dieser Zeichenzahl
+  maxLength?: number;           // Default 2000, gleiche Grenze wie in der API
+  cta: string;
+  caseBox?: { label: string; body: string }; // Fallbeschreibung ueber dem Textfeld
+}
+
 export interface FunnelStep {
-  kind: 'job' | 'benefits' | 'quiz' | 'form' | 'thanks';
+  kind: 'job' | 'benefits' | 'quiz' | 'text' | 'form' | 'thanks';
   // Job-Step
   jobTitle?: string;
   jobEyebrow?: string;          // Kicker ueber der H1
@@ -40,6 +52,8 @@ export interface FunnelStep {
   // Quiz-Step
   quiz?: QuizQuestion;
   benefitBox?: { title: string; subtitle: string; body: string };
+  // Text-Step
+  text?: TextQuestion;
   // Form
   formTitle?: string;
   formSubtitle?: string;
@@ -49,6 +63,7 @@ export interface FunnelStep {
   thanksBody?: string;
   thanksHomeUrl?: string;
   thanksSteps?: { title: string; text: string }[];
+  thanksLinks?: { label: string; href: string; primary?: boolean; download?: boolean }[];
 }
 
 export interface Props {
@@ -62,6 +77,8 @@ export interface Props {
 }
 
 const { slug, funnelName, pageTitle, steps, extraSection, locationBadge } = Astro.props;
+// Funnel mit Freitext-Schritten: "Frage X von 3" passt dort nicht, die Fortschrittsleiste zaehlt alle Fragen
+const hasTextSteps = steps.some((s) => s.kind === 'text');
 
 const PIXEL_ID = (import.meta.env.PUBLIC_META_PIXEL_ID || '').trim();
 const HYROS_ID = (import.meta.env.PUBLIC_HYROS_ID || '').trim();
@@ -288,6 +305,19 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
       .next-steps li span { font-size: 14.5px; color: var(--text-2); line-height: 1.5; }
       .next-steps li span strong { color: var(--text); display: block; margin-bottom: 2px; }
 
+      /* Freitext-Schritt (Assessment) */
+      .text-q { max-width: 600px; margin: 18px auto 0; }
+      .text-q textarea { display: block; width: 100%; min-height: 190px; padding: 15px 18px; font: inherit; font-size: 16px; line-height: 1.55; color: var(--text); background: #fff; border: 2px solid var(--border); border-radius: var(--r); resize: vertical; transition: border-color .15s, box-shadow .15s; }
+      .text-q textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .text-q .counter { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-3); margin-top: 7px; font-variant-numeric: tabular-nums; }
+      .text-q .counter.ok { color: var(--ok); }
+      .case-box { max-width: 600px; margin: 20px auto 0; padding: 18px 20px; background: var(--surface); border-left: 4px solid var(--accent); border-radius: 6px; }
+      .case-box .label { font-size: 13px; font-weight: 600; color: var(--accent-dark); margin-bottom: 6px; }
+      .case-box p { font-size: 16px; color: var(--text); line-height: 1.55; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      .thanks-links { display: grid; gap: 10px; max-width: 420px; margin: 22px auto 0; }
+      .thanks-links .btn { display: block; text-align: center; text-decoration: none; }
+
       footer { padding: 32px 16px 40px; text-align: center; color: var(--text-3); font-size: 12px; }
       footer a { color: var(--text-3); margin: 0 6px; text-decoration: underline; }
     </style>
@@ -438,7 +468,7 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
 
             {step.kind === 'quiz' && step.quiz && (
               <>
-                <p class="lead">Frage {step.quiz.id === 'q1' ? '1' : step.quiz.id === 'q2' ? '2' : '3'} von 3</p>
+                {!hasTextSteps && <p class="lead">Frage {step.quiz.id === 'q1' ? '1' : step.quiz.id === 'q2' ? '2' : '3'} von 3</p>}
                 <h2>{step.quiz.title}</h2>
                 {step.quiz.subtitle && <p class="lead">{step.quiz.subtitle}</p>}
                 <div class={`answers${step.quiz.type === 'single' ? ' cols' : ''}${step.quiz.type === 'binary' ? ' binary' : ''}${step.quiz.type === 'multi' ? ' multi' : ''}`} data-quiz-id={step.quiz.id} data-quiz-type={step.quiz.type}>
@@ -461,6 +491,31 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
                     <p>{step.benefitBox.body}</p>
                   </div>
                 )}
+              </>
+            )}
+
+            {step.kind === 'text' && step.text && (
+              <>
+                <h2>{step.text.title}</h2>
+                {step.text.subtitle && <p class="lead">{step.text.subtitle}</p>}
+                {step.text.caseBox && (
+                  <div class="case-box">
+                    <div class="label">{step.text.caseBox.label}</div>
+                    <p>{step.text.caseBox.body}</p>
+                  </div>
+                )}
+                <div class="text-q">
+                  <label class="sr-only" for={`txt-${step.text.id}`}>{step.text.title}</label>
+                  <textarea
+                    id={`txt-${step.text.id}`}
+                    data-text-id={step.text.id}
+                    data-min={step.text.minLength}
+                    maxlength={step.text.maxLength || 2000}
+                    placeholder={step.text.placeholder || 'Schreib hier in deinen eigenen Worten.'}
+                  ></textarea>
+                  <div class="counter" data-counter={step.text.id} aria-live="polite"></div>
+                </div>
+                <button class="btn btn-block" type="button" data-action="text-submit" data-text-id={step.text.id} disabled>{step.text.cta}</button>
               </>
             )}
 
@@ -502,6 +557,13 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
                 ) : (
                   <p>Bis bald 👋</p>
                 )}
+                {step.thanksLinks && (
+                  <div class="thanks-links">
+                    {step.thanksLinks.map((l) => (
+                      <a class={`btn${l.primary ? '' : ' btn-secondary'}`} href={l.href} target={l.download ? undefined : '_blank'} rel={l.download ? undefined : 'noopener'} download={l.download ? '' : undefined}>{l.label}</a>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </section>
@@ -533,7 +595,9 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
       const STATE_KEY = `fot_recruiting_${slug}_state`;
       const SESSION_KEY = 'fot_session';
       const stepsEls = Array.from(document.querySelectorAll('.step'));
-      const totalQuizSteps = stepsEls.filter((s) => s.dataset.kind === 'quiz').length;
+      // Fortschritt zaehlt Klickfragen und Freitextfragen gleich
+      const isQuestion = (s) => s.dataset.kind === 'quiz' || s.dataset.kind === 'text';
+      const totalQuizSteps = stepsEls.filter(isQuestion).length;
 
       const state = JSON.parse(sessionStorage.getItem(STATE_KEY) || '{"step":0,"answers":{}}');
       let session = sessionStorage.getItem(SESSION_KEY);
@@ -570,14 +634,14 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
         const kind = current?.dataset.kind;
 
         // Progress nur in Quiz-Steps
-        const showProg = kind === 'quiz';
+        const showProg = kind === 'quiz' || kind === 'text';
         const prog = document.getElementById('progress');
         const lbl = document.getElementById('progressLabel');
         prog.hidden = !showProg;
         lbl.hidden = !showProg;
         if (showProg) {
           // Quiz-Step-Index ermitteln (1-basiert)
-          const quizIndex = stepsEls.slice(0, i + 1).filter((s) => s.dataset.kind === 'quiz').length;
+          const quizIndex = stepsEls.slice(0, i + 1).filter(isQuestion).length;
           const pct = Math.round((quizIndex / totalQuizSteps) * 100);
           document.getElementById('progressFill').style.width = pct + '%';
           lbl.textContent = `Schritt ${quizIndex} von ${totalQuizSteps}`;
@@ -711,6 +775,43 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
           track('quiz_answer', { key: quizId, value: val });
           next();
         });
+      });
+
+      // Freitext-Fragen: Zaehler, Weiter erst ab Mindestlaenge, Entwurf bleibt im Session-State
+      document.querySelectorAll('textarea[data-text-id]').forEach((ta) => {
+        const id = ta.dataset.textId;
+        const min = Number(ta.dataset.min) || 0;
+        const btn = document.querySelector(`[data-action="text-submit"][data-text-id="${id}"]`);
+        const counter = document.querySelector(`[data-counter="${id}"]`);
+        if (typeof state.answers[id] === 'string') ta.value = state.answers[id];
+        const sync = () => {
+          const n = ta.value.trim().length;
+          const ok = n >= min;
+          if (btn) btn.disabled = !ok;
+          if (counter) {
+            counter.classList.toggle('ok', ok);
+            counter.textContent = ok
+              ? `${n} Zeichen, passt`
+              : `${n} von mindestens ${min} Zeichen`;
+          }
+        };
+        ta.addEventListener('input', () => {
+          state.answers[id] = ta.value;
+          saveState();
+          sync();
+        });
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const n = ta.value.trim().length;
+            if (n < min) return;
+            state.answers[id] = ta.value.trim();
+            saveState();
+            // Nur die Laenge tracken, der Text selbst gehoert nicht ins Tracking
+            track('quiz_answer', { key: id, value_length: n });
+            next();
+          });
+        }
+        sync();
       });
 
       // Telefonnummer saeubern (Buchstaben raus, 0 -> +41, + bleibt)

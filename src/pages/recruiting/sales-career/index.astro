@@ -1,0 +1,274 @@
+---
+// Recruiting-Funnel: Sales Career Program (Vertrieb), Arbeitsort Frauenfeld TG.
+// Auftrag Filip 27.11.2026: statt Infomappe eine Seite, statt 1:1 Calls eine Bewerberrunde per Zoom.
+// Vorher ein Assessment mit Freitext und einem Fall, damit Filip vor der Runde sieht, wer wie denkt.
+// Fakten nur aus scbewerbung belegt (Leads, Büro, Training, Fixum plus Provision, Setter zu Closer).
+// Kein scharfes s (Schweiz).
+import RecruitingFunnel from '../../../layouts/RecruitingFunnel.astro';
+import { RUNDE, rundeGoogleCalUrl } from '../../../lib/bewerberrunde';
+
+// ── ZAHLEN-SLOTS (gleiche Werte wie scbewerbung, 28.07.) ─────────────────────
+const LEADS_PRO_TAG = '50 bis 100';
+const LEADS_PRO_WOCHE = '300 bis 400';
+const BUERO_QM = '300+ m²';
+// ── PROGRAMM-SLOTS ──────────────────────────────────────────────────────────
+// abkürzung: Platzhalter bis Filip liefert (Ablauf, Dauer, Inhalte der Ausbildung). Bis dahin neutral.
+const PROGRAMM_ABLAUF = 'Wie das Programm genau aufgebaut ist und wie lange es dauert, zeigt dir Filip in der Bewerberrunde.';
+// abkürzung: Platzhalter bis Filip liefert (Karriereweg mit Stufen und Zeitpunkten). Bis dahin nur die belegte Reihenfolge.
+const KARRIEREWEG = 'Setter, dann Closer, dann Teamlead. Wir besetzen zuerst intern, weil wir gerade erweitern.';
+// ────────────────────────────────────────────────────────────────────────────
+
+const RUNDE_KURZ = `${RUNDE.datumText}, ${RUNDE.zeitText}`;
+
+const steps = [
+  // Step 0: Opportunity + Ablauf der Bewerbung
+  {
+    kind: 'job',
+    jobPill: 'Kein Lebenslauf. Dafür ehrliche Antworten in deinen eigenen Worten.',
+    jobEyebrow: 'Sales Career Program bei Fit on Time',
+    jobTitle: 'Sales Career Program: Vertrieb lernen in Frauenfeld',
+    jobIntro: `Du lernst Verkaufen dort, wo jeden Tag ${LEADS_PRO_TAG} neue Anfragen reinkommen. Du telefonierst mit Menschen, die sich selbst bei uns eingetragen haben, und wirst Woche für Woche besser. Mit Erfahrung oder als Quereinstieg.`,
+    jobMeta: [
+      { icon: '🕑', text: 'Vollzeit, ab sofort' },
+      { icon: '💰', text: 'Fixum plus Provision ohne Deckel' },
+    ],
+    proofBar: [
+      { value: '4.000+', label: 'betreute Kundinnen' },
+      { value: LEADS_PRO_TAG, label: 'frische Leads pro Tag' },
+      { value: BUERO_QM, label: 'Büro in Frauenfeld' },
+      { value: '0', label: 'Kaltakquise' },
+    ],
+    jobHook: {
+      title: 'Klingt nach dir?',
+      primary: { label: 'Ja, zeig mir das Programm', emoji: '🚀' },
+      secondary: { label: 'Erst mehr erfahren', emoji: '🔍' },
+    },
+    sectionsTitle: 'So läuft das Programm:',
+    jobSections: [
+      {
+        emoji: '📞',
+        heading: 'Du lernst an echten Gesprächen',
+        lines: [
+          `${LEADS_PRO_WOCHE} Leads pro Woche aus unserer eigenen Werbung. Keine Kaltakquise, keine gekauften Listen. Du übst nicht an Fantasiekunden, sondern an Menschen, die mit uns reden wollen.`,
+        ],
+      },
+      {
+        emoji: '🧠',
+        heading: 'Du trainierst jede Woche',
+        lines: [
+          'Roleplays, Gesprächsanalysen und Coaching direkt mit der Vertriebsleitung. Wir hören uns deine Calls gemeinsam an und machen sie besser.',
+          PROGRAMM_ABLAUF,
+        ],
+      },
+      {
+        emoji: '📈',
+        heading: 'Dein Weg ist vorgezeichnet',
+        lines: [KARRIEREWEG],
+      },
+      {
+        emoji: '🏢',
+        heading: 'Ihr sitzt zusammen in Frauenfeld',
+        lines: [
+          `${BUERO_QM} Büro, fünf Gehminuten vom Bahnhof. Nach einem schwierigen Call drehst du dich um und bekommst sofort Feedback.`,
+        ],
+      },
+      {
+        emoji: '📝',
+        heading: 'So bewirbst du dich',
+        lines: [
+          `Erst beantwortest du hier ein paar Fragen und löst einen kurzen Fall aus dem Alltag am Telefon. Danach bist du zur Bewerberrunde per Zoom eingeladen: ${RUNDE_KURZ}. Wer danach weiter will, kommt zum Gespräch und Roleplay nach Frauenfeld.`,
+        ],
+      },
+    ],
+    fitTitle: 'Bevor du startest',
+    fitLists: [
+      {
+        tone: 'yes',
+        title: '✅ Das passt, wenn du',
+        items: [
+          'in oder um Frauenfeld wohnst oder bereit bist, täglich zu pendeln',
+          'Verkaufen als Handwerk lernen willst, das man trainieren kann',
+          'lieber an einer Zahl gemessen wirst als an Anwesenheit',
+          'Feedback zu deinen Calls willst, auch wenn es unbequem ist',
+        ],
+      },
+      {
+        tone: 'no',
+        title: '❌ Das passt nicht, wenn du',
+        items: [
+          'nur remote arbeiten willst',
+          'ein paar Calls nebenbei machen möchtest',
+          'ein festes Gehalt ohne Leistungsbezug suchst',
+          'keine Lust hast, ein paar Fragen ausführlich zu beantworten',
+        ],
+      },
+    ],
+    jobLeidenschaftTitle: 'Worum es hier wirklich geht 🔥',
+    jobLeidenschaftBody:
+      'Über 4.000 Kundinnen haben mit uns bereits ihre Energie, ihre Gesundheit und ihr Selbstvertrauen zurückgeholt.\nDein Gespräch ist der Moment, in dem sich jemand dafür entscheidet. Wir haben lieber jemanden mit Haltung, den wir zum Closer machen, als einen fertigen Closer ohne Haltung.',
+    jobCta: 'Assessment starten',
+    jobCtaSub: `Dauert etwa 10 Minuten. Danach bist du zur Bewerberrunde am ${RUNDE.datumText} eingeladen.`,
+  },
+  // Step 1: Was du bekommst
+  {
+    kind: 'benefits',
+    benefitsTitle: 'Was du bei uns bekommst 👋',
+    benefitsList: [
+      {
+        emoji: '💸',
+        heading: 'Fixum plus ungedeckelte Provision:',
+        text: 'Ein festes Grundgehalt und darauf Provision ohne Deckel. Die Zahlen bekommst du im persönlichen Gespräch.',
+      },
+      {
+        emoji: '📞',
+        heading: 'Leads kommen zu dir:',
+        text: `${LEADS_PRO_TAG} frische Leads pro Tag aus eigener Werbung. Du suchst keine Leads, du führst Gespräche.`,
+      },
+      {
+        emoji: '🧠',
+        heading: 'Wöchentliches Sales-Training:',
+        text: 'Roleplays, Call-Analysen und Coaching direkt mit der Vertriebsleitung.',
+      },
+      {
+        emoji: '🚀',
+        heading: 'Aufstieg ist eingeplant:',
+        text: 'Setter zu Closer, Closer zu Teamlead. Wir besetzen zuerst intern.',
+      },
+      {
+        emoji: '🏢',
+        heading: `${BUERO_QM} Büro in Frauenfeld:`,
+        text: 'Eigener Arbeitsplatz, gute Technik, Verpflegung. Parkplatz vorhanden.',
+      },
+    ],
+    benefitsCta: 'Weiter zum Assessment',
+  },
+  // Step 2: Qualifier Arbeitsort
+  {
+    kind: 'quiz',
+    quiz: {
+      id: 'q1',
+      type: 'single',
+      title: 'Wie sieht dein Arbeitsweg nach Frauenfeld aus?',
+      subtitle: '(Gearbeitet wird gemeinsam in unserem Büro in Frauenfeld)',
+      cta: 'Weiter',
+      options: [
+        { value: 'vor_ort', label: 'Ich wohne in Frauenfeld oder in der Nähe', emoji: '🏠' },
+        { value: 'pendeln', label: 'Ich pendle gern täglich hierher', emoji: '🚆' },
+        { value: 'umzug', label: 'Ich würde für die Stelle umziehen', emoji: '📦' },
+        { value: 'unklar', label: 'Frauenfeld wäre für mich schwierig', emoji: '🤔' },
+      ],
+      bottomNote: 'Wir fragen das offen, weil wir niemandem die Zeit stehlen wollen.',
+    },
+  },
+  // Step 3: Qualifier Pensum
+  {
+    kind: 'quiz',
+    quiz: {
+      id: 'q2',
+      type: 'single',
+      title: 'Suchst du eine Vollzeitstelle?',
+      cta: 'Weiter',
+      options: [
+        { value: 'vollzeit_sofort', label: 'Ja, Vollzeit und ab sofort', emoji: '⚡' },
+        { value: 'vollzeit_frist', label: 'Ja, Vollzeit nach meiner Kündigungsfrist', emoji: '📅' },
+        { value: 'teilzeit', label: 'Eher Teilzeit oder nebenbei', emoji: '⏳' },
+      ],
+    },
+  },
+  // Step 4: Qualifier Termin Bewerberrunde
+  {
+    kind: 'quiz',
+    quiz: {
+      id: 'q3',
+      type: 'single',
+      title: `Bist du am ${RUNDE.datumText} um ${RUNDE.zeitText} bei der Bewerberrunde dabei?`,
+      subtitle: '(Online per Zoom)',
+      cta: 'Weiter',
+      options: [
+        { value: 'runde_ja', label: 'Ja, ich bin dabei', emoji: '✅' },
+        { value: 'runde_spaeter', label: 'Da kann ich nicht, aber bei einem späteren Termin', emoji: '🗓️' },
+      ],
+    },
+  },
+  // Step 5: Freitext Motivation
+  {
+    kind: 'text',
+    text: {
+      id: 't1',
+      title: 'Warum willst du in den Vertrieb?',
+      subtitle: 'Kein Bewerbungsdeutsch. Schreib so, wie du es einem Freund erzählen würdest.',
+      placeholder: 'Ich will in den Vertrieb, weil ...',
+      minLength: 80,
+      cta: 'Weiter',
+    },
+  },
+  // Step 6: Freitext Beispiel
+  {
+    kind: 'text',
+    text: {
+      id: 't2',
+      title: 'Erzähl von einem Moment, in dem du jemanden überzeugt hast.',
+      subtitle: 'Was war die Situation, was hast du gesagt, wie ging es aus? Es muss nichts mit Verkauf zu tun haben.',
+      minLength: 120,
+      cta: 'Weiter',
+    },
+  },
+  // Step 7: Freitext Umgang mit Nein
+  {
+    kind: 'text',
+    text: {
+      id: 't3',
+      title: 'Wie gehst du mit einem Nein um?',
+      subtitle: 'Am Telefon hörst du es jeden Tag. Was machst du im Gespräch, und was machst du danach?',
+      minLength: 80,
+      cta: 'Weiter',
+    },
+  },
+  // Step 8: Der Fall
+  {
+    kind: 'text',
+    text: {
+      id: 't4',
+      title: 'Dein Fall',
+      subtitle: 'Schreib auf, was du ihr antwortest. So, wie du es am Telefon sagen würdest.',
+      caseBox: {
+        label: 'Die Situation',
+        body: 'Eine Frau, 52, hat sich selbst bei uns eingetragen. Ihr seid mitten im Gespräch, es läuft gut. Dann sagt sie: «Klingt gut, aber das muss ich erst mit meinem Mann besprechen.»',
+      },
+      placeholder: 'Ich würde sagen: ...',
+      minLength: 120,
+      cta: 'Antwort abschicken und weiter',
+    },
+  },
+  // Step 9: Kontakt
+  {
+    kind: 'form',
+    formTitle: 'Fast geschafft 💛',
+    formSubtitle: 'Wohin dürfen wir dir die Einladung zur Bewerberrunde schicken?',
+    formCta: 'Bewerbung absenden',
+  },
+  // Step 10: Danke mit Einladung
+  {
+    kind: 'thanks',
+    thanksTitle: 'Du bist zur Bewerberrunde eingeladen',
+    thanksBody: `${RUNDE_KURZ}, online per Zoom. Die Einladung mit Link bekommst du auch per Mail. Kannst du an diesem Termin nicht, antworte einfach auf die Mail.`,
+    thanksSteps: [
+      { title: 'Bewerberrunde per Zoom. ', text: 'Filip stellt dir das Programm vor und beantwortet deine Fragen.' },
+      { title: 'Gespräch im Büro in Frauenfeld. ', text: 'Du siehst den Arbeitsplatz und lernst das Team kennen.' },
+      { title: 'Ein Roleplay. ', text: 'Ein echtes Verkaufsgespräch, gemeinsam ausgewertet. Danach wissen wir beide Bescheid.' },
+    ],
+    thanksLinks: [
+      { label: 'Zur Bewerberrunde auf Zoom', href: RUNDE.link, primary: true },
+      { label: 'In Apple oder Outlook Kalender eintragen', href: '/api/bewerberrunde.ics', download: true },
+      { label: 'In Google Kalender eintragen', href: rundeGoogleCalUrl() },
+    ],
+  },
+];
+---
+<RecruitingFunnel
+  slug="recruiting-sales-career"
+  funnelName="Sales Career Program"
+  pageTitle="Sales Career Program in Frauenfeld | Fit on Time"
+  locationBadge="Frauenfeld TG · Bewerberrunde 8. Dezember"
+  steps={steps}
+/>

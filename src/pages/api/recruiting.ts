@@ -20,7 +20,23 @@ const FUNNEL_LABELS: Record<string, string> = {
   'recruiting-admin': 'Sachbearbeiter Administration',
   'recruiting-kundenbetreuung': 'Coach Ernährung/Bewegung/Mindset',
   'recruiting-scbewerbung': 'Setter / Closer',
+  'recruiting-sales-career': 'Sales Career Program',
 };
+
+// Freitext-Antworten (Assessment, bisher nur Sales Career Program): Label je Feld fuer Sheet und monday.
+const TEXT_FELDER: { id: 't1' | 't2' | 't3' | 't4'; label: string }[] = [
+  { id: 't1', label: 'Warum Vertrieb' },
+  { id: 't2', label: 'Beispiel Ueberzeugen' },
+  { id: 't3', label: 'Umgang mit Nein' },
+  { id: 't4', label: 'Fall Ehemann' },
+];
+const TEXT_MAX = 2000;
+
+// Vertrauensgrenze: nur Strings, Steuerzeichen raus (Zeilenumbrueche bleiben), hart gekuerzt.
+function freitext(v: unknown): string {
+  if (typeof v !== 'string') return '';
+  return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, TEXT_MAX);
+}
 
 export const POST: APIRoute = async ({ request }) => {
   try {
@@ -67,10 +83,19 @@ export const POST: APIRoute = async ({ request }) => {
     const datenschutz = data.datenschutz ? 'Ja' : '';
     const funnelLabel = FUNNEL_LABELS[slug];
 
+    // Freitexte (nur vorhanden, wenn der Funnel Text-Schritte hat)
+    const texte = TEXT_FELDER.map((f) => ({ id: f.id, label: f.label, text: freitext(a[f.id]) })).filter((t) => t.text);
+
     // Sheet-Layout (HR-tauglich): Datum | Status | Stelle | Vorname | Nachname | Email | Telefon | Q1 | Q2 | Q3 | Notiz | DSGVO
     // Status startet immer auf "Neu eingegangen", HR aendert via Dropdown.
     // Notiz bleibt initial leer, HR fuellt manuell.
+    // Freitexte gehen in die Spalten M bis P, jeweils mit Label davor (die Kopfzeile kennt sie nicht).
     const row = [datum, 'Neu eingegangen', funnelLabel, vorname, nachname, data.email, data.phone, q1, q2, q3, '', datenschutz];
+    if (texte.length) row.push(...TEXT_FELDER.map((f) => {
+      const t = texte.find((x) => x.id === f.id);
+      return t ? `${f.label}: ${t.text}` : '';
+    }));
+    const lastCol = texte.length ? 'P' : 'L';
 
     const auth = new google.auth.GoogleAuth({
       credentials: {
@@ -91,7 +116,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
     const usedRows = (existing.data.values || []).length;
     const nextRow = usedRows + 1;
-    const writeRange = `${firstSheetName}!A${nextRow}:L${nextRow}`;
+    const writeRange = `${firstSheetName}!A${nextRow}:${lastCol}${nextRow}`;
 
     await sheets.spreadsheets.values.update({
       spreadsheetId: RECRUITING_SHEET_ID,
@@ -116,7 +141,8 @@ export const POST: APIRoute = async ({ request }) => {
           lp_slug: slug,
           lp_name: funnelLabel,
           is_recruiting: true,
-          quiz_answers: { q1, q2, q3 },
+          // Freitexte nur anhaengen, wenn vorhanden: bestehende Funnel senden unveraendert
+          quiz_answers: { q1, q2, q3, ...Object.fromEntries(texte.map((t) => [t.id, t.text])) },
           // Herkunft der Bewerbung (Klick-IDs + UTMs) fuer die Kanal-Auswertung im CRM.
           ...buildAttribution(data, request),
         }),
@@ -146,6 +172,7 @@ export const POST: APIRoute = async ({ request }) => {
         q1,
         q2,
         q3,
+        texte: texte.map((t) => ({ label: t.label, text: t.text })),
       });
       console.log('monday Bewerber-Karte angelegt:', m.id);
     } catch (e: any) {

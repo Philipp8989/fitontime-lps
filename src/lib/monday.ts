@@ -11,7 +11,13 @@ const VAKANZ_BY_SLUG: Record<string, string> = {
   'recruiting-kundenbetreuung': 'Betreuuer (Coach)',
   'recruiting-admin': 'Admin',
   'recruiting-scbewerbung': 'Berater (Vertrieb)',
+  'recruiting-sales-career': 'Berater (Vertrieb)',
 };
+
+// Freitext der Bewerber landet im Update, das monday als HTML zeigt: spitze Klammern und & entschaerfen
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 // Spalten-IDs im Board (einmalig per API ausgelesen, stabil).
 const COL = {
@@ -35,6 +41,7 @@ type BewerberInput = {
   q1?: string;
   q2?: string;
   q3?: string;
+  texte?: { label: string; text: string }[]; // Freitext-Antworten (Assessment), schon gekuerzt
 };
 
 async function gql(token: string, query: string, variables: Record<string, unknown>) {
@@ -111,6 +118,7 @@ export async function pushBewerberToMonday(input: BewerberInput): Promise<{ id: 
     input.q1 ? `Frage 1: ${input.q1}` : '',
     input.q2 ? `Frage 2: ${input.q2}` : '',
     input.q3 ? `Frage 3: ${input.q3}` : '',
+    ...(input.texte || []).map((t) => `${t.label}: ${escapeHtml(t.text)}`),
   ].filter(Boolean);
   if (lines.length) {
     const updQuery = `
