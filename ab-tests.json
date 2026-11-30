@@ -57,7 +57,8 @@
           "name": "Anzeigen-Versprechen, Auswahl oben"
         }
       ],
-      "status": "laeuft"
+      "status": "laeuft",
+      "start": "2026-11-30T09:00:00Z"
     },
     {
       "id": "ic-heisshunger-zuerst",
@@ -80,7 +81,8 @@
           "name": "Heisshunger-Frage zuerst"
         }
       ],
-      "status": "laeuft"
+      "status": "laeuft",
+      "start": "2026-11-30T09:00:00Z"
     },
     {
       "id": "ka-ausweis-zuerst",
@@ -103,7 +105,8 @@
           "name": "Ausweis-Frage zuerst"
         }
       ],
-      "status": "laeuft"
+      "status": "laeuft",
+      "start": "2026-11-30T09:00:00Z"
     },
     {
       "id": "fc-kurzform",
@@ -127,7 +130,8 @@
         }
       ],
       "status": "gestoppt",
-      "notiz": "Gestoppt 30.11.2026: figur-check bekommt keine Werbung mehr."
+      "notiz": "Gestoppt 30.11.2026: figur-check bekommt keine Werbung mehr.",
+      "start": "2026-11-30T09:00:00Z"
     },
     {
       "id": "ek-frage-zuerst",
@@ -150,7 +154,8 @@
           "name": "Frage 1 sofort"
         }
       ],
-      "status": "laeuft"
+      "status": "laeuft",
+      "start": "2026-11-30T09:00:00Z"
     },
     {
       "id": "kr-kundin-vor-formular",
