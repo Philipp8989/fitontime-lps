@@ -31,9 +31,10 @@
           "erg-b": "b"
         }
       },
-      "status": "laeuft",
+      "status": "beendet",
       "start": "2026-11-25T19:45:56Z",
-      "notiz": "Zuteilung läuft seit 24.11.2026 (50 zu 50 im Browser). Gezählt wird ab dem Deploy am 25.11.2026, weil Termine vorher nicht je Variante gemeldet wurden. Termine kommen von der Bestätigungsseite /koerper-report/gebucht, Sales folgen über den Montags-Abgleich."
+      "notiz": "Zuteilung läuft seit 24.11.2026 (50 zu 50 im Browser). Gezählt wird ab dem Deploy am 25.11.2026, weil Termine vorher nicht je Variante gemeldet wurden. Termine kommen von der Bestätigungsseite /koerper-report/gebucht, Sales folgen über den Montags-Abgleich.",
+      "gewinner": "a"
     },
     {
       "id": "bf-auswahl-oben",
@@ -56,7 +57,7 @@
           "name": "Anzeigen-Versprechen, Auswahl oben"
         }
       ],
-      "status": "geplant"
+      "status": "laeuft"
     },
     {
       "id": "ic-heisshunger-zuerst",
@@ -79,7 +80,7 @@
           "name": "Heisshunger-Frage zuerst"
         }
       ],
-      "status": "geplant"
+      "status": "laeuft"
     },
     {
       "id": "ka-ausweis-zuerst",
@@ -102,7 +103,7 @@
           "name": "Ausweis-Frage zuerst"
         }
       ],
-      "status": "geplant"
+      "status": "laeuft"
     },
     {
       "id": "fc-kurzform",
@@ -125,7 +126,8 @@
           "name": "Kurzes Formular"
         }
       ],
-      "status": "geplant"
+      "status": "gestoppt",
+      "notiz": "Gestoppt 30.11.2026: figur-check bekommt keine Werbung mehr."
     },
     {
       "id": "ek-frage-zuerst",
@@ -146,6 +148,52 @@
         {
           "id": "b",
           "name": "Frage 1 sofort"
+        }
+      ],
+      "status": "laeuft"
+    },
+    {
+      "id": "kr-kundin-vor-formular",
+      "lp_slug": "koerper-report",
+      "name": "Eine Kundin wie du direkt über dem Formular",
+      "hypothese": "Die Seite schafft 8,9 % Leads pro Besucher, der erste Bildschirm trägt also. Die letzte Hürde ist das Formular nach 7 Fragen, und dort steht heute nur ein allgemeiner Satz plus '2.847+ zufriedene Teilnehmerinnen'. Sieht die Besucherin in dem Moment eine echte Kundin mit ihren eigenen Angaben (Alter, Grösse, Gewicht) und deren Ergebnis in Kilo, glaubt sie, dass es bei ihr auch geht, und trägt sich öfter ein.",
+      "aenderung": "Variante b: Im Formular-Schritt zwischen Unterzeile und Feldern ein Block 'Eine Kundin wie du, 44 Jahre, 1,68 m · 73,5 kg → 64,1 kg (−9,4 kg) · Eine von 15 Kundinnen mit ähnlichen Angaben wie du. Die Hälfte hat mindestens 7,9 kg abgenommen.' plus Hinweis 'Echte Kundinnen, ohne Namen. Kein Ergebnis ist ein Versprechen.' Auswahl wie auf /koerper-report/ergebnis (q5, q3, q4, unter 8 Treffern gröber, Median unter 4 kg: Block aus, dann sieht b aus wie a). Startseite, Quiz, Felder, Absenden, Weiterleitung und Tracking gleich.",
+      "muster": "PAT-2026-04-30-TRUST-001 (Testimonials mit Zahl), Daten aus Fabians Kundinnenliste (src/data/kundinnen-erfolge.json, live auf /ergebnis seit 26.11.2026), Käuferwort 'ich mache alles richtig, und es passiert nichts' (rund 25 von 33 Closings)",
+      "risiko": "Geht die Masse vor dem Formular verloren (Start oder Quiz), ändert ein Beweis am Formular die Quote nicht. Dazu verlor der persönliche Befund vor dem Kalender (kr-buchung-befund) schon einmal.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Kundin wie du vor dem Formular"
+        }
+      ],
+      "status": "geplant"
+    },
+    {
+      "id": "aw-esstag-zuerst",
+      "lp_slug": "abnehm-auswertung",
+      "name": "Esstag-Frage aus der Anzeige als Frage 1 im ersten Bildschirm",
+      "hypothese": "Vier von sechs laufenden Anzeigen (AW3 Kühlschrank, AW8 Chat, AW9 Suche, AW10 5 Zeichen) versprechen eine Antwort auf 'wenig gegessen und trotzdem nicht abgenommen'. A zeigt im ersten Bildschirm nur den Produktnamen und einen Start-Knopf, die Esstag-Frage kommt erst als Frage 5. Steht die Esstag-Frage mit der Antwort 'Tagsüber wenig, abends dafür mehr' sofort antippbar im ersten Bildschirm, starten mehr Besucherinnen das Quiz und es entstehen mehr Leads pro Besucher.",
+      "aenderung": "Variante b: Label 'Abnehm-Auswertung · 2 Minuten · kostenlos', H1 'Finde heraus, was dich beim Abnehmen bremst.', Einleitung auf zwei Sätze gekürzt, Start-Knopf und Vorschau-Blatt im ersten Bildschirm ersetzt durch 'Frage 1 von 9: Wie sieht ein normaler Esstag bei dir aus?' mit den vier Antworten (Handy ohne Rahmen, alle vier über dem Rand). Ein Tipp startet das Quiz mit dieser Antwort samt Coach-Rückmeldung. Reihenfolge danach: Ziel, seit wann, probiert, Verlauf, Alltag, Hürde, Alter, Grund. Antwortfelder q1 bis q9 (HubSpot-Notiz, Sheet), Formular, Danke-Seite, Beweis-Block und Tracking bleiben gleich.",
+      "muster": "PAT-2026-04-30-FLOW-001 (Frage statt Start-Knopf), eigener FoT-Beleg figur-check 17.06.2026 (Quiz direkt schlug Text-Seite auf Leads), Antwort A ist der Hook der Anzeigen AW3, AW8, AW9, AW10",
+      "risiko": "Wer über AW1 oder AW7 (schon alles probiert, Bewertungen) kommt, findet seinen Hook nicht in einer Ernährungsfrage, und ohne die Vorschau 'So sieht deine Auswertung aus' fehlt die Antwort auf 'was bekomme ich dafür', sodass mehr Frauen anfangen, aber vor dem Formular abspringen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Esstag-Frage zuerst"
         }
       ],
       "status": "geplant"

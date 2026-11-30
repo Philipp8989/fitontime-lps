@@ -19,6 +19,9 @@ import ProofPaare from '../../components/ProofPaare.astro';
 import { abZuteilen } from '../../lib/ab';
 
 const ab = await abZuteilen(Astro, 'abnehm-auswertung');
+// A/B aw-esstag-zuerst: b zeigt die Esstag-Frage (Hook von AW3, AW8, AW9, AW10) als Frage 1 im ersten Bildschirm.
+// Antwortfelder bleiben q1 bis q9 wie in A (HubSpot-Notiz), nur die Reihenfolge im Quiz ändert sich.
+const b = ab?.variant === 'b';
 const SLUG = 'abnehm-auswertung';
 const LP_NAME = 'Abnehm-Auswertung (Termin-Funnel, Brief)';
 
@@ -89,6 +92,9 @@ const FRAGEN = [
   ] },
 ];
 const N = FRAGEN.length;
+// Anzeige-Reihenfolge: a wie im Setting-Skript, b mit Esstag (Index 4) zuerst
+const ORDER = b ? [4, 0, 1, 2, 3, 5, 6, 7, 8] : FRAGEN.map((_, i) => i);
+const ESSTAG = FRAGEN[4];
 
 // Einwände aus den Setting-Calls und dem Setting-Skript ("Was kostet mich das", "Ich bin mir nicht so sicher", "keine Zeit")
 const EINWAENDE = [
@@ -136,6 +142,17 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
     .au-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
     .au-start { margin-top: 1.6rem; }
     .au-beleg { font-size: 0.86rem; color: var(--ink-soft); margin-top: 1rem; }
+    /* Variante b: Frage 1 im ersten Bildschirm, Rahmen vom Vorschau-Blatt */
+    .au-hero--b { padding-top: 1rem; gap: 1.1rem; }
+    .au-hero--b h1 { font-size: clamp(2.2rem, 7.6vw, 4.75rem); margin: 0.5rem 0 0.6rem; }
+    .au-gate h2 { font-size: clamp(1.45rem, 4.4vw, 1.9rem); margin: 0.3rem 0 0.6rem; text-wrap: balance; }
+    .au-gate .au-opt { padding: 0.8rem 0.25rem; font-size: 1rem; }
+    /* Handy: ohne Rahmen, damit alle vier Antworten über dem Rand liegen */
+    @media (max-width: 59.99rem) {
+      .au-gate.au-blatt { background: none; border: 0; padding: 0; box-shadow: none; }
+      .au-gate .au-blatt-innen { border: 0; padding: 0; }
+    }
+    @media (min-width: 60rem) { .au-gate .au-opts { border-bottom: 0; } }
 
     /* Vorschau-Blatt */
     .au-blatt { background: var(--cream-bright); border: 1px solid var(--gold); padding: 6px; box-shadow: var(--shadow-soft); }
@@ -284,6 +301,27 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
 
   <!-- ===== 1 Start ===== -->
   <section class="au-step" id="s-start">
+    {b ? (
+    <div class="au-wrap au-hero au-hero--b">
+      <div>
+        <p class="au-label">Abnehm-Auswertung · 2 Minuten · kostenlos</p>
+        <h1>Finde heraus, was dich beim <em>Abnehmen</em> bremst.</h1>
+        <p class="au-lead">Die 9 Fragen aus dem ersten Gespräch mit deiner Coach. Danach kennst du deinen ersten Schritt für heute.</p>
+      </div>
+      <div>
+        <div class="au-blatt au-gate"><div class="au-blatt-innen">
+          <p class="au-label">Frage 1 von 9</p>
+          <h2>{ESSTAG.q}</h2>
+          <ul class="au-opts">
+            {ESSTAG.a.map(([val, label], k) => (
+              <li><button type="button" class="au-opt" data-gate={val}><span class="bu">{'ABCD'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">&rarr;</span></button></li>
+            ))}
+          </ul>
+        </div></div>
+        <p class="au-beleg">Über 4'000 Frauen in der Schweiz begleitet. Seit 2016.</p>
+      </div>
+    </div>
+    ) : (
     <div class="au-wrap au-hero">
       <div>
         <p class="au-label">9 Fragen · 2 Minuten · kostenlos</p>
@@ -301,6 +339,7 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
         </div></div>
       </div>
     </div>
+    )}
     <section class="au-beweis" aria-labelledby="beweis-h">
       <div class="au-wrap">
         <div class="au-beweis-kopf">
@@ -321,20 +360,20 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
   <section class="au-step" id="s-quiz" hidden>
     <div class="au-wrap"><div class="au-quiz">
       <div class="au-prog" id="prog" aria-hidden="true">{FRAGEN.map(() => <i></i>)}</div>
-      {FRAGEN.map((f, i) => (
+      {ORDER.map((o, i) => { const f = FRAGEN[o]; return (
         <div class="au-frage" data-i={i} hidden>
           <h2>{f.q}</h2>
           <p class="au-hinweis">{f.multi ? 'Wähle alles, was passt.' : 'Tipp auf die Zeile, die am ehesten passt.'}</p>
           <ul class="au-opts">
             {f.a.map(([val, label, fb], k) => (
               <li>{f.multi
-                ? <button type="button" class="au-opt" data-q={i + 1} data-val={val} data-multi aria-pressed="false"><span class="bu">{'ABCDEF'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">+</span></button>
-                : <button type="button" class="au-opt" data-q={i + 1} data-val={val} data-fb={fb}><span class="bu">{'ABCDE'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">&rarr;</span></button>}</li>
+                ? <button type="button" class="au-opt" data-q={o + 1} data-val={val} data-multi aria-pressed="false"><span class="bu">{'ABCDEF'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">+</span></button>
+                : <button type="button" class="au-opt" data-q={o + 1} data-val={val} data-fb={fb}><span class="bu">{'ABCDE'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">&rarr;</span></button>}</li>
             ))}
           </ul>
           {f.multi && <button type="button" class="au-btn au-multi-weiter" id="multi-weiter" disabled>Weiter</button>}
         </div>
-      ))}
+      ); })}
       <div class="au-feedback" id="feedback" aria-live="polite" hidden><span class="au-label">Deine Coach sagt dazu</span><p id="fb-text"></p><button type="button" class="au-weiter" id="fb-weiter">Weiter</button></div>
     </div></div>
   </section>
@@ -590,7 +629,7 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       });
     });
     // Einfachauswahl: markieren, Rückmeldung zeigen, nach gut 2 Sekunden weiter (Tippen überspringt)
-    document.querySelectorAll('.au-opt:not([data-multi])').forEach(function (b) {
+    document.querySelectorAll('.au-opt[data-q]:not([data-multi])').forEach(function (b) {
       b.addEventListener('click', function () {
         if (!$('feedback').hidden && b.classList.contains('gewaehlt')) { weiter(); return; }
         var q = b.dataset.q;
@@ -624,6 +663,15 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       weiter();
     });
     $('fb-weiter').addEventListener('click', weiter);
+    // Variante b: Tipp auf Frage 1 im ersten Bildschirm startet das Quiz und beantwortet dort dieselbe Zeile (nur in b vorhanden)
+    document.querySelectorAll('[data-gate]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        if (!started) { started = true; tk('quiz_start'); }
+        show('quiz'); zeigeFrage(0);
+        var o = document.querySelector('.au-frage[data-i="0"] .au-opt[data-val="' + g.dataset.gate + '"]');
+        if (o) o.click();
+      });
+    });
 
     function normalizePhone(raw) {
       var c = (raw || '').replace(/[^\d+]/g, '');

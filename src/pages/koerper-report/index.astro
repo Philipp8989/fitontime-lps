@@ -4,10 +4,17 @@
 // UI/UX-Upgrade: echte Vorher-Nachher-Bilder, cleaneres Typo-System, bessere Mobile-UX
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
+import { abZuteilen } from '../../lib/ab';
+// Kundinnen-Liste von Fabian (26.11.2026), [Alter, cm, kg vorher, kg nachher, Berufsgruppe], nur in Variante b ausgeliefert
+import erfolge from '../../data/kundinnen-erfolge.json';
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Google Tag (wie /ab-40): laedt Consent-Mode-v2-Tag, Conversions feuern nur bei Google-Klick
 const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
+// A/B-Test kr-kundin-vor-formular (ab-tests.json): b zeigt vor dem Formular eine echte Kundin mit gleichen Angaben.
+// Test-ID mitprüfen: Fällt das Dashboard aus, steht der alte Test kr-buchung-befund im Repo noch auf "laeuft".
+const ab = await abZuteilen(Astro, 'koerper-report');
+const b = ab?.variant === 'b' && (ab.test === 'kr-kundin-vor-formular' || ab.test === 'dev');
 ---
 <html lang="de">
 <head>
@@ -578,6 +585,14 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
         <div class="tag">&#10003; Analyse abgeschlossen!</div>
         <h2>Dein Körper-Fahrplan ist bereit!</h2>
         <p class="sub">Trage dich ein und erhalte dein individuelles Ergebnis, kostenlos und persönlich erklärt.</p>
+        {b && (
+          <div class="r-zwilling" id="rz" hidden>
+            <p class="rz-kopf">Eine Kundin wie du<span class="rz-wer" id="rz-wer"></span></p>
+            <p class="rz-zahlen"><span class="rz-von" id="rz-von"></span><span class="rz-pfeil" aria-hidden="true">&rarr;</span><span class="rz-bis" id="rz-bis"></span><span class="rz-minus" id="rz-minus"></span></p>
+            <p class="rz-gruppe" id="rz-gruppe"></p>
+            <p class="rz-fuss">Echte Kundinnen, ohne Namen. Kein Ergebnis ist ein Versprechen.</p>
+          </div>
+        )}
         <div class="fields">
           <div class="field"><span class="ic">&#128075;</span><input type="text" id="fn" placeholder="Dein Vor- und Nachname" required /></div>
           <div class="field"><span class="ic">&#128236;</span><input type="email" id="em" placeholder="Deine E-Mail" required /></div>
@@ -738,17 +753,10 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       btn.disabled = true;
       btn.textContent = 'Wird verarbeitet...';
 
-      // A/B Buchungsansicht (24.11.2026): b zeigt den persönlichen Befund vor dem Kalender.
-      // Eigener Pfad /ergebnis-b/, damit Buchungen je Variante per device_id in der DB zählbar sind.
+      // Test Buchungsansicht (kr-buchung-befund) am 30.11.2026 beendet, Gewinner A: alle gehen auf /ergebnis/.
+      // Die A/B-Kennung hängt der CookieBanner an den Lead (Zuteilung vom Server), hier nichts setzen.
       var erg = 'a';
-      try {
-        erg = localStorage.getItem('fot_kr_erg') || (Math.random() < 0.5 ? 'a' : 'b');
-        localStorage.setItem('fot_kr_erg', erg);
-      } catch (e) {}
       quizAnswers.lp_variant = 'erg-' + erg;
-      // Kennung für die A/B-Auswertung im Dashboard (Test steht in ab-tests.json)
-      quizAnswers.ab_test = 'kr-buchung-befund';
-      quizAnswers.ab_variant = erg;
 
       // Atomarer Submit: lead_submit + Pixel + UI-Weiter NUR bei erfolgreichem Insert
       fetch('/api/sheets', {
@@ -785,6 +793,80 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     }
   </script>
 
+  {b && (
+    <Fragment>
+      {/* Variante b: Kundin wie du vor dem Formular. Stil und Auswahl wie auf /koerper-report/ergebnis (26.11.2026), kompakter. */}
+      <style is:global>
+        .form .r-zwilling { text-align: left; margin: -6px auto 12px; max-width: 440px; background: #fff; border: 1px solid #e8e4da; border-left: 4px solid #15803d; border-radius: var(--r); padding: 10px 14px 8px; }
+        .rz-kopf { font-size: 13px; font-weight: 700; color: var(--accent-dark); }
+        .rz-wer { font-weight: 400; color: var(--text-2); }
+        .rz-zahlen { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+        .rz-von { font-size: 18px; font-weight: 600; color: var(--text-3); }
+        .rz-pfeil { font-size: 16px; color: var(--text-3); }
+        .rz-bis { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+        .rz-minus { font-size: 14px; font-weight: 700; color: #15803d; background: #ecfdf3; border-radius: 6px; padding: 2px 8px; }
+        .rz-gruppe { font-size: 13px; line-height: 1.45; color: var(--text-2); }
+        .rz-gruppe strong { color: var(--text); }
+        .rz-fuss { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--text-3); }
+      </style>
+      <script type="application/json" id="rz-daten" set:html={JSON.stringify(erfolge)}></script>
+      <script is:inline>
+        // Kundinnen aus Fabians Liste mit gleicher Alters-, Grössen- und Gewichtsstufe wie im Quiz (q5, q3, q4).
+        // Unter 8 Treffern erst Grösse, dann Alter weglassen. Median unter 4 kg: Block bleibt aus (wie Ergebnisseite).
+        // Gezeigt wird die passendste Kundin aus der mittleren Hälfte der Ergebnisse, keine Ausreisser.
+        (function () {
+          var ST = {
+            q5: { '18-29': [18, 29, 24], '30-39': [30, 39, 35], '40-49': [40, 49, 45], '50+': [50, 99, 56] },
+            q3: { klein: [0, 162, 158], mittel1: [163, 168, 166], mittel2: [169, 174, 172], gross: [175, 999, 178] },
+            q4: { u60: [0, 59.9, 56], '60-68': [60, 68.9, 64], '69-77': [69, 77.9, 73], ue78: [78, 999, 88] }
+          };
+          function kg(x) { return x.toFixed(1).replace('.', ',') + ' kg'; }
+          function median(w) { var s = w.slice().sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+          function fuellen() {
+            var a = window.quizAnswers, daten = null;
+            try { daten = JSON.parse(document.getElementById('rz-daten').textContent); } catch (e) {}
+            if (!a || !daten || !ST.q5[a.q5] || !ST.q3[a.q3] || !ST.q4[a.q4]) return;
+            var spalte = { q5: 0, q3: 1, q4: 2 };
+            function passt(r, q) { var s = ST[q][a[q]]; return r[spalte[q]] >= s[0] && r[spalte[q]] <= s[1]; }
+            var stufen = [['q5', 'q3', 'q4'], ['q5', 'q4'], ['q4']], gruppe = [], genutzt = [];
+            for (var i = 0; i < stufen.length && gruppe.length < 8; i++) {
+              genutzt = stufen[i];
+              gruppe = daten.filter(function (r) { return genutzt.every(function (q) { return passt(r, q); }); });
+            }
+            if (gruppe.length < 8) return;
+            var verluste = gruppe.map(function (r) { return r[2] - r[3]; }).sort(function (x, y) { return x - y; });
+            if (median(verluste) < 4) return;
+            var u = verluste[Math.floor(verluste.length * 0.25)], o = verluste[Math.floor(verluste.length * 0.75)];
+            var mitte = { q5: ST.q5[a.q5][2], q3: ST.q3[a.q3][2], q4: ST.q4[a.q4][2] };
+            // abkürzung: Abstand grob über Alter, Grösse, Gewicht gleich gewichtet, reicht für 500 Zeilen
+            var r = gruppe.filter(function (x) { var v = x[2] - x[3]; return v >= u && v <= o && v > 0; })
+              .sort(function (x, y) {
+                function d(z) { return Math.abs(z[0] - mitte.q5) / 5 + Math.abs(z[1] - mitte.q3) / 4 + Math.abs(z[2] - mitte.q4) / 5; }
+                return d(x) - d(y);
+              })[0];
+            if (!r) return;
+            document.getElementById('rz-wer').textContent = ', ' + r[0] + ' Jahre, ' + (r[1] / 100).toFixed(2).replace('.', ',') + '\u00a0m';
+            document.getElementById('rz-von').textContent = kg(r[2]);
+            document.getElementById('rz-bis').textContent = kg(r[3]);
+            document.getElementById('rz-minus').textContent = '−' + kg(r[2] - r[3]);
+            document.getElementById('rz-gruppe').innerHTML = 'Eine von <strong>' + gruppe.length + ' Kundinnen</strong> mit ähnlichen Angaben wie du. Die Hälfte hat <strong>mindestens ' + kg(median(verluste)) + '</strong> abgenommen.';
+            document.getElementById('rz').hidden = false;
+            if (typeof tk === 'function') tk('zwilling_sichtbar', { detail: 'formular:' + genutzt.join('-') });
+          }
+          // Füllen, sobald das Formular erscheint. Das gemeinsame Quiz-Script bleibt dadurch unverändert.
+          var form = document.querySelector('.step[data-s="form"]');
+          if (!form) return;
+          var fertig = false;
+          new MutationObserver(function () {
+            if (fertig || !form.classList.contains('on')) return;
+            fertig = true;
+            try { fuellen(); } catch (e) {}
+          }).observe(form, { attributes: true, attributeFilter: ['class'] });
+        })();
+      </script>
+    </Fragment>
+  )}
+
   {/* Hyros als First-Party-Attribution essentiell  -  lädt ohne Consent */}
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
 
@@ -794,6 +876,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     consentKey="fot_koerper_report_consent"
     impressumUrl={impressumUrl}
     datenschutzUrl={datenschutzUrl}
+    ab={ab}
   />
 </body>
 </html>
