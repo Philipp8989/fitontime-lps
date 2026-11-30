@@ -201,9 +201,6 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
     .au-erg { padding-top: 1.75rem; padding-bottom: 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
     .au-erg > div { min-width: 0; }
     .au-erg h1 { font-size: clamp(2.2rem, 6.4vw, 3.4rem); margin: 0.6rem 0 1.3rem; text-wrap: balance; }
-    .au-spiegel { list-style: none; border-bottom: var(--hairline); counter-reset: m; }
-    .au-spiegel li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.7rem; border-top: var(--hairline); padding: 0.9rem 0; font-size: 1.02rem; line-height: 1.5; text-wrap: pretty; }
-    .au-spiegel li::before { content: counter(m, decimal-leading-zero); counter-increment: m; font-size: 0.75rem; color: var(--gold); padding-top: 0.25rem; }
     .au-deutung h2 { font-size: clamp(1.6rem, 3.8vw, 2.2rem); margin: 2.2rem 0 0.7rem; }
     .au-deutung p { color: var(--ink-soft); line-height: 1.6; text-wrap: pretty; margin-top: 0.7rem; max-width: 38rem; }
 
@@ -368,11 +365,9 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
   <section class="au-step" id="s-erg" hidden>
     <div class="au-wrap au-erg">
       <div class="au-a">
-        <p class="au-label">Deine Auswertung</p>
-        <h1><span id="e-name">Du</span>, das zeigen deine Antworten.</h1>
-        <ul class="au-spiegel" id="spiegel"></ul>
+        <p class="au-label">Was deine Auswertung zeigt</p>
+        <h1 id="befund">Dein Körper spart tagsüber und holt sich am Abend alles zurück.</h1>
         <div class="au-deutung">
-          <h2>Was bei dir dahintersteckt</h2>
           <p id="deutung"></p>
           <p id="deutung2"></p>
         </div>
@@ -415,7 +410,6 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
 
           <h3>«Ich habe eigentlich schon alles probiert.»</h3>
           <p>Diesen Satz hören wir am Telefon am häufigsten. Low-Carb, Fasten, Shakes, Kalorien zählen, alles schon gemacht. Und gleich danach kommt oft dieser: «Jeder sagt etwas anderes. Und ich muss herausfinden, was ich jetzt tun muss.»</p>
-          <p data-h="probiert" hidden>Du hast <span class="du" data-p="probiert"></span> versucht. Vielleicht hat es eine Zeit lang funktioniert. Und dann kamen die Kilos zurück.</p>
           <p>Wer so viele Anläufe durchzieht, hat mehr Disziplin als die meisten. Das Problem war nie die Frau. Das Problem war, dass jede dieser Diäten auf Verzicht gebaut war. Und Verzicht hält im echten Leben kaum jemand lange durch. Mit Job, mit Familie, mit einem Kühlschrank, der abends um neun ruft.</p>
           <p>Wenn die Diät endet, kommt das alte Essen zurück. Und mit ihm die Kilos, oft ein paar mehr als vorher. Dann fängt man wieder von vorne an, mit noch weniger Vertrauen in sich selbst.</p>
 
@@ -445,7 +439,7 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
             <p>Bei dir ist es das Dranbleiben. Du fängst motiviert an, und wenn nach zwei Wochen nichts passiert, ist die Luft raus. Das geht fast allen so.</p>
             <p>Der Grund: Die meisten Programme versprechen schnelle Kilos. Wenn die nicht kommen, fühlt es sich an wie Versagen. Wer weiss, warum es am Anfang langsamer geht und woran man merkt, dass es trotzdem wirkt, bleibt dran. Und genau dafür ist eine Coach da, die nachfragt, wenn es mal hängt.</p>
           </div>
-          <p data-h="lang" hidden>Und noch etwas: Du beschäftigst dich damit <span class="du" data-p="seit"></span>. Wer es so lange versucht, hat meistens nicht zu wenig getan, sondern viel vom Falschen. Darum lohnt es sich, einmal mit jemandem draufzuschauen, der das jeden Tag macht.</p>
+          <p data-h="lang" hidden>Und noch etwas: Wer es so lange versucht, hat meistens nicht zu wenig getan, sondern viel vom Falschen. Darum lohnt es sich, einmal mit jemandem draufzuschauen, der das jeden Tag macht.</p>
 
           <p class="au-brief-cta"><button type="button" class="au-btn" data-zum-termin>Termin wählen</button></p>
 
@@ -528,16 +522,19 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
     function $(id) { return document.getElementById(id); }
 
     // Bausteine der Auswertung, in der Sprache der Gewinner-Setter. Keine Diagnose, keine Heilversprechen.
+    // Die Antworten werden nicht wiederholt (Philipp 30.11.: "du wiederholst ihre Antworten?"), oben steht der Befund.
     var ZIEL = { 'bis5': 'bis 5 Kilo', '5-10': '5 bis 10 Kilo', '10-20': '10 bis 20 Kilo', '20plus': 'mehr als 20 Kilo' };
-    var SEIT = { kinder: 'seit der Schwangerschaft', wechsel: 'seit den Wechseljahren', stress: 'seit einer schwierigen Zeit', schleichend: 'schleichend über die Jahre', immer: 'eigentlich schon immer' };
     var PROBIERT = { diaeten: 'Diäten', fasten: 'Fasten', sport: 'Sport-Programme', shakes: 'Shakes oder Kapseln', programm: 'Apps und Abnehm-Programme' };
-    var VERLAUF = { steigt: 'Dein Gewicht ist im letzten Jahr langsam gestiegen.', jojo: 'Im letzten Jahr ging es runter und wieder rauf.', steht: 'Im letzten Jahr hat sich nichts bewegt, obwohl du dir Mühe gibst.', schub: 'Dein Gewicht kommt in Schüben, nach Ferien oder vollen Wochen.' };
-    var ESSTAG = { abends: 'tagsüber wenig, abends dafür mehr', zmorge: 'oft ohne Frühstück', zwischendurch: 'unregelmässig, mit viel zwischendurch', gesund: 'eigentlich gesund, und trotzdem tut sich nichts' };
-    var ALLTAG = { buero: 'Vollzeit, viel am Sitzen', familie: 'Teilzeit plus Familie und Haushalt', beine: 'viel auf den Beinen', zuhause: 'meistens zu Hause' };
     var HUERDE = { abend: 'der Abend und der Heisshunger', ernaehrung: 'die Ernährung im Alltag', zeit: 'die Zeit neben Job und Familie', bewegung: 'dich zur Bewegung aufzuraffen', dranbleiben: 'dranzubleiben, wenn es nicht sofort wirkt' };
-    var GRUND = { wohl: 'Du willst dich in deinem Körper wieder wohlfühlen.', energie: 'Du willst wieder mehr Energie im Alltag haben.', kleider: 'Du willst, dass deine Kleider wieder passen.', gesund: 'Du willst etwas für deine Gesundheit tun, auch für später.' };
 
     // Deutung je Esstag (Hauptmuster) plus ein Satz zum Verlauf der letzten 12 Monate
+    // Befund als Überschrift: die Erkenntnis, nicht ihre Antworten
+    var BEFUND = {
+      abends: 'dein Körper spart tagsüber und holt sich am Abend alles zurück.',
+      zmorge: 'dein Tag startet ohne Treibstoff, darum kommt der Hunger später doppelt.',
+      zwischendurch: 'dein Körper bekommt den ganzen Tag etwas und kommt nie an die Reserven.',
+      gesund: 'du isst gesund, aber ein paar «gesunde» Sachen bremsen dich.'
+    };
     var DEUTUNG = {
       abends: 'Wer tagsüber wenig isst, bekommt die Rechnung am Abend. Der Körper holt sich zurück, was ihm gefehlt hat, und zwar meistens in Form von Süssem oder Salzigem vor dem Fernseher. Gleichzeitig merkt er, dass tagsüber zu wenig kommt, und fängt an zu sparen. Das Ergebnis: Du isst gefühlt wenig und nimmst trotzdem nicht ab.',
       zmorge: 'Ohne Frühstück startet dein Körper in den Tag, ohne dass er etwas bekommt. Viele Frauen halten das bis zum Mittag gut aus. Dafür kommt der Hunger später umso stärker, oft am Nachmittag oder am Abend. Und dann greift man zu dem, was schnell geht.',
@@ -635,25 +632,13 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       if (c.charAt(0) === '0') return '+41' + c.slice(1);
       return '+41' + c;
     }
-    function liste(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' und ' + arr[arr.length - 1]; }
     function setze(sel, text) { document.querySelectorAll('[data-p="' + sel + '"]').forEach(function (el) { el.textContent = text; }); }
     function baueAuswertung(vorname) {
-      $('e-name').textContent = vorname || 'Du';
       setze('name', vorname || 'du');
-      var ul = $('spiegel'), saetze = [];
-      var z = ZIEL[answers.q1_val], s = SEIT[answers.q2_val];
-      if (z) saetze.push('Du möchtest ' + z + ' abnehmen' + (s ? '. Das Thema ist ' + s + ' da.' : '.'));
-      var p = (answers.q3_val || '').split(',').filter(function (v) { return PROBIERT[v]; }).map(function (v) { return PROBIERT[v]; });
-      if (p.length) saetze.push('Du hast schon ' + liste(p) + ' versucht. Dass es nicht gehalten hat, sagt nichts über deine Disziplin.');
-      else if (answers.q3_val === 'nichts') saetze.push('Du hast noch keine Diät hinter dir. Du startest ohne Ballast, das ist ein Vorteil.');
-      if (VERLAUF[answers.q4_val]) saetze.push(VERLAUF[answers.q4_val]);
-      if (ESSTAG[answers.q5_val]) saetze.push('Dein normaler Esstag: ' + ESSTAG[answers.q5_val] + '.');
-      if (ALLTAG[answers.q6_val] && HUERDE[answers.q7_val]) saetze.push('Dein Alltag: ' + ALLTAG[answers.q6_val] + '. Am schwersten fällt dir ' + HUERDE[answers.q7_val] + '.');
-      if (GRUND[answers.q9_val]) saetze.push('Dein Grund: ' + GRUND[answers.q9_val]);
-      ul.innerHTML = '';
-      saetze.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
-
+      var z = ZIEL[answers.q1_val];
+      var p = (answers.q3_val || '').split(',').filter(function (v) { return PROBIERT[v]; });
       var e = DEUTUNG[answers.q5_val] ? answers.q5_val : 'abends';
+      var b = BEFUND[e]; $('befund').textContent = vorname ? vorname + ', ' + b : b.charAt(0).toUpperCase() + b.slice(1);
       $('deutung').textContent = DEUTUNG[e];
       $('deutung2').textContent = VERLAUF_SATZ[answers.q4_val] || '';
       var so = SOFORT[e];
@@ -665,11 +650,10 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       $('plan-4').textContent = z ? 'Dein Weg zu ' + z + ' weniger, in einem Tempo, das bleibt' : 'Dein Weg zum Ziel, in einem Tempo, das bleibt';
 
       // Brief: persönliche Stellen einsetzen, passender Absatz zur Hürde
-      if (p.length) { setze('probiert', liste(p)); document.querySelector('[data-h="probiert"]').hidden = false; }
       var h = HUERDE[answers.q7_val] ? answers.q7_val : 'ernaehrung';
       document.querySelectorAll('.au-brief [data-h]').forEach(function (el) { if (['abend', 'ernaehrung', 'zeit', 'bewegung', 'dranbleiben'].indexOf(el.dataset.h) !== -1) el.hidden = el.dataset.h !== h; });
       var lang = answers.q2_val === 'immer' || answers.q2_val === 'schleichend' || (p.length >= 2);
-      if (lang && SEIT[answers.q2_val]) { setze('seit', SEIT[answers.q2_val]); document.querySelector('[data-h="lang"]').hidden = false; }
+      if (lang) document.querySelector('[data-h="lang"]').hidden = false;
     }
     function ladeKalender(d) {
       if (bookingLoaded) return;
