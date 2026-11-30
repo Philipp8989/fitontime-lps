@@ -507,7 +507,9 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
   <script is:inline>
     // Tracking nach LP-Machine-Muster (__lp aus dem CookieBanner)
     var SLUG = document.body.dataset.slug, LP_NAME = document.body.dataset.lpname;
+    var VORSCHAU = /[?&]vorschau=1/.test(location.search);
     function tk(e, d) {
+      if (VORSCHAU) return; // Vorschau zählt nicht
       var tries = 0;
       (function fire() {
         if (window.__lp) {
@@ -748,6 +750,11 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       if (mitte) { mitte.dataset.lese = 'mitte'; lese.observe(mitte); }
       var ende = $('brief-ende'); ende.dataset.lese = 'ende'; lese.observe(ende);
     })();
+    // Vorschau der Danke-Seite ohne Lead (?vorschau=1): Beispiel-Antworten, kein /api/sheets, kein Tracking (tk ist stumm)
+    if (VORSCHAU) {
+      answers = { gender: 'frau', q1_val: '10-20', q2_val: 'wechsel', q3_val: 'diaeten,fasten', q4_val: 'steht', q5_val: 'abends', q6_val: 'buero', q7_val: 'abend', q8_val: '45-54', q9_val: 'kleider' };
+      baueAuswertung('Sandra'); show('erg'); ladeKalender({}); if (window.__auSticky) setTimeout(window.__auSticky, 50);
+    }
     // Selbst-Buchung melden (gleicher Weg wie /auswertung/). booking_confirmed feuert /workshop/gebucht.
     window.addEventListener('message', function (ev) {
       var o = String(ev.origin || '');
