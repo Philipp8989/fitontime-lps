@@ -98,7 +98,8 @@ const EINWAENDE = [
   ['Ich bin schon in einer Ernährungsberatung oder habe einen Trainer.', 'Dann erzähl uns davon. Wir schauen gemeinsam, was daran für dich funktioniert und was fehlt. Viele Frauen kommen genau an diesem Punkt zu uns.'],
   ['Ich muss mir das noch überlegen.', 'Verständlich. Reservier dir trotzdem einen Termin, solange es freie gibt. Wenn es doch nicht passt, verschiebst oder sagst du ihn über den Link in deiner Bestätigung ab.'],
 ];
-const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['97 %', 'erreichen ihr Ziel'], ['94 %', 'halten es nach 12 Monaten']];
+// Nur belegte Zahlen (Setting-Skript, Closing-Skript). 97 % und 94 % aus voice.md stehen in keinem Call und keinem Skript, darum hier nicht.
+const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit deiner eigenen Coach, kein Programm von der Stange'], ['2 bis 3 h', 'pro Woche für Essen und Bewegung reichen']];
 ---
 <!DOCTYPE html>
 <html lang="de-CH">
@@ -413,15 +414,15 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['97 %', 'erreic
           <p>du hast gerade neun Fragen beantwortet. Das machen jede Woche viele Frauen bei uns. Und wenn wir danach mit ihnen telefonieren, erzählen fast alle etwas sehr Ähnliches. Darum schreiben wir es dir hier auf, bevor du entscheidest, ob du mit uns sprechen willst.</p>
 
           <h3>«Ich habe eigentlich schon alles probiert.»</h3>
-          <p>Diesen Satz hören wir am häufigsten. Eine Frau hat unserer Coach am Telefon einmal zehn Diäten aufgezählt, eine nach der anderen. Low-Carb, Fasten, Shakes, Kalorien zählen. Dann hat sie gefragt: «Sag mir etwas, das ich noch nicht gemacht habe.»</p>
+          <p>Diesen Satz hören wir am Telefon am häufigsten. Low-Carb, Fasten, Shakes, Kalorien zählen, alles schon gemacht. Und gleich danach kommt oft dieser: «Jeder sagt etwas anderes. Und ich muss herausfinden, was ich jetzt tun muss.»</p>
           <p data-h="probiert" hidden>Du hast <span class="du" data-p="probiert"></span> versucht. Vielleicht hat es eine Zeit lang funktioniert. Und dann kamen die Kilos zurück.</p>
-          <p>Wer zehn Diäten durchzieht, hat mehr Disziplin als die meisten. Das Problem war nie die Frau. Das Problem war, dass jede dieser Diäten auf Verzicht gebaut war. Und Verzicht hält im echten Leben kaum jemand lange durch. Mit Job, mit Familie, mit einem Kühlschrank, der abends um neun ruft.</p>
+          <p>Wer so viele Anläufe durchzieht, hat mehr Disziplin als die meisten. Das Problem war nie die Frau. Das Problem war, dass jede dieser Diäten auf Verzicht gebaut war. Und Verzicht hält im echten Leben kaum jemand lange durch. Mit Job, mit Familie, mit einem Kühlschrank, der abends um neun ruft.</p>
           <p>Wenn die Diät endet, kommt das alte Essen zurück. Und mit ihm die Kilos, oft ein paar mehr als vorher. Dann fängt man wieder von vorne an, mit noch weniger Vertrauen in sich selbst.</p>
 
           <h3>Warum es mit den Jahren schwieriger wird</h3>
-          <p>Viele Frauen sagen uns: «Früher habe ich ein paar Tage weniger gegessen, und es war wieder weg. Heute klappt gar nichts mehr.» Das bildest du dir nicht ein.</p>
+          <p>Ein Satz, den wir fast jeden Tag hören: «Ich esse nicht viel und nehme trotzdem nicht ab.» Das bildest du dir nicht ein.</p>
           <p>Ab Mitte 30, spätestens um die Wechseljahre, verändert sich dein Körper. Wenn du nichts dagegen tust, verlierst du Muskeln. Weniger Muskeln heisst: Dein Körper verbraucht im Alltag weniger. Dazu ändern sich die Hormone, der Schlaf wird oft schlechter, und der Stress ist höher als mit 25.</p>
-          <p>Wenn du dann noch weniger isst, merkt dein Körper das. Er spart. Du wirst müder, der Heisshunger am Abend wird stärker, und die Waage bleibt trotzdem stehen. Darum funktioniert «einfach weniger essen» ab 40 so oft nicht. Es liegt nicht an deinem Willen. Der Ansatz passt nicht mehr zu deinem Körper.</p>
+          <p>Wenn du dann noch weniger isst, merkt dein Körper das. Eine unserer Coaches sagt es so: «Solange der Körper zu wenig bekommt, versucht er alles abzuspeichern.» Er spart. Du wirst müder, der Heisshunger am Abend wird stärker, und die Waage bleibt trotzdem stehen. Darum funktioniert «einfach weniger essen» ab 40 so oft nicht. Es liegt nicht an deinem Willen. Der Ansatz passt nicht mehr zu deinem Körper.</p>
 
           <h3>Was bei dir dazukommt</h3>
           <div data-h="abend" hidden>
@@ -450,10 +451,11 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['97 %', 'erreic
 
           <h3>Was die Frauen anders gemacht haben, die es geschafft haben</h3>
           <p>Bei uns gibt es keine Diät. Keine Shakes, keine Spritze, kein Kalorienzählen für immer. Unsere Coaches schauen zuerst, wie dein Tag wirklich aussieht. Wann du isst und was. Wie du schläfst, wie viel Stress du hast, wie viel Zeit für Bewegung bleibt.</p>
-          <p>Dann ändern wir eine Sache. Wenn die sitzt, kommt die nächste. So wird aus vielen kleinen Schritten ein Alltag, in dem du abnimmst, ohne jeden Tag zu kämpfen. Und den du auch dann noch lebst, wenn das Coaching vorbei ist.</p>
+          <p>Dann ändern wir eine Sache. Wenn die sitzt, kommt die nächste. Verboten ist nichts, du darfst alles essen. So wird aus vielen kleinen Schritten ein Alltag, in dem du abnimmst, ohne jeden Tag zu kämpfen. Rechne dafür mit zwei bis drei Stunden pro Woche für Essen und Bewegung.</p>
+          <p>Und du machst es nicht allein. Eine Kundin hat es am Telefon so gesagt: «Irgendwie braucht man manchmal jemanden, der einem auf die Finger schaut.» Genau das macht deine Coach. Sie fragt nach, wenn es hängt, und passt den Plan an, wenn dein Leben sich ändert.</p>
           <blockquote><p>Man hat mir nicht versprochen, in 14 Tagen 9 Kilo abzunehmen. Von Anfang an hiess es: langsamer ist besser.</p><cite>Milli, Kundin von Fit on Time</cite></blockquote>
           <blockquote><p>Ich habe nicht verstanden, warum ich es nicht schaffe, obwohl ich trainiert habe wie blöd. Heute weiss ich, dass es an anderen Themen liegt.</p><cite>Phuong, Kundin von Fit on Time</cite></blockquote>
-          <p>Coco hat so von 94 auf 78 Kilo abgenommen, zwischen Juli 2024 und August 2025. Ohne Diät, in ihrem eigenen Tempo. Über 4'000 Frauen in der Schweiz haben wir bisher begleitet. 97 Prozent erreichen ihr Ziel, und 94 Prozent halten es auch nach zwölf Monaten noch.</p>
+          <p>Coco hat von 94 auf 78 Kilo abgenommen, zwischen Juli 2024 und August 2025. Über 4'000 Frauen in der Schweiz haben wir bisher so begleitet.</p>
 
           <h3>Was in deiner Standortbestimmung passiert</h3>
           <p>Du hast jetzt deine Auswertung und deinen ersten Schritt. Was noch fehlt, ist der Rest deines Fahrplans: welche Schritte bei dir als Nächstes kommen und wie sie in deinen Alltag passen. Dafür ist die Standortbestimmung da.</p>
