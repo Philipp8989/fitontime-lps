@@ -314,6 +314,21 @@ SHEETS['auswertung'] = {
   },
 };
 
+// Termin-Funnel /abnehm-auswertung/ (Textfassung mit Brief, 30.11.2026): gleiches Sheet wie /auswertung/, eigener Tab
+// "Leads Brief", weil das Quiz 9 statt 7 Fragen hat (Setting-Skript plus die drei SMS-Vorbereitungsfragen).
+// HubSpot gleiche Quelle Auswertung (Workflow "Auswertung -> Deal erstellen"), Antworten als Notiz an den Kontakt.
+SHEETS['abnehm-auswertung'] = {
+  id: '1MmTHIWguZo4HQZY05dPAGXt82aepQoUO8RayYsMeFX8',
+  range: "'Leads Brief'!A:Q",
+  buildRow: (datum, d) => {
+    const a = d.answers || {};
+    const u = d.attr || {};
+    const [vorname, nachname] = splitName(d.name);
+    return [datum, vorname, nachname, d.email, d.phone || '', a.q1 || '', a.q2 || '', a.q3 || '', a.q4 || '', a.q5 || '',
+      a.q6 || '', a.q7 || '', a.q8 || '', a.q9 || '', u.utm_source || '', u.utm_campaign || '', u.utm_content || ''];
+  },
+};
+
 // Nervensystem-Quiz Variante B (Kevins Funnel, /nervensystem-b/): gleiche A/B-Leadliste wie Variante A.
 // Die Anmeldung dort ist zugleich die Webinar-Anmeldung (siehe handleLead: Webinar-Liste + WebinarJam).
 SHEETS['nervensystem-b'] = {
@@ -348,11 +363,12 @@ SHEETS['prognose'] = {
 };
 
 // Funnels ohne Zap: Slug -> lead_quelle in HubSpot
-const HUBSPOT_DIRECT: Record<string, string> = { prognose: 'Prognose', auswertung: 'Auswertung' };
+const HUBSPOT_DIRECT: Record<string, string> = { prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung' };
 
 // Funnels, deren Quiz-Antworten als Notiz am HubSpot-Kontakt landen (Setter eröffnen mit dem Quiz-Resultat)
 const HUBSPOT_NOTIZ: Record<string, [string, string][]> = {
   auswertung: [['q1', 'Ziel'], ['q2', 'Seit'], ['q3', 'Schon probiert'], ['q4', 'Grösste Hürde'], ['q5', 'Alter'], ['q6', 'Grund'], ['q7', 'Wie wichtig jetzt']],
+  'abnehm-auswertung': [['q1', 'Ziel'], ['q2', 'Seit wann'], ['q3', 'Schon probiert'], ['q4', 'Gewicht letzte 12 Monate'], ['q5', 'Esstag'], ['q6', 'Alltag'], ['q7', 'Grösste Hürde'], ['q8', 'Alter'], ['q9', 'Grund']],
 };
 
 // Ein-Klick-Anmeldungen aus der Mail und Hot-Seat-Antworten sind keine neuen Leads: kein CRM-Eintrag
@@ -654,7 +670,7 @@ const handleLead: APIRoute = async ({ request }) => {
             // Eigener Pixel, damit das Medikamenten-Thema den geteilten Pixel nie trifft.
             // Ohne Env kein CAPI-Override auf einen fremden Pixel: dann geht nichts raus (siehe unten).
             : lpSlug === 'nach-der-spritze' ? ((import.meta.env.PUBLIC_FOT_SPRITZE_PIXEL_ID || '').trim() || 'none')
-            : (lpSlug === 'workshop' || lpSlug === 'workshop-c' || lpSlug === 'figur-check-einladung' || lpSlug === 'auswertung' || lpSlug === 'insulin-check' || lpSlug === 'bauchfett' || lpSlug === 'koerperalter' || lpSlug === 'webinar' || lpSlug === 'nervensystem' || lpSlug === 'nervensystem-b' || lpSlug === 'prognose') ? '1316450223953563'
+            : (lpSlug === 'workshop' || lpSlug === 'workshop-c' || lpSlug === 'figur-check-einladung' || lpSlug === 'auswertung' || lpSlug === 'abnehm-auswertung' || lpSlug === 'insulin-check' || lpSlug === 'bauchfett' || lpSlug === 'koerperalter' || lpSlug === 'webinar' || lpSlug === 'nervensystem' || lpSlug === 'nervensystem-b' || lpSlug === 'prognose') ? '1316450223953563'
               : undefined,
         // Nur Longevity: geschaetzter Lead-Wert (reine Zahl, KEINE Gesundheitsdaten) behebt Meta-Diagnose "gueltige Preisinfo".
         // value/currency muessen mit dem Browser-Pixel (longevity/index.astro) uebereinstimmen. Platzhalter 50 CHF.

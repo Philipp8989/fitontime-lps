@@ -1,0 +1,760 @@
+---
+// Termin-Funnel "Abnehm-Auswertung", Textfassung ohne Video (30.11.2026, Philipp: "Variante ohne VSL, die trotzdem
+// krank Mehrwert bietet und besser auf die Setterfragen eingeht"). Schwester von /auswertung/, die unverändert bleibt.
+// Unterschiede zu /auswertung/:
+// 1. Das Quiz stellt die Fragen aus dem Setting-Skript (Drive "Setting Skript", LOT Terminierung 01/2026) plus die drei
+//    Vorbereitungsfragen, die Setter sonst per SMS vor dem Termin schicken (Gewicht 12 Monate, Esstag, Alltag).
+//    Damit kommt jede Buchung vorbereitet an, und die Closerin hat alles in der HubSpot-Notiz.
+// 2. Die Danke-Seite gibt echten Nutzen: Deutung, ein Sofort-Schritt passend zum Esstag, ein Fahrplan mit Schritt 1 offen
+//    und Schritt 2 bis 4 für die Standortbestimmung.
+// 3. Statt Video ein langer Brief direkt auf der Danke-Seite (Inhalt aus VSL-Skript 26.11., Setting-Calls, Show-up-SOP).
+// Anschlüsse: Lead über /api/sheets (Slug abnehm-auswertung, Auswertung-Sheet Tab "Leads Brief"), HubSpot direkt mit
+// Quelle Auswertung (gleicher Workflow), Kalender YCBM fitontime-workshop, Bestätigung /workshop/gebucht, Pixel 1316450223953563.
+// Optik: Bausteine und Tokens von /auswertung/ bzw. /einladung/ (DESIGN.md, Figma Section 8:52), kein neuer Entwurf.
+import '../../styles/bauchfett.css';
+import CookieBanner from '../../components/CookieBanner.astro';
+import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
+import FotWordmark from '../../components/FotWordmark.astro';
+import ProofPaare from '../../components/ProofPaare.astro';
+import { abZuteilen } from '../../lib/ab';
+
+const ab = await abZuteilen(Astro, 'abnehm-auswertung');
+const SLUG = 'abnehm-auswertung';
+const LP_NAME = 'Abnehm-Auswertung (Termin-Funnel, Brief)';
+
+const IMPRESSUM_URL = 'https://fitontime.ch/impressum-datenschutz';
+const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
+const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..500,0..100;1,9..144,300..500,0..100&family=Albert+Sans:wght@400;500;600&display=swap';
+
+// Fragen in der Reihenfolge des Setting-Skripts: Ziel, seit wann, schon probiert, Verlauf, Esstag, Alltag, Hürde, Alter, Resultat.
+// [Wert, Beschriftung, Rückmeldung der Coach]. Frage 3 ist Mehrfachauswahl.
+const FRAGEN = [
+  { q: 'Wie viel möchtest du abnehmen?', a: [
+    ['bis5', 'Bis 5 Kilo', 'Die letzten Kilos sind oft die hartnäckigsten. Genau da hilft ein klarer Plan.'],
+    ['5-10', '5 bis 10 Kilo', 'Das hören wir sehr oft. Gut machbar, wenn der Weg zu dir passt.'],
+    ['10-20', '10 bis 20 Kilo', 'Viele Frauen bei uns sind genau hier gestartet. Das notieren wir.'],
+    ['20plus', 'Mehr als 20 Kilo', 'Danke, dass du so offen bist. Dann lohnt es sich besonders, in Ruhe hinzuschauen.'],
+  ] },
+  { q: 'Seit wann ist dein Gewicht ein Thema?', a: [
+    ['kinder', 'Seit der Schwangerschaft', 'Das erzählen uns sehr viele Frauen. Mit Kindern bleibt für dich selbst oft am wenigsten Zeit.'],
+    ['wechsel', 'Seit den Wechseljahren oder um die 45', 'In diesen Jahren reagiert der Körper anders. Was früher geklappt hat, reicht dann oft nicht mehr.'],
+    ['stress', 'Seit einer schwierigen Zeit, zum Beispiel Job, Trennung oder Pflege', 'Stress und Gewicht hängen enger zusammen, als die meisten denken.'],
+    ['schleichend', 'Schleichend, jedes Jahr ein bisschen', 'Ein, zwei Kilo pro Jahr merkt man kaum. Nach zehn Jahren sind es zehn.'],
+    ['immer', 'Eigentlich schon immer', 'Dann kennst du das Hin und Her schon lange. Umso wichtiger ist ein Weg, der bleibt.'],
+  ] },
+  { q: 'Was hast du schon probiert?', multi: true, a: [
+    ['diaeten', 'Diäten wie Low-Carb oder Kalorien zählen'],
+    ['fasten', 'Fasten'],
+    ['sport', 'Sport-Programme oder Fitnessstudio'],
+    ['shakes', 'Shakes, Pulver oder Kapseln'],
+    ['programm', 'Apps oder Abnehm-Programme'],
+    ['nichts', 'Noch nichts davon'],
+  ] },
+  { q: 'Wie hat sich dein Gewicht in den letzten 12 Monaten entwickelt?', a: [
+    ['steigt', 'Es geht langsam nach oben', 'Dann ist jetzt ein guter Moment, das zu stoppen, bevor noch mehr dazukommt.'],
+    ['jojo', 'Runter und dann wieder rauf', 'Das klassische Hin und Her. Meistens war der Plan zu streng, nicht du zu schwach.'],
+    ['steht', 'Es bewegt sich nicht, obwohl ich mir Mühe gebe', 'Das ist das Frustrierendste. Wenn sich trotz Mühe nichts tut, passt meistens der Weg nicht.'],
+    ['schub', 'Es kommt in Schüben, zum Beispiel nach Ferien oder stressigen Wochen', 'Feste, Ferien, volle Wochen: Viele nehmen in Schüben zu. Das kann man gut einplanen.'],
+  ] },
+  { q: 'Wie sieht ein normaler Esstag bei dir aus?', a: [
+    ['abends', 'Tagsüber wenig, abends dafür mehr', 'Das sehen wir sehr oft. Am Abend holt sich der Körper, was ihm tagsüber gefehlt hat.'],
+    ['zmorge', 'Ich lasse das Frühstück oft aus', 'Viele denken, das spart etwas. Oft wird dafür der Nachmittag schwerer.'],
+    ['zwischendurch', 'Unregelmässig, viel zwischendurch', 'Ein Stück hier, ein Riegel da. Das läppert sich, ohne dass man es merkt.'],
+    ['gesund', 'Eigentlich gesund, trotzdem tut sich nichts', 'Dann lohnt sich ein genauer Blick. Auch gesunde Sachen können dich bremsen.'],
+  ] },
+  { q: 'Wie sieht dein Alltag unter der Woche aus?', a: [
+    ['buero', 'Vollzeit, viel am Sitzen', 'Lange Tage am Sitzen kennen viele unserer Kundinnen. Dein Plan muss genau dazu passen.'],
+    ['familie', 'Teilzeit plus Familie und Haushalt', 'Zwei Jobs in einem. Da bleibt für dich selbst oft am wenigsten übrig.'],
+    ['beine', 'Viel auf den Beinen, zum Beispiel Pflege oder Verkauf', 'Viel Bewegung im Job und trotzdem bleiben die Kilos. Das hören wir oft, und es hat Gründe.'],
+    ['zuhause', 'Ich bin meistens zu Hause', 'Wenn die Küche immer in der Nähe ist, braucht es eine andere Struktur als im Büro.'],
+  ] },
+  { q: 'Was fällt dir im Moment am schwersten?', a: [
+    ['abend', 'Der Abend und der Heisshunger', 'Heisshunger am Abend ist selten eine Frage des Willens. Das schauen wir uns genauer an.'],
+    ['ernaehrung', 'Die Ernährung im Alltag', 'Die meisten Frauen wissen, was gesund ist. Schwer ist, dass es in den Alltag passt.'],
+    ['zeit', 'Die Zeit neben Job und Familie', 'Dann braucht es einen Plan für deinen echten Tag, nicht für einen idealen.'],
+    ['bewegung', 'Mich zur Bewegung aufraffen', 'Du musst nicht jeden Tag ins Fitnessstudio. Es braucht Bewegung, die du wirklich machst.'],
+    ['dranbleiben', 'Dranbleiben, wenn es nicht sofort wirkt', 'Fast jede hört auf, wenn nach zwei Wochen nichts passiert. Das liegt selten an ihr.'],
+  ] },
+  { q: 'Wie alt bist du?', a: [
+    ['u35', 'Unter 35 Jahre', 'Je früher du verstehst, wie dein Körper tickt, desto leichter wird es.'],
+    ['35-44', '35 bis 44 Jahre', 'In diesem Alter merken viele zum ersten Mal: Was früher klappte, klappt nicht mehr.'],
+    ['45-54', '45 bis 54 Jahre', 'Der Körper verändert sich in diesen Jahren. Was mit 30 funktioniert hat, muss angepasst werden.'],
+    ['55plus', '55 Jahre oder älter', 'Viele unserer Kundinnen sind über 55. Es ist nicht zu spät.'],
+  ] },
+  { q: 'Was würde sich für dich ändern, wenn du dein Ziel erreichst?', a: [
+    ['wohl', 'Ich fühle mich wieder wohl in meinem Körper', 'Das ist der häufigste Grund, den wir hören. Und der wichtigste.'],
+    ['energie', 'Ich habe wieder mehr Energie im Alltag', 'Mehr Energie merkst du oft schon, bevor sich die Waage bewegt.'],
+    ['kleider', 'Meine Kleider passen wieder', 'Der Moment vor dem Spiegel. Den kennen fast alle Frauen bei uns.'],
+    ['gesund', 'Ich tue etwas für meine Gesundheit, auch für später', 'Ein starker Grund. Er trägt auch dann, wenn die Motivation mal fehlt.'],
+  ] },
+];
+const N = FRAGEN.length;
+
+// Einwände aus den Setting-Calls und dem Setting-Skript ("Was kostet mich das", "Ich bin mir nicht so sicher", "keine Zeit")
+const EINWAENDE = [
+  ['Was kostet die Standortbestimmung?', 'Nichts. Wir nehmen uns die Zeit, weil ein Teil der Frauen danach mit uns weitermacht. Ob du das willst, entscheidest allein du. Wenn ja, bekommst du am Ende ein Angebot, das zu dir passt. Wenn nein, nimmst du deinen Fahrplan trotzdem mit.'],
+  ['Wie lange dauert das, und wie läuft es ab?', 'Rechne mit 45 bis 60 Minuten am Telefon. Deine Coach ruft dich zur gewählten Zeit an. Vorbereiten musst du nichts mehr, das hast du mit deinen Antworten schon gemacht.'],
+  ['Ich habe schon alles probiert. Warum soll es diesmal klappen?', 'Das hören wir am häufigsten. Die meisten Frauen bei uns kommen nach Jahren mit Diäten. Deshalb schauen wir zuerst, warum es bei dir bisher nicht gehalten hat, bevor wir irgendetwas vorschlagen.'],
+  ['Ich bin schon in einer Ernährungsberatung oder habe einen Trainer.', 'Dann erzähl uns davon. Wir schauen gemeinsam, was daran für dich funktioniert und was fehlt. Viele Frauen kommen genau an diesem Punkt zu uns.'],
+  ['Ich muss mir das noch überlegen.', 'Verständlich. Reservier dir trotzdem einen Termin, solange es freie gibt. Wenn es doch nicht passt, verschiebst oder sagst du ihn über den Link in deiner Bestätigung ab.'],
+];
+const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['97 %', 'erreichen ihr Ziel'], ['94 %', 'halten es nach 12 Monaten']];
+---
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Deine persönliche Abnehm-Auswertung | Fit on Time</title>
+  <link rel="icon" type="image/png" href="/images/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href={FONTS} rel="stylesheet" />
+  <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
+  <script is:inline data-slug={SLUG}>
+    // Funnel-Marker für /workshop/gebucht
+    try { sessionStorage.setItem('fot_funnel', document.currentScript.dataset.slug); } catch (e) {}
+  </script>
+  <style is:global>
+    .au { --w: 75rem; }
+    .au-wrap { max-width: var(--w); margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2.5rem); }
+    .au-kopf { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: var(--hairline); }
+    .au-tag { font-size: 0.85rem; color: var(--ink-soft); }
+    .au-label { font-size: 0.8125rem; font-weight: 500; color: var(--gold); letter-spacing: 0.01em; }
+    .au-soft { color: var(--ink-soft); }
+    .au-step[hidden] { display: none !important; }
+
+    /* Start */
+    .au-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 2rem; padding-bottom: 2.5rem; }
+    .au-hero h1 { font-size: clamp(2.5rem, 7.6vw, 4.75rem); margin: 0.9rem 0 1.1rem; text-wrap: balance; }
+    .au-lead { font-size: 1.06rem; line-height: 1.55; color: var(--ink-soft); max-width: 36rem; text-wrap: pretty; }
+    .au-btn { font: inherit; font-weight: 600; font-size: 1.02rem; padding: 1rem 1.6rem; border-radius: 4px; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: var(--cream-bright); transition: background-color .15s, transform .15s; }
+    .au-btn:hover { background: #3a322a; transform: translateY(-1px); }
+    .au-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .au-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .au-start { margin-top: 1.6rem; }
+    .au-beleg { font-size: 0.86rem; color: var(--ink-soft); margin-top: 1rem; }
+
+    /* Vorschau-Blatt */
+    .au-blatt { background: var(--cream-bright); border: 1px solid var(--gold); padding: 6px; box-shadow: var(--shadow-soft); }
+    .au-blatt-innen { border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); padding: 1.4rem 1.3rem 1.2rem; }
+    .au-blatt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+    .au-blatt-kopf i { font-family: var(--font-display); font-size: 0.85rem; color: var(--ink-soft); }
+    .au-blatt-titel { font-family: var(--font-display); font-weight: 300; font-size: clamp(2rem, 5vw, 2.5rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0.6rem 0 1rem; }
+    .au-blatt dl { display: grid; grid-template-columns: 6.5rem 1fr; }
+    .au-blatt dt, .au-blatt dd { border-top: var(--hairline); padding: 0.7rem 0; }
+    .au-blatt dt { font-size: 0.8rem; color: var(--ink-soft); padding-top: 0.8rem; }
+    .au-blatt dd { font-weight: 500; font-size: 0.94rem; }
+    .au-blatt dd.offen { color: var(--ink-soft); font-weight: 400; font-style: italic; }
+
+    /* Zahlen und Beweis */
+    .au-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .au-zahlen div { border-top: var(--hairline); padding: 0.9rem 0.6rem 0 0; }
+    .au-zahlen b { display: block; font-family: var(--font-display); font-weight: 320; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .au-zahlen span { display: block; font-size: 0.8rem; line-height: 1.35; color: var(--ink-soft); margin-top: 0.25rem; }
+    .au-beweis { background: var(--cream-bright); border-top: var(--hairline); border-bottom: var(--hairline); padding: 2.5rem 0 2.75rem; }
+    .au-beweis h2 { margin: 0.6rem 0 1.4rem; font-size: clamp(1.8rem, 4.4vw, 2.75rem); }
+    .au-beweis-kopf { display: grid; gap: 1.5rem; margin-bottom: 1.75rem; }
+    .au-zitat { border-top: 1px solid var(--gold); padding-top: 1rem; }
+    .au-zitat q { display: block; quotes: '«' '»'; font-family: var(--font-display); font-style: italic; font-weight: 320; font-size: clamp(1.2rem, 2.4vw, 1.45rem); line-height: 1.32; font-variation-settings: "opsz" 110, "SOFT" 70; }
+    .au-zitat cite { display: block; font-style: normal; margin-top: 0.7rem; font-size: 0.8rem; color: var(--ink-soft); }
+    .au-zitate { display: grid; gap: 1.5rem; margin-top: 1.75rem; }
+
+    /* Quiz */
+    .au-quiz { max-width: 38rem; margin: 0 auto; padding-top: 1.5rem; padding-bottom: 3rem; }
+    .au-prog { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 0.9rem; }
+    .au-prog i { height: 2px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+    .au-prog i.an { background: var(--gold); }
+    .au-quiz h2 { font-size: clamp(1.75rem, 5vw, 2.4rem); margin: 1.6rem 0 0.4rem; text-wrap: balance; }
+    .au-hinweis { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 1.1rem; }
+    .au-opts { list-style: none; border-bottom: var(--hairline); }
+    .au-opt { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0.75rem; align-items: center; width: 100%; padding: 1.05rem 0.25rem; background: none; border: 0; border-top: var(--hairline); text-align: left; font: inherit; font-weight: 500; font-size: 1.05rem; color: var(--ink); cursor: pointer; transition: background-color .15s, padding .15s; }
+    .au-opt:hover, .au-opt:focus-visible { background: var(--cream-bright); padding-left: 0.65rem; padding-right: 0.65rem; }
+    .au-opt:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+    .au-opt .bu { font-size: 0.75rem; color: var(--gold); letter-spacing: 0.08em; }
+    .au-opt .pf { color: var(--gold); }
+    .au-opt.gewaehlt, .au-opt[aria-pressed="true"] { background: var(--cream-bright); padding-left: 0.65rem; padding-right: 0.65rem; }
+    .au-multi-weiter { margin-top: 1.2rem; }
+    .au-feedback { margin-top: 1.3rem; min-height: 5.5rem; }
+    .au-feedback p { font-family: var(--font-display); font-style: italic; font-weight: 320; font-size: 1.2rem; line-height: 1.38; margin-top: 0.4rem; font-variation-settings: "opsz" 110, "SOFT" 70; }
+    .au-feedback .au-weiter { margin-top: 0.8rem; background: none; border: 0; padding: 0; font: inherit; font-size: 0.9rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+    .au-feedback .au-weiter:hover { color: var(--ink); }
+
+    /* Formular */
+    .au-felder { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1.4rem; }
+    .au-feld { display: grid; gap: 0.35rem; }
+    .au-feld--breit { grid-column: 1 / -1; }
+    .au-feld label { font-size: 0.8rem; color: var(--ink-soft); font-weight: 500; }
+    .au-feld input { width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--cream-bright); border: 1px solid var(--sand-deep); border-radius: 3px; padding: 0.85rem 0.9rem; }
+    .au-feld input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+    .au-check { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; font-size: 0.8rem; line-height: 1.45; color: var(--ink-soft); margin-top: 0.9rem; }
+    .au-check input { width: 1.05rem; height: 1.05rem; margin-top: 0.12rem; accent-color: var(--ink); }
+    .au-check a { color: inherit; }
+    .au-senden { width: 100%; margin-top: 1.1rem; }
+    .au-fehler { display: none; background: #f6e3dc; color: var(--rust); border-radius: 3px; padding: 0.75rem 0.9rem; font-size: 0.9rem; margin-top: 0.9rem; }
+    .au-fehler.show { display: block; }
+    .au-klein { text-align: center; font-size: 0.84rem; color: var(--ink-soft); margin-top: 0.8rem; }
+
+    /* Danke-Seite */
+    .au-erg { padding-top: 1.75rem; padding-bottom: 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .au-erg > div { min-width: 0; }
+    .au-erg h1 { font-size: clamp(2.2rem, 6.4vw, 3.4rem); margin: 0.6rem 0 1.3rem; text-wrap: balance; }
+    .au-spiegel { list-style: none; border-bottom: var(--hairline); counter-reset: m; }
+    .au-spiegel li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.7rem; border-top: var(--hairline); padding: 0.9rem 0; font-size: 1.02rem; line-height: 1.5; text-wrap: pretty; }
+    .au-spiegel li::before { content: counter(m, decimal-leading-zero); counter-increment: m; font-size: 0.75rem; color: var(--gold); padding-top: 0.25rem; }
+    .au-deutung h2 { font-size: clamp(1.6rem, 3.8vw, 2.2rem); margin: 2.2rem 0 0.7rem; }
+    .au-deutung p { color: var(--ink-soft); line-height: 1.6; text-wrap: pretty; margin-top: 0.7rem; max-width: 38rem; }
+
+    /* Sofort-Schritt: dunkle Fläche, einmal pro Seite (DESIGN.md) */
+    .au-sofort { background: var(--ink); color: var(--cream-bright); padding: 1.6rem 1.4rem 1.7rem; margin-top: 2.2rem; border-radius: 3px; }
+    .au-sofort .au-label { color: color-mix(in srgb, var(--gold) 80%, white); }
+    .au-sofort h3 { font-family: var(--font-display); font-weight: 320; font-size: clamp(1.5rem, 3.6vw, 2rem); line-height: 1.15; margin: 0.5rem 0 0.8rem; color: var(--cream-bright); text-wrap: balance; }
+    .au-sofort p { line-height: 1.6; color: color-mix(in srgb, var(--cream-bright) 86%, transparent); max-width: 36rem; text-wrap: pretty; }
+    .au-sofort p + p { margin-top: 0.7rem; }
+
+    /* Fahrplan: Schritt 1 offen, 2 bis 4 für die Standortbestimmung */
+    .au-plan { margin-top: 2.2rem; }
+    .au-plan h2 { font-size: clamp(1.6rem, 3.8vw, 2.2rem); margin: 0.5rem 0 0.9rem; }
+    .au-plan ol { list-style: none; border-bottom: var(--hairline); }
+    .au-plan li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.6rem; border-top: var(--hairline); padding: 1rem 0; }
+    .au-plan li > span:first-child { font-family: var(--font-display); font-weight: 300; font-size: 1.8rem; line-height: 1; color: var(--gold); }
+    .au-plan b { display: block; font-weight: 600; line-height: 1.35; }
+    .au-plan em { display: block; font-style: normal; font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.2rem; }
+    .au-plan li.zu b { color: var(--ink-soft); }
+    .au-plan li.zu em::before { content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; border: 1px solid var(--gold); border-radius: 1px; margin-right: 0.45rem; vertical-align: 0.05rem; }
+
+    .au-zusage h2 { font-size: clamp(1.8rem, 4.6vw, 2.6rem); margin: 0.5rem 0 0.5rem; }
+    .au-fakten { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.4rem; }
+    .au-vorb { border-top: 1px solid var(--gold); margin-top: 1rem; padding-top: 0.8rem; font-size: 0.92rem; line-height: 1.5; }
+    .au-embed { min-height: 34rem; margin-top: 1.1rem; background: var(--cream-bright); border: var(--hairline); border-radius: 3px; overflow: hidden; }
+
+    /* Brief */
+    .au-brief { max-width: 40rem; }
+    .au-brief-kopf { border-top: 1px solid var(--gold); padding-top: 1.2rem; }
+    .au-brief-kopf h2 { font-size: clamp(2rem, 5.2vw, 3rem); margin: 0.5rem 0 0.4rem; text-wrap: balance; }
+    .au-brief p { font-size: 1.075rem; line-height: 1.72; margin-top: 1rem; text-wrap: pretty; }
+    .au-brief h3 { font-size: clamp(1.45rem, 3.4vw, 1.9rem); margin: 2.4rem 0 0.2rem; text-wrap: balance; }
+    .au-brief .du { background: color-mix(in srgb, var(--gold) 14%, transparent); padding: 0.05rem 0.2rem; }
+    .au-brief blockquote { margin: 1.5rem 0 0.5rem; border-left: 1px solid var(--gold); padding-left: 1.1rem; }
+    .au-brief blockquote p { font-family: var(--font-display); font-style: italic; font-weight: 320; font-size: 1.28rem; line-height: 1.4; margin: 0; font-variation-settings: "opsz" 110, "SOFT" 70; }
+    .au-brief blockquote cite { display: block; font-style: normal; font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.5rem; }
+    .au-brief ol { margin: 1rem 0 0 1.2rem; }
+    .au-brief ol li { font-size: 1.075rem; line-height: 1.65; margin-top: 0.5rem; padding-left: 0.3rem; }
+    .au-brief .gruss { font-family: var(--font-display); font-style: italic; font-weight: 320; font-size: 1.3rem; }
+    .au-brief .ps { font-size: 0.98rem; color: var(--ink-soft); border-top: var(--hairline); padding-top: 1rem; margin-top: 1.8rem; }
+    .au-brief-cta { margin-top: 1.5rem; }
+    .au-brief [data-h][hidden] { display: none; }
+
+    .au-fragen { margin-top: 2.75rem; }
+    .au-fragen h3 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); margin: 0.5rem 0 1rem; }
+    .au-fragen details { border-top: var(--hairline); }
+    .au-fragen details:last-child { border-bottom: var(--hairline); }
+    .au-fragen summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding: 1rem 0; font-weight: 600; font-size: 1.02rem; transition: color .15s; }
+    .au-fragen summary::-webkit-details-marker { display: none; }
+    .au-fragen summary::after { content: '+'; color: var(--gold); font-weight: 400; font-size: 1.3rem; line-height: 1; }
+    .au-fragen details[open] summary::after { content: '\2212'; }
+    .au-fragen summary:hover { color: var(--ink-soft); }
+    .au-fragen summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .au-fragen details p { color: var(--ink-soft); line-height: 1.6; padding: 0 0 1.1rem; max-width: 38rem; }
+    .au-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); background: var(--cream); border-top: var(--hairline); transform: translateY(110%); transition: transform .2s var(--ease-out); }
+    .au-sticky.zeigen { transform: none; }
+    .au-sticky .au-btn { width: 100%; }
+    .au-fuss { background: color-mix(in srgb, var(--sand) 55%, transparent); padding: 1.6rem 0 6rem; font-size: 0.78rem; line-height: 1.5; color: var(--ink-soft); }
+    .au-fuss a { color: inherit; }
+
+    @media (min-width: 60rem) {
+      .au-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 5rem; align-items: center; padding-top: 5.5rem; padding-bottom: 5rem; }
+      .au-lead { font-size: 1.2rem; }
+      .au-beweis { padding: 4.5rem 0; }
+      .au-beweis-kopf { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: end; gap: 5rem; }
+      .au-zitate { grid-template-columns: 1fr 1fr 1fr; gap: 2.5rem; }
+      .au-erg { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4.5rem; row-gap: 2.75rem; padding-top: 4rem; padding-bottom: 5rem; align-items: start; }
+      .au-a { grid-column: 1; grid-row: 1; }
+      .au-c { grid-column: 1; grid-row: 2; }
+      .au-rechts { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 1.5rem; }
+      .au-sticky { display: none; }
+      .au-sofort { padding: 2rem 2.2rem 2.2rem; }
+      .au-fuss { padding-bottom: 2rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .au-opt, .au-btn, .au-sticky, .au-fragen summary { transition: none; } .au-btn:hover { transform: none; } }
+  </style>
+</head>
+<body class="au" data-slug={SLUG} data-lpname={LP_NAME}>
+  <div class="au-wrap"><header class="au-kopf"><FotWordmark /><span class="au-tag" id="kopf-tag">Deine Auswertung</span></header></div>
+
+  <!-- ===== 1 Start ===== -->
+  <section class="au-step" id="s-start">
+    <div class="au-wrap au-hero">
+      <div>
+        <p class="au-label">9 Fragen · 2 Minuten · kostenlos</p>
+        <h1>Deine persönliche <em>Abnehm-Auswertung</em></h1>
+        <p class="au-lead">Wir stellen dir die Fragen, die dir auch unsere Coaches im ersten Gespräch stellen. Danach siehst du, was dich bisher gebremst hat, und bekommst den ersten Schritt deines Fahrplans, den du gleich heute umsetzen kannst.</p>
+        <p class="au-start"><button type="button" class="au-btn" data-start>Auswertung starten</button></p>
+        <p class="au-beleg">Über 4'000 Frauen in der Schweiz begleitet. Seit 2016.</p>
+      </div>
+      <div>
+        <p class="au-soft" style="margin-bottom:0.9rem;font-size:0.9rem">So sieht deine Auswertung aus</p>
+        <div class="au-blatt" aria-hidden="true"><div class="au-blatt-innen">
+          <div class="au-blatt-kopf"><span class="au-label">Deine Auswertung</span><i>Fit on Time</i></div>
+          <p class="au-blatt-titel">Was dich bremst</p>
+          <dl><dt>Dein Ziel</dt><dd>So viele Kilo, seit wann und warum</dd><dt>Dein Esstag</dt><dd>Wo dein Körper dich ausbremst</dd><dt>Schritt 1</dt><dd>Was du ab heute änderst</dd><dt>Schritt 2 bis 4</dt><dd class="offen">gehst du mit deiner Coach durch</dd></dl>
+        </div></div>
+      </div>
+    </div>
+    <section class="au-beweis" aria-labelledby="beweis-h">
+      <div class="au-wrap">
+        <div class="au-beweis-kopf">
+          <div><p class="au-label">Echte Kundinnen, echte Fotos</p><h2 id="beweis-h">Über 4'000 Frauen haben diesen Weg schon gemacht.</h2></div>
+          <div class="au-zahlen">{ZAHLEN.map(([z, l]) => (<div><b>{z}</b><span>{l}</span></div>))}</div>
+        </div>
+        <ProofPaare ids={['14', '21', '13', '03', '20', '07']} />
+        <div class="au-zitate">
+          <blockquote class="au-zitat"><q>Man hat mir nicht versprochen, in 14 Tagen 9 Kilo abzunehmen. Von Anfang an hiess es: langsamer ist besser.</q><cite>Milli, Kundin von Fit on Time</cite></blockquote>
+          <blockquote class="au-zitat"><q>Von 94 auf 78 Kilo, Juli 2024 bis August 2025.</q><cite>Coco, Kundin von Fit on Time</cite></blockquote>
+        </div>
+        <p style="margin-top:2rem"><button type="button" class="au-btn" data-start>Auswertung starten</button></p>
+      </div>
+    </section>
+  </section>
+
+  <!-- ===== 2 Fragen ===== -->
+  <section class="au-step" id="s-quiz" hidden>
+    <div class="au-wrap"><div class="au-quiz">
+      <div class="au-prog" id="prog" aria-hidden="true">{FRAGEN.map(() => <i></i>)}</div>
+      {FRAGEN.map((f, i) => (
+        <div class="au-frage" data-i={i} hidden>
+          <h2>{f.q}</h2>
+          <p class="au-hinweis">{f.multi ? 'Wähle alles, was passt.' : 'Tipp auf die Zeile, die am ehesten passt.'}</p>
+          <ul class="au-opts">
+            {f.a.map(([val, label, fb], k) => (
+              <li>{f.multi
+                ? <button type="button" class="au-opt" data-q={i + 1} data-val={val} data-multi aria-pressed="false"><span class="bu">{'ABCDEF'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">+</span></button>
+                : <button type="button" class="au-opt" data-q={i + 1} data-val={val} data-fb={fb}><span class="bu">{'ABCDE'[k]}</span><span class="lb">{label}</span><span class="pf" aria-hidden="true">&rarr;</span></button>}</li>
+            ))}
+          </ul>
+          {f.multi && <button type="button" class="au-btn au-multi-weiter" id="multi-weiter" disabled>Weiter</button>}
+        </div>
+      ))}
+      <div class="au-feedback" id="feedback" aria-live="polite" hidden><span class="au-label">Deine Coach sagt dazu</span><p id="fb-text"></p><button type="button" class="au-weiter" id="fb-weiter">Weiter</button></div>
+    </div></div>
+  </section>
+
+  <!-- ===== 3 Angaben ===== -->
+  <section class="au-step" id="s-form" hidden>
+    <div class="au-wrap"><div class="au-quiz">
+      <div class="au-prog" aria-hidden="true">{FRAGEN.map(() => <i class="an"></i>)}</div>
+      <p class="au-label" style="margin-top:1.6rem">9 von 9 beantwortet</p>
+      <h2 style="margin-top:0.5rem">Deine Auswertung ist fertig.</h2>
+      <p class="au-soft">Wohin dürfen wir sie schicken? Du siehst sie gleich danach hier auf der Seite, mit deinem ersten Schritt.</p>
+      <form id="leadform" novalidate>
+        <div class="au-felder">
+          <div class="au-feld"><label for="fn">Vorname</label><input id="fn" autocomplete="given-name" required maxlength="60" /></div>
+          <div class="au-feld"><label for="ln">Nachname</label><input id="ln" autocomplete="family-name" required maxlength="60" /></div>
+          <div class="au-feld au-feld--breit"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="email" required maxlength="200" /></div>
+          <div class="au-feld au-feld--breit"><label for="ph">Handy</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+41 79 123 45 67" required maxlength="35" /></div>
+          <div style="position:absolute;left:-99999px" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off" /></div>
+        </div>
+        <label class="au-check"><input type="checkbox" id="ds" required /><span>Ich bin einverstanden, dass Fit on Time meine Angaben für meine Auswertung verwendet und mich per E-Mail oder Telefon kontaktieren darf, auch wenn ich keinen Termin auswähle. <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Datenschutz</a></span></label>
+        <div class="au-fehler" id="fehler" role="alert"></div>
+        <button type="submit" class="au-btn au-senden" id="senden">Meine Auswertung ansehen &rarr;</button>
+        <p class="au-klein">Kostenlos. Deine Angaben bleiben bei uns.</p>
+      </form>
+    </div></div>
+  </section>
+
+  <!-- ===== 4 Danke-Seite: Auswertung, Sofort-Schritt, Fahrplan, Termin, Brief ===== -->
+  <section class="au-step" id="s-erg" hidden>
+    <div class="au-wrap au-erg">
+      <div class="au-a">
+        <p class="au-label">Deine Auswertung</p>
+        <h1><span id="e-name">Du</span>, das zeigen deine Antworten.</h1>
+        <ul class="au-spiegel" id="spiegel"></ul>
+        <div class="au-deutung">
+          <h2>Was bei dir dahintersteckt</h2>
+          <p id="deutung"></p>
+          <p id="deutung2"></p>
+        </div>
+        <div class="au-sofort">
+          <p class="au-label">Schritt 1 deines Fahrplans · gleich heute</p>
+          <h3 id="sofort-h"></h3>
+          <p id="sofort-p"></p>
+          <p id="sofort-p2"></p>
+        </div>
+        <div class="au-plan">
+          <p class="au-label">Dein Fahrplan</p>
+          <h2>Schritt 1 hast du. Die nächsten drei klären wir zusammen.</h2>
+          <ol>
+            <li><span>1</span><div><b id="plan-1"></b><em>Steht oben, du kannst gleich anfangen.</em></div></li>
+            <li class="zu"><span>2</span><div><b id="plan-2"></b><em>gehst du mit deiner Coach durch</em></div></li>
+            <li class="zu"><span>3</span><div><b id="plan-3"></b><em>gehst du mit deiner Coach durch</em></div></li>
+            <li class="zu"><span>4</span><div><b id="plan-4"></b><em>gehst du mit deiner Coach durch</em></div></li>
+          </ol>
+        </div>
+      </div>
+      <div class="au-rechts">
+        <div class="au-zusage" id="zusage">
+          <p class="au-label">Dein nächster Schritt</p>
+          <h2>Wähle deinen Termin für die Standortbestimmung.</h2>
+          <div class="au-fakten"><span>Kostenlos</span><span>Am Telefon</span><span>45 bis 60 Minuten</span><span>Mit deiner Coach</span></div>
+          <p class="au-vorb"><b>Deine Vorbereitung ist schon erledigt.</b> Die Fragen, die wir sonst vor dem Gespräch schicken, hast du eben beantwortet. Deine Coach hat sie vor sich.</p>
+          <div class="au-embed" id="bookingembed"></div>
+          <p class="au-soft" style="font-size:0.86rem;margin-top:0.7rem">Wähl einen Zeitpunkt, an dem du 45 Minuten Ruhe hast, nicht im Auto. Am besten heute oder morgen, solange deine Antworten frisch sind.</p>
+        </div>
+      </div>
+      <div class="au-c">
+        <article class="au-brief" id="brief">
+          <div class="au-brief-kopf">
+            <p class="au-label">Lies das, bevor du dich entscheidest · etwa 6 Minuten</p>
+            <h2>Warum es bisher nicht gehalten hat, und was diesmal anders ist.</h2>
+          </div>
+
+          <p>Hallo <span data-p="name">du</span>,</p>
+          <p>du hast gerade neun Fragen beantwortet. Das machen jede Woche viele Frauen bei uns. Und wenn wir danach mit ihnen telefonieren, erzählen fast alle etwas sehr Ähnliches. Darum schreiben wir es dir hier auf, bevor du entscheidest, ob du mit uns sprechen willst.</p>
+
+          <h3>«Ich habe eigentlich schon alles probiert.»</h3>
+          <p>Diesen Satz hören wir am häufigsten. Eine Frau hat unserer Coach am Telefon einmal zehn Diäten aufgezählt, eine nach der anderen. Low-Carb, Fasten, Shakes, Kalorien zählen. Dann hat sie gefragt: «Sag mir etwas, das ich noch nicht gemacht habe.»</p>
+          <p data-h="probiert" hidden>Du hast <span class="du" data-p="probiert"></span> versucht. Vielleicht hat es eine Zeit lang funktioniert. Und dann kamen die Kilos zurück.</p>
+          <p>Wer zehn Diäten durchzieht, hat mehr Disziplin als die meisten. Das Problem war nie die Frau. Das Problem war, dass jede dieser Diäten auf Verzicht gebaut war. Und Verzicht hält im echten Leben kaum jemand lange durch. Mit Job, mit Familie, mit einem Kühlschrank, der abends um neun ruft.</p>
+          <p>Wenn die Diät endet, kommt das alte Essen zurück. Und mit ihm die Kilos, oft ein paar mehr als vorher. Dann fängt man wieder von vorne an, mit noch weniger Vertrauen in sich selbst.</p>
+
+          <h3>Warum es mit den Jahren schwieriger wird</h3>
+          <p>Viele Frauen sagen uns: «Früher habe ich ein paar Tage weniger gegessen, und es war wieder weg. Heute klappt gar nichts mehr.» Das bildest du dir nicht ein.</p>
+          <p>Ab Mitte 30, spätestens um die Wechseljahre, verändert sich dein Körper. Wenn du nichts dagegen tust, verlierst du Muskeln. Weniger Muskeln heisst: Dein Körper verbraucht im Alltag weniger. Dazu ändern sich die Hormone, der Schlaf wird oft schlechter, und der Stress ist höher als mit 25.</p>
+          <p>Wenn du dann noch weniger isst, merkt dein Körper das. Er spart. Du wirst müder, der Heisshunger am Abend wird stärker, und die Waage bleibt trotzdem stehen. Darum funktioniert «einfach weniger essen» ab 40 so oft nicht. Es liegt nicht an deinem Willen. Der Ansatz passt nicht mehr zu deinem Körper.</p>
+
+          <h3>Was bei dir dazukommt</h3>
+          <div data-h="abend" hidden>
+            <p>Bei dir ist es vor allem der Abend. Das sehen wir bei sehr vielen Frauen, die tagsüber funktionieren müssen. Am Morgen ein Kaffee, am Mittag etwas Schnelles, und um neun Uhr steht man vor dem Kühlschrank.</p>
+            <p>Das ist keine Schwäche. Dein Körper holt sich am Abend, was ihm am Tag gefehlt hat. Wer dann mit noch mehr Verzicht dagegenhält, verliert meistens. Wer den Tag ändert, hat am Abend plötzlich Ruhe. Genau dort setzt dein Schritt 1 an.</p>
+          </div>
+          <div data-h="ernaehrung" hidden>
+            <p>Bei dir ist es die Ernährung im Alltag. Dabei weisst du wahrscheinlich ziemlich genau, was gesund ist. Am Wissen liegt es selten.</p>
+            <p>Was fehlt, ist ein Plan, der in deine Woche passt. Einer, bei dem du nicht jeden Tag neu überlegen musst, was du isst, und der nicht nach zwei Wochen kippt, weil er zu streng ist. Darum ändern wir nie alles auf einmal, sondern eine Sache nach der anderen.</p>
+          </div>
+          <div data-h="zeit" hidden>
+            <p>Bei dir ist es die Zeit. Job, Familie, Haushalt, und irgendwo dazwischen solltest du noch einkaufen, vorkochen und Sport machen.</p>
+            <p>Die meisten Pläne gehen davon aus, dass du eine Stunde am Tag für dich hast. Die hast du nicht. Darum scheitern sie an deinem Kalender und nicht an dir. Ein guter Plan passt in deinen echten Tag, mit Mahlzeiten, die in zehn Minuten stehen, und Bewegung, die du nebenbei schaffst.</p>
+          </div>
+          <div data-h="bewegung" hidden>
+            <p>Bei dir ist es die Bewegung. Und ganz ehrlich: Du musst nicht jeden Tag ins Fitnessstudio, um abzunehmen. Viele Frauen bei uns haben vorher jahrelang trainiert und trotzdem nichts verloren.</p>
+            <p>Bewegung hilft vor allem, die Muskeln zu halten, damit dein Körper mehr verbraucht. Dafür reichen oft zwei, drei kurze Einheiten pro Woche, zu Hause, ohne Geräte. Entscheidend ist, dass du sie auch machst, wenn es regnet und der Tag lang war.</p>
+          </div>
+          <div data-h="dranbleiben" hidden>
+            <p>Bei dir ist es das Dranbleiben. Du fängst motiviert an, und wenn nach zwei Wochen nichts passiert, ist die Luft raus. Das geht fast allen so.</p>
+            <p>Der Grund: Die meisten Programme versprechen schnelle Kilos. Wenn die nicht kommen, fühlt es sich an wie Versagen. Wer weiss, warum es am Anfang langsamer geht und woran man merkt, dass es trotzdem wirkt, bleibt dran. Und genau dafür ist eine Coach da, die nachfragt, wenn es mal hängt.</p>
+          </div>
+          <p data-h="lang" hidden>Und noch etwas: Du beschäftigst dich damit <span class="du" data-p="seit"></span>. Wer es so lange versucht, hat meistens nicht zu wenig getan, sondern viel vom Falschen. Darum lohnt es sich, einmal mit jemandem draufzuschauen, der das jeden Tag macht.</p>
+
+          <p class="au-brief-cta"><button type="button" class="au-btn" data-zum-termin>Termin wählen</button></p>
+
+          <h3>Was die Frauen anders gemacht haben, die es geschafft haben</h3>
+          <p>Bei uns gibt es keine Diät. Keine Shakes, keine Spritze, kein Kalorienzählen für immer. Unsere Coaches schauen zuerst, wie dein Tag wirklich aussieht. Wann du isst und was. Wie du schläfst, wie viel Stress du hast, wie viel Zeit für Bewegung bleibt.</p>
+          <p>Dann ändern wir eine Sache. Wenn die sitzt, kommt die nächste. So wird aus vielen kleinen Schritten ein Alltag, in dem du abnimmst, ohne jeden Tag zu kämpfen. Und den du auch dann noch lebst, wenn das Coaching vorbei ist.</p>
+          <blockquote><p>Man hat mir nicht versprochen, in 14 Tagen 9 Kilo abzunehmen. Von Anfang an hiess es: langsamer ist besser.</p><cite>Milli, Kundin von Fit on Time</cite></blockquote>
+          <blockquote><p>Ich habe nicht verstanden, warum ich es nicht schaffe, obwohl ich trainiert habe wie blöd. Heute weiss ich, dass es an anderen Themen liegt.</p><cite>Phuong, Kundin von Fit on Time</cite></blockquote>
+          <p>Coco hat so von 94 auf 78 Kilo abgenommen, zwischen Juli 2024 und August 2025. Ohne Diät, in ihrem eigenen Tempo. Über 4'000 Frauen in der Schweiz haben wir bisher begleitet. 97 Prozent erreichen ihr Ziel, und 94 Prozent halten es auch nach zwölf Monaten noch.</p>
+
+          <h3>Was in deiner Standortbestimmung passiert</h3>
+          <p>Du hast jetzt deine Auswertung und deinen ersten Schritt. Was noch fehlt, ist der Rest deines Fahrplans: welche Schritte bei dir als Nächstes kommen und wie sie in deinen Alltag passen. Dafür ist die Standortbestimmung da.</p>
+          <p>Eine Coach von uns ruft dich an. Sie hat deine Antworten schon vor sich und hat sehr viel Erfahrung mit genau deiner Situation. Ihr geht zusammen durch:</p>
+          <ol>
+            <li>wo du gerade stehst und was du schon alles versucht hast,</li>
+            <li>was dich bisher wirklich gebremst hat,</li>
+            <li>welche Schritte bei dir als Erstes kommen, mit konkreten Tipps für deinen Stoffwechsel.</li>
+          </ol>
+          <p>Meistens teilt sie dazu ein, zwei Dinge aus unserem Coaching, die wir so nicht öffentlich zeigen. Rechne mit 45 bis 60 Minuten. Am Telefon, von zu Hause aus, kostenlos.</p>
+
+          <h3>Warum ist das kostenlos?</h3>
+          <p>Weil ein Teil der Frauen nach dem Gespräch mit uns weitermacht. Das ist unser Coaching, und das kostet etwas. Ob du das willst, entscheidest allein du. Wenn es für dich passt, bekommst du am Ende ein Angebot, das zu dir passt. Wenn nicht, nimmst du deinen Fahrplan trotzdem mit.</p>
+          <p>Viele denken bei so einem Anruf, dass ihnen nur etwas verkauft werden soll. Darum sagen wir es vorher klar: Es geht um Klarheit, nicht ums Überreden. Im besten Fall gehst du mit einem Plan aus dem Gespräch, der endlich zu dir passt. Im schlechtesten Fall mit ein paar Tipps, die du am nächsten Tag umsetzen kannst.</p>
+
+          <h3>Zwei Bitten an dich</h3>
+          <ol>
+            <li>Such dir einen Zeitpunkt, an dem du 45 bis 60 Minuten Ruhe hast. Nicht im Auto, nicht zwischen zwei Terminen. Zu Hause auf dem Sofa ist perfekt.</li>
+            <li>Nimm am besten einen Termin heute oder morgen. Solange deine Antworten frisch sind, bringt dir das Gespräch am meisten. Und was man auf nächste Woche schiebt, passiert selten.</li>
+          </ol>
+          <p>Die Zeit nimmst du dir nicht für uns. Du nimmst sie dir für dich.</p>
+          <p class="gruss">Wir freuen uns auf dich.<br />Dein Coaching-Team von Fit on Time</p>
+          <p class="ps">PS: Wenn du gerade denkst «ich überlege es mir noch»: Reservier dir trotzdem einen Termin. Wenn er doch nicht passt, verschiebst du ihn mit einem Klick über den Link in deiner Bestätigung.</p>
+          <p class="au-brief-cta" id="brief-ende"><button type="button" class="au-btn" data-zum-termin>Termin wählen</button></p>
+        </article>
+
+        <div class="au-fragen" id="fragen">
+          <h3>Was Frauen uns vorher fragen</h3>
+          {EINWAENDE.map(([f, a], k) => (<details data-k={k}><summary>{f}</summary><p>{a}</p></details>))}
+        </div>
+        <div style="margin-top:2.75rem">
+          <p class="au-label" style="margin-bottom:1rem">Frauen, die diesen Schritt gemacht haben</p>
+          <ProofPaare ids={['15', '12', '24', '04']} />
+          <div class="au-zahlen" style="margin-top:1.75rem">{ZAHLEN.map(([z, l]) => (<div><b>{z}</b><span>{l}</span></div>))}</div>
+        </div>
+      </div>
+    </div>
+    <div class="au-sticky" id="sticky"><button type="button" class="au-btn" id="sticky-btn">Termin wählen</button></div>
+  </section>
+
+  <footer class="au-fuss"><div class="au-wrap">
+    <p>Die Auswertung und die Standortbestimmung ersetzen keine medizinische Diagnose. Bei Verdacht auf eine Erkrankung ist eine ärztliche Abklärung sinnvoll.</p>
+    <p style="margin-top:0.5rem"><a href={IMPRESSUM_URL} target="_blank" rel="noopener">Impressum</a> · <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Datenschutz</a></p>
+    <div style="margin-top:10px"><ScaleeeCredit /></div>
+  </div></footer>
+
+  <CookieBanner metaPixelId="1316450223953563" googleAdsId={GOOGLE_ADS_ID} consentKey="fot_consent" impressumUrl={IMPRESSUM_URL} datenschutzUrl={IMPRESSUM_URL} ab={ab} />
+
+  <script is:inline>
+    // Tracking nach LP-Machine-Muster (__lp aus dem CookieBanner)
+    var SLUG = document.body.dataset.slug, LP_NAME = document.body.dataset.lpname;
+    function tk(e, d) {
+      var tries = 0;
+      (function fire() {
+        if (window.__lp) {
+          window.__lp.track(e, Object.assign({ page: SLUG }, d || {}), 'fot', LP_NAME);
+          if (e === 'quiz_start') window.__lp.meta('ViewContent', { content_name: 'FoT Quiz Start', currency: 'CHF' });
+          if (e === 'quiz_complete') window.__lp.meta('CompleteRegistration', { content_name: 'FoT Quiz Complete', currency: 'CHF' });
+          if (e === 'lead_submit') window.__lp.meta('Lead', { content_name: 'FoT Lead', currency: 'CHF' });
+        } else if (tries++ < 40) { setTimeout(fire, 50); }
+      })();
+    }
+    tk('page_view');
+  </script>
+  <script is:inline>
+    // Ablauf: Start -> 9 Fragen (Rückmeldung, Auto-Weiter) -> Opt-in -> Danke-Seite mit Auswertung, Schritt 1, Fahrplan, Kalender, Brief
+    var N = 9, answers = { gender: 'frau' }, started = false, leadFired = false, savedData = '', bookingLoaded = false, current = 0, timer = null;
+    function $(id) { return document.getElementById(id); }
+
+    // Bausteine der Auswertung, in der Sprache der Gewinner-Setter. Keine Diagnose, keine Heilversprechen.
+    var ZIEL = { 'bis5': 'bis 5 Kilo', '5-10': '5 bis 10 Kilo', '10-20': '10 bis 20 Kilo', '20plus': 'mehr als 20 Kilo' };
+    var SEIT = { kinder: 'seit der Schwangerschaft', wechsel: 'seit den Wechseljahren', stress: 'seit einer schwierigen Zeit', schleichend: 'schleichend über die Jahre', immer: 'eigentlich schon immer' };
+    var PROBIERT = { diaeten: 'Diäten', fasten: 'Fasten', sport: 'Sport-Programme', shakes: 'Shakes oder Kapseln', programm: 'Apps und Abnehm-Programme' };
+    var VERLAUF = { steigt: 'Dein Gewicht ist im letzten Jahr langsam gestiegen.', jojo: 'Im letzten Jahr ging es runter und wieder rauf.', steht: 'Im letzten Jahr hat sich nichts bewegt, obwohl du dir Mühe gibst.', schub: 'Dein Gewicht kommt in Schüben, nach Ferien oder vollen Wochen.' };
+    var ESSTAG = { abends: 'tagsüber wenig, abends dafür mehr', zmorge: 'oft ohne Frühstück', zwischendurch: 'unregelmässig, mit viel zwischendurch', gesund: 'eigentlich gesund, und trotzdem tut sich nichts' };
+    var ALLTAG = { buero: 'Vollzeit, viel am Sitzen', familie: 'Teilzeit plus Familie und Haushalt', beine: 'viel auf den Beinen', zuhause: 'meistens zu Hause' };
+    var HUERDE = { abend: 'der Abend und der Heisshunger', ernaehrung: 'die Ernährung im Alltag', zeit: 'die Zeit neben Job und Familie', bewegung: 'dich zur Bewegung aufzuraffen', dranbleiben: 'dranzubleiben, wenn es nicht sofort wirkt' };
+    var GRUND = { wohl: 'Du willst dich in deinem Körper wieder wohlfühlen.', energie: 'Du willst wieder mehr Energie im Alltag haben.', kleider: 'Du willst, dass deine Kleider wieder passen.', gesund: 'Du willst etwas für deine Gesundheit tun, auch für später.' };
+
+    // Deutung je Esstag (Hauptmuster) plus ein Satz zum Verlauf der letzten 12 Monate
+    var DEUTUNG = {
+      abends: 'Wer tagsüber wenig isst, bekommt die Rechnung am Abend. Der Körper holt sich zurück, was ihm gefehlt hat, und zwar meistens in Form von Süssem oder Salzigem vor dem Fernseher. Gleichzeitig merkt er, dass tagsüber zu wenig kommt, und fängt an zu sparen. Das Ergebnis: Du isst gefühlt wenig und nimmst trotzdem nicht ab.',
+      zmorge: 'Ohne Frühstück startet dein Körper in den Tag, ohne dass er etwas bekommt. Viele Frauen halten das bis zum Mittag gut aus. Dafür kommt der Hunger später umso stärker, oft am Nachmittag oder am Abend. Und dann greift man zu dem, was schnell geht.',
+      zwischendurch: 'Viele kleine Sachen über den Tag verteilt fallen kaum auf. Ein Stück Schokolade im Büro, ein Riegel im Auto, ein Bissen beim Kochen. Dein Körper bekommt so den ganzen Tag immer wieder etwas und kommt kaum dazu, an die Reserven zu gehen.',
+      gesund: 'Wenn du gesund isst und sich trotzdem nichts tut, liegt es selten an der Menge. Viele «gesunde» Produkte stecken voller Zucker: Fruchtjoghurt, Müesli, Smoothies, Reiswaffeln. Dazu kommt oft, dass die Mahlzeiten zu wenig Eiweiss haben. Dann bist du schnell wieder hungrig, obwohl du «alles richtig» machst.'
+    };
+    var VERLAUF_SATZ = {
+      steigt: 'Dass es im letzten Jahr langsam nach oben ging, passt dazu. Solche Muster wirken leise, aber jeden Tag.',
+      jojo: 'Das Hin und Her im letzten Jahr zeigt: Du kannst abnehmen. Es hält nur nicht, weil der Weg dorthin zu streng war, um ihn im Alltag weiterzuleben.',
+      steht: 'Dass sich trotz Mühe nichts bewegt, ist typisch dafür. Mehr Mühe hilft dann nicht. Ein anderer Ansatz schon.',
+      schub: 'Dass dein Gewicht in Schüben kommt, zeigt: Im normalen Alltag hältst du es, an vollen Wochen kippt es. Dafür braucht es einen Plan, der auch an solchen Tagen funktioniert.'
+    };
+    // Sofort-Schritt je Esstag: genau eine Sache, die sie ab heute machen kann (Setter-Regel: kein Coaching im Setting, darum nur ein Schritt)
+    var SOFORT = {
+      abends: ['Iss am Mittag richtig.', 'Eine Portion mit Eiweiss (Fleisch, Fisch, Eier, Tofu oder Hüttenkäse), dazu Gemüse und etwas Sättigendes. Wer mittags wirklich satt wird, hat am Abend viel weniger Heisshunger.', 'Probier es drei Tage lang und achte darauf, was um neun Uhr abends passiert.'],
+      zmorge: ['Iss bis 10 Uhr etwas mit Eiweiss.', 'Kein grosses Frühstück, nur etwas, das hält: zwei Eier, ein Naturjoghurt mit Nüssen oder ein Stück Käse mit Brot. So startet dein Körper mit etwas im Tank.', 'Viele merken schon nach ein paar Tagen, dass der Nachmittag ruhiger wird.'],
+      zwischendurch: ['Drei feste Mahlzeiten, dazwischen Pause.', 'Schreib dir für zwei Tage auf, wann du etwas isst, auch die kleinen Sachen. Die meisten Frauen sind überrascht, wie viel zwischendurch zusammenkommt.', 'Danach legst du drei feste Essenszeiten fest. Was dazwischen auftaucht, darf zur nächsten Mahlzeit warten.'],
+      gesund: ['Prüf drei «gesunde» Produkte, die du oft isst.', 'Dreh die Packung um und schau auf die Zutatenliste: Fruchtjoghurt, Müesli, Smoothie, Reiswaffeln. Steht Zucker oder Sirup unter den ersten drei Zutaten, bremst dich das mehr, als du denkst.', 'Und schau, dass in jeder Hauptmahlzeit eine Portion Eiweiss steckt. Das hält länger satt.']
+    };
+    // Fahrplan Schritt 2 (Hürde), 3 (Lebensphase), 4 (Ziel)
+    var PLAN2 = { abend: 'Ruhe am Abend: wie dein Tag den Heisshunger verhindert', ernaehrung: 'Ein Essensplan, der in deine Woche passt', zeit: 'Ein Plan für Tage mit wenig Zeit', bewegung: 'Bewegung, die du wirklich machst', dranbleiben: 'Was du tust, wenn die Waage mal stehen bleibt' };
+    function plan3() {
+      if (answers.q2_val === 'wechsel' || answers.q8_val === '45-54' || answers.q8_val === '55plus') return 'Was sich in den Wechseljahren ändert, und was du dagegen tun kannst';
+      if (answers.q2_val === 'kinder') return 'Zurück zu dir: Essen und Bewegung neben den Kindern';
+      if (answers.q2_val === 'stress') return 'Stress und Gewicht: wo bei dir der Zusammenhang liegt';
+      return 'Muskeln halten, damit dein Körper mehr verbraucht';
+    }
+
+    function show(name) {
+      ['start', 'quiz', 'form', 'erg'].forEach(function (n) { $('s-' + n).hidden = n !== name; });
+      $('kopf-tag').textContent = name === 'quiz' ? 'Frage ' + (current + 1) + ' von ' + N : name === 'form' ? 'Fast fertig' : 'Deine Auswertung';
+      window.scrollTo(0, 0);
+    }
+    function zeigeFrage(i) {
+      current = i;
+      document.querySelectorAll('.au-frage').forEach(function (f) { f.hidden = +f.dataset.i !== i; });
+      document.querySelectorAll('#prog i').forEach(function (el, k) { el.classList.toggle('an', k < i); });
+      $('feedback').hidden = true;
+      $('kopf-tag').textContent = 'Frage ' + (i + 1) + ' von ' + N;
+      window.scrollTo(0, 0);
+    }
+    function weiter() {
+      clearTimeout(timer);
+      if (current < N - 1) { zeigeFrage(current + 1); return; }
+      tk('quiz_complete');
+      show('form');
+    }
+    document.querySelectorAll('[data-start]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!started) { started = true; tk('quiz_start'); }
+        show('quiz'); zeigeFrage(0);
+      });
+    });
+    // Einfachauswahl: markieren, Rückmeldung zeigen, nach gut 2 Sekunden weiter (Tippen überspringt)
+    document.querySelectorAll('.au-opt:not([data-multi])').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!$('feedback').hidden && b.classList.contains('gewaehlt')) { weiter(); return; }
+        var q = b.dataset.q;
+        answers['q' + q] = b.querySelector('.lb').textContent.trim();
+        answers['q' + q + '_val'] = b.dataset.val;
+        tk('quiz_answer', { detail: 'q' + q + '_' + b.dataset.val });
+        b.closest('.au-opts').querySelectorAll('.au-opt').forEach(function (o) { o.classList.remove('gewaehlt'); o.querySelector('.pf').textContent = '→'; });
+        b.classList.add('gewaehlt'); b.querySelector('.pf').textContent = '✓';
+        $('fb-text').textContent = b.dataset.fb;
+        $('feedback').hidden = false;
+        clearTimeout(timer); timer = setTimeout(weiter, 2200);
+      });
+    });
+    // Mehrfachauswahl (Frage 3): "Noch nichts davon" schliesst die anderen aus
+    var multi = Array.prototype.slice.call(document.querySelectorAll('.au-opt[data-multi]'));
+    function multiWerte() { return multi.filter(function (o) { return o.getAttribute('aria-pressed') === 'true'; }); }
+    multi.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var an = b.getAttribute('aria-pressed') !== 'true';
+        if (an) multi.forEach(function (o) { if ((b.dataset.val === 'nichts') !== (o.dataset.val === 'nichts')) { o.setAttribute('aria-pressed', 'false'); o.querySelector('.pf').textContent = '+'; } });
+        b.setAttribute('aria-pressed', an ? 'true' : 'false');
+        b.querySelector('.pf').textContent = an ? '✓' : '+';
+        $('multi-weiter').disabled = multiWerte().length === 0;
+      });
+    });
+    $('multi-weiter').addEventListener('click', function () {
+      var w = multiWerte(), q = multi[0].dataset.q;
+      answers['q' + q] = w.map(function (o) { return o.querySelector('.lb').textContent.trim(); }).join(', ');
+      answers['q' + q + '_val'] = w.map(function (o) { return o.dataset.val; }).join(',');
+      tk('quiz_answer', { detail: 'q' + q + '_' + answers['q' + q + '_val'] });
+      weiter();
+    });
+    $('fb-weiter').addEventListener('click', weiter);
+
+    function normalizePhone(raw) {
+      var c = (raw || '').replace(/[^\d+]/g, '');
+      if (!c) return '';
+      if (c.indexOf('00') === 0) return '+' + c.slice(2);
+      if (c.charAt(0) === '+') return c;
+      if (c.charAt(0) === '0') return '+41' + c.slice(1);
+      return '+41' + c;
+    }
+    function liste(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' und ' + arr[arr.length - 1]; }
+    function setze(sel, text) { document.querySelectorAll('[data-p="' + sel + '"]').forEach(function (el) { el.textContent = text; }); }
+    function baueAuswertung(vorname) {
+      $('e-name').textContent = vorname || 'Du';
+      setze('name', vorname || 'du');
+      var ul = $('spiegel'), saetze = [];
+      var z = ZIEL[answers.q1_val], s = SEIT[answers.q2_val];
+      if (z) saetze.push('Du möchtest ' + z + ' abnehmen' + (s ? '. Das Thema ist ' + s + ' da.' : '.'));
+      var p = (answers.q3_val || '').split(',').filter(function (v) { return PROBIERT[v]; }).map(function (v) { return PROBIERT[v]; });
+      if (p.length) saetze.push('Du hast schon ' + liste(p) + ' versucht. Dass es nicht gehalten hat, sagt nichts über deine Disziplin.');
+      else if (answers.q3_val === 'nichts') saetze.push('Du hast noch keine Diät hinter dir. Du startest ohne Ballast, das ist ein Vorteil.');
+      if (VERLAUF[answers.q4_val]) saetze.push(VERLAUF[answers.q4_val]);
+      if (ESSTAG[answers.q5_val]) saetze.push('Dein normaler Esstag: ' + ESSTAG[answers.q5_val] + '.');
+      if (ALLTAG[answers.q6_val] && HUERDE[answers.q7_val]) saetze.push('Dein Alltag: ' + ALLTAG[answers.q6_val] + '. Am schwersten fällt dir ' + HUERDE[answers.q7_val] + '.');
+      if (GRUND[answers.q9_val]) saetze.push('Dein Grund: ' + GRUND[answers.q9_val]);
+      ul.innerHTML = '';
+      saetze.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+
+      var e = DEUTUNG[answers.q5_val] ? answers.q5_val : 'abends';
+      $('deutung').textContent = DEUTUNG[e];
+      $('deutung2').textContent = VERLAUF_SATZ[answers.q4_val] || '';
+      var so = SOFORT[e];
+      $('sofort-h').textContent = so[0]; $('sofort-p').textContent = so[1]; $('sofort-p2').textContent = so[2];
+
+      $('plan-1').textContent = so[0].replace(/\.$/, '');
+      $('plan-2').textContent = PLAN2[answers.q7_val] || PLAN2.ernaehrung;
+      $('plan-3').textContent = plan3();
+      $('plan-4').textContent = z ? 'Dein Weg zu ' + z + ' weniger, in einem Tempo, das bleibt' : 'Dein Weg zum Ziel, in einem Tempo, das bleibt';
+
+      // Brief: persönliche Stellen einsetzen, passender Absatz zur Hürde
+      if (p.length) { setze('probiert', liste(p)); document.querySelector('[data-h="probiert"]').hidden = false; }
+      var h = HUERDE[answers.q7_val] ? answers.q7_val : 'ernaehrung';
+      document.querySelectorAll('.au-brief [data-h]').forEach(function (el) { if (['abend', 'ernaehrung', 'zeit', 'bewegung', 'dranbleiben'].indexOf(el.dataset.h) !== -1) el.hidden = el.dataset.h !== h; });
+      var lang = answers.q2_val === 'immer' || answers.q2_val === 'schleichend' || (p.length >= 2);
+      if (lang && SEIT[answers.q2_val]) { setze('seit', SEIT[answers.q2_val]); document.querySelector('[data-h="lang"]').hidden = false; }
+    }
+    function ladeKalender(d) {
+      if (bookingLoaded) return;
+      bookingLoaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://embed.ycb.me'; s.async = true;
+      s.dataset.domain = 'fitontime-workshop'; s.dataset.displaymode = 'auto';
+      $('bookingembed').appendChild(s);
+      tk('booking_embed_loaded');
+      // Name, Mail und Handy an den Kalender übergeben (YCBM-Kürzel), damit nur noch der Termin fehlt
+      var werte = { FNAME: d.fn, LNAME: d.ln, EMAIL: d.em, PHONE: d.ph }, versuche = 0;
+      (function warte() {
+        var f = document.querySelector('#bookingembed iframe');
+        if (!f) { if (versuche++ < 200) setTimeout(warte, 50); return; }
+        var q = Object.keys(werte).filter(function (k) { return werte[k]; }).map(function (k) { return k + '=' + encodeURIComponent(werte[k]); }).join('&');
+        if (q && f.src.indexOf('EMAIL=') === -1) f.src = f.src + (f.src.indexOf('?') === -1 ? '?' : '&') + q;
+      })();
+    }
+    $('leadform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fehler = $('fehler'); fehler.classList.remove('show');
+      if ($('website').value) return;
+      var fn = $('fn').value.trim(), ln = $('ln').value.trim(), em = $('em').value.trim(), ph = normalizePhone($('ph').value);
+      if (!fn || !ln || !em || !ph || !$('ds').checked) { fehler.textContent = 'Bitte fülle alle Felder aus und bestätige den Datenschutz.'; fehler.classList.add('show'); return; }
+      var d = { fn: fn, ln: ln, em: em, ph: ph }, now = JSON.stringify(d);
+      if (savedData === now) { zeigeAuswertung(d); return; }
+      var btn = $('senden');
+      btn.disabled = true; btn.textContent = 'Auswertung wird erstellt …';
+      fetch('/api/sheets', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lp_slug: SLUG, lp_name: LP_NAME, name: fn + ' ' + ln, first_name: fn, email: em, phone: ph, wa_optin: false, answers: answers }),
+      }).then(function (res) {
+        if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j && j.error ? j.error : 'insert-failed'); });
+        savedData = now;
+        try { sessionStorage.setItem('fot_sd_lead', JSON.stringify({ email: em, phone: ph })); sessionStorage.setItem('fot_result_name', fn); } catch (x) {}
+        if (!leadFired) { leadFired = true; tk('lead_submit', { detail: 'huerde_' + (answers.q7_val || '') }); }
+        zeigeAuswertung(d);
+      }).catch(function (err) {
+        fehler.textContent = (window.__lpErr ? window.__lpErr(err.message) : 'Deine Angaben konnten nicht gespeichert werden. Bitte prüfe sie und versuche es erneut.');
+        fehler.classList.add('show');
+      }).finally(function () { btn.disabled = false; btn.textContent = 'Meine Auswertung ansehen →'; });
+    });
+    function zeigeAuswertung(d) {
+      baueAuswertung(d.fn);
+      show('erg');
+      ladeKalender(d);
+      if (window.__auSticky) setTimeout(window.__auSticky, 50);
+      tk('result_shown', { detail: 'esstag_' + (answers.q5_val || '') });
+    }
+    // Ersatz-Ereignisse für Wochen-Tests: Kalender im Bild, Einwand geöffnet, Brief gelesen (Mitte und Ende)
+    (function () {
+      var sticky = $('sticky'), ziel = $('zusage'), gesehen = false;
+      function zumTermin(quelle) { tk('termin_cta_click', { detail: quelle }); ziel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      $('sticky-btn').addEventListener('click', function () { zumTermin('sticky'); });
+      document.querySelectorAll('[data-zum-termin]').forEach(function (b, k) { b.addEventListener('click', function () { zumTermin('brief_' + k); }); });
+      document.querySelectorAll('#fragen details').forEach(function (el) {
+        el.addEventListener('toggle', function () { if (el.open) tk('einwand_offen', { detail: 'e' + el.dataset.k }); });
+      });
+      if (!('IntersectionObserver' in window)) return;
+      var obs = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          var aktiv = !$('s-erg').hidden;
+          sticky.classList.toggle('zeigen', aktiv && !en.isIntersecting);
+          if (aktiv && en.isIntersecting && !gesehen) { gesehen = true; tk('kalender_sichtbar'); }
+        });
+      }, { threshold: 0.15 });
+      obs.observe(ziel);
+      window.__auSticky = function () { obs.unobserve(ziel); obs.observe(ziel); };
+      // Brief-Lesetiefe: erste CTA im Brief (Mitte) und Briefende
+      var gelesen = {};
+      var lese = new IntersectionObserver(function (es) {
+        es.forEach(function (en) {
+          var k = en.target.dataset.lese;
+          if (en.isIntersecting && !$('s-erg').hidden && !gelesen[k]) { gelesen[k] = true; tk('brief_gelesen', { detail: k }); }
+        });
+      }, { threshold: 0.5 });
+      var mitte = document.querySelector('.au-brief .au-brief-cta');
+      if (mitte) { mitte.dataset.lese = 'mitte'; lese.observe(mitte); }
+      var ende = $('brief-ende'); ende.dataset.lese = 'ende'; lese.observe(ende);
+    })();
+    // Selbst-Buchung melden (gleicher Weg wie /auswertung/). booking_confirmed feuert /workshop/gebucht.
+    window.addEventListener('message', function (ev) {
+      var o = String(ev.origin || '');
+      if (!/(^|\.)ycb\.me$/.test(o) && o.indexOf('youcanbook') === -1) return;
+      var t = ''; try { t = (typeof ev.data === 'string' ? ev.data : JSON.stringify(ev.data)).toLowerCase(); } catch (x) { return; }
+      if (t.indexOf('book') === -1 || !/confirm|complete|created|success|made|finished/.test(t) || t.indexOf('cancel') !== -1) return;
+      try { if (sessionStorage.getItem('fot_booked_reported') === '1') return; sessionStorage.setItem('fot_booked_reported', '1'); } catch (x) {}
+      try { var l = JSON.parse(sessionStorage.getItem('fot_sd_lead') || '{}'); if (l.email || l.phone) fetch('/api/booked', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(l) }).catch(function () {}); } catch (x) {}
+    });
+  </script>
+</body>
+</html>
