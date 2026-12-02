@@ -36,6 +36,10 @@ export interface FunnelStep {
   jobMeta?: { icon: string; text: string }[];
   proofBar?: { value: string; label: string }[];
   payBox?: { label: string; title: string; lines: string[]; note?: string };
+  // Ausbildungs-Block (helle Fläche, gleiche Struktur wie payBox)
+  programBox?: { label: string; title: string; lines: string[]; note?: string };
+  // Karrierepfad als Stufen-Leiste
+  careerPath?: { title: string; stufen: { name: string; text: string }[]; note?: string };
   fitLists?: { tone: 'yes' | 'no'; title: string; items: string[] }[];
   fitTitle?: string;
   sectionsTitle?: string;       // Default: "So sieht dein Tag bei Fit on Time aus:"
@@ -196,6 +200,32 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
       .hook-card:first-child { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft) 0%, #fff 58%); }
 
       .scroll-arrow { color: var(--text-3); text-align: center; font-size: 24px; line-height: 1; margin: 4px 0 8px; }
+
+      /* Ausbildungs-Block: helle Fläche, damit er sich von der dunklen Vergütungs-Box abhebt */
+      .programbox { background: var(--accent-soft); border: 1px solid #cfe0fb; border-radius: var(--r-lg); padding: 28px 24px; margin: 36px auto 0; max-width: 640px; }
+      .programbox .label { font-size: 13px; font-weight: 600; color: var(--accent-dark); text-align: center; }
+      .programbox h2 { margin: 8px 0 18px; }
+      .programbox ul { list-style: none; display: grid; gap: 12px; }
+      .programbox li { display: flex; gap: 11px; align-items: flex-start; font-size: 15px; color: var(--text-2); line-height: 1.5; }
+      .programbox li::before { content: '→'; color: var(--accent); font-weight: 800; flex: 0 0 auto; }
+      .programbox li b { color: var(--text); }
+      .programbox .note { text-align: center; font-size: 13px; color: var(--text-2); margin-top: 16px; line-height: 1.5; }
+
+      /* Karrierepfad: mobil untereinander mit Linie links, ab 720px vier Stufen nebeneinander mit Linie oben */
+      .career-path { list-style: none; display: grid; gap: 0; margin: 20px auto 6px; max-width: 640px; padding: 0; }
+      .career-path li { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 0 0 22px; }
+      .career-path li:last-child { padding-bottom: 0; }
+      .career-path li::before { content: ''; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--border-strong); }
+      .career-path li:last-child::before { display: none; }
+      .career-path .nr { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); color: var(--accent-dark); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+      .career-path li:first-child .nr { background: var(--accent); color: #fff; }
+      .career-path strong { display: block; font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.2px; line-height: 1.35; margin-top: 6px; }
+      .career-path div span { display: block; font-size: 14px; color: var(--text-2); line-height: 1.5; margin-top: 3px; }
+      @media (min-width: 720px) {
+        .career-path { grid-template-columns: repeat(4, 1fr); max-width: none; }
+        .career-path li { flex-direction: column; gap: 10px; padding: 0 14px 0 0; }
+        .career-path li::before { left: 36px; right: 0; top: 17px; bottom: auto; width: auto; height: 2px; }
+      }
 
       .sections { display: grid; gap: 14px; margin: 20px 0 6px; }
       @media (min-width: 720px) { .sections { grid-template-columns: 1fr 1fr; gap: 16px; } }
@@ -375,6 +405,35 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
                   </>
                 )}
 
+                {step.programBox && (
+                  <div class="programbox">
+                    <div class="label">{step.programBox.label}</div>
+                    <h2>{step.programBox.title}</h2>
+                    <ul>
+                      {step.programBox.lines.map((l) => <li><span set:html={l} /></li>)}
+                    </ul>
+                    {step.programBox.note && <p class="note">{step.programBox.note}</p>}
+                  </div>
+                )}
+
+                {step.careerPath && (
+                  <>
+                    <h2>{step.careerPath.title}</h2>
+                    <ol class="career-path">
+                      {step.careerPath.stufen.map((s, n) => (
+                        <li>
+                          <span class="nr" aria-hidden="true">{n + 1}</span>
+                          <div>
+                            <strong>{s.name}</strong>
+                            <span>{s.text}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    {step.careerPath.note && <p class="cta-sub">{step.careerPath.note}</p>}
+                  </>
+                )}
+
                 {step.jobSections && (
                   <>
                     <h2>{step.sectionsTitle || 'So sieht dein Tag bei Fit on Time aus:'}</h2>
@@ -397,7 +456,7 @@ const DATENSCHUTZ_URL = 'https://fitontime.ch/impressum-datenschutz';
                     <div class="label">{step.payBox.label}</div>
                     <h3>{step.payBox.title}</h3>
                     <ul>
-                      {step.payBox.lines.map((l) => <li set:html={l} />)}
+                      {step.payBox.lines.map((l) => <li><span set:html={l} /></li>)}
                     </ul>
                     {step.payBox.note && <p class="note">{step.payBox.note}</p>}
                   </div>

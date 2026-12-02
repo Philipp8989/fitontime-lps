@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { buildRundeIcs } from '../../lib/bewerberrunde';
 
-// Kalender-Eintrag Bewerberrunde Sales Career Program. Verlinkt von der Danke-Seite und aus der Bestätigungsmail.
+// Kalender-Eintrag Bewerberrunde FoT Sales Accelerator. Verlinkt von der Danke-Seite und aus der Bestätigungsmail.
 export const GET: APIRoute = () =>
   new Response(buildRundeIcs(), {
     headers: {

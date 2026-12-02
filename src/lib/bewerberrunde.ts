@@ -1,13 +1,13 @@
-// Bewerberrunde Sales Career Program: eine Quelle für Funnel, Kalender-Datei und Bestätigungsmail.
-// Termin ändern = nur hier. 08.12. liegt in der Winterzeit, also MEZ = UTC+1 (17:00 Uhr = 16:00Z).
-// Termin und Link von Filip (WhatsApp 27.11.2026).
+// Bewerberrunde FoT Sales Accelerator (früher Sales Career Program): eine Quelle für Funnel, Kalender-Datei und Bestätigungsmail.
+// Termin ändern = nur hier. 10.12. liegt in der Winterzeit, also MEZ = UTC+1 (17:00 Uhr = 16:00Z).
+// Termin und Link von Filip (WhatsApp 27.11.2026), auf 10.12. verschoben (Philipp 02.12.2026).
 
 export const RUNDE = {
-  titel: 'Bewerberrunde Sales Career Program',
-  startUtc: '2026-12-08T16:00:00Z',
+  titel: 'Bewerberrunde FoT Sales Accelerator',
+  startUtc: '2026-12-10T16:00:00Z',
   // abkürzung: Platzhalter bis Filip liefert, Dauer der Runde nicht genannt, 60 Minuten angenommen
-  endeUtc: '2026-12-08T17:00:00Z',
-  datumText: 'Dienstag, 8. Dezember 2026',
+  endeUtc: '2026-12-10T17:00:00Z',
+  datumText: 'Donnerstag, 10. Dezember 2026',
   zeitText: '17:00 Uhr',
   // Leitet per Cloudflare auf Filips Zoom-Raum weiter
   link: 'https://sales.fitontime.ch',
@@ -22,7 +22,7 @@ function icsStamp(iso: string): string {
 
 function beschreibung(): string {
   return [
-    'Filip stellt dir das Sales Career Program von Fit on Time vor. Danach ist Zeit für deine Fragen.',
+    'Filip stellt dir den FoT Sales Accelerator vor. Danach ist Zeit für deine Fragen.',
     `Hier kommst du rein: ${RUNDE.link}`,
   ].join('\n\n');
 }
@@ -37,11 +37,11 @@ export function buildRundeIcs(): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:bewerberrunde-2026-12-08@fitontime.ch',
+    'UID:bewerberrunde-2026-12-10@fitontime.ch',
     `DTSTAMP:${icsStamp(new Date().toISOString())}`,
     `DTSTART:${icsStamp(RUNDE.startUtc)}`,
     `DTEND:${icsStamp(RUNDE.endeUtc)}`,
-    `SUMMARY:${esc(RUNDE.titel + ' bei Fit on Time')}`,
+    `SUMMARY:${esc(RUNDE.titel)}`,
     `DESCRIPTION:${esc(beschreibung())}`,
     `LOCATION:${esc(RUNDE.link)}`,
     `URL:${RUNDE.link}`,
@@ -64,7 +64,7 @@ export function buildRundeIcs(): string {
 export function rundeGoogleCalUrl(): string {
   const p = new URLSearchParams({
     action: 'TEMPLATE',
-    text: RUNDE.titel + ' bei Fit on Time',
+    text: RUNDE.titel,
     dates: `${icsStamp(RUNDE.startUtc)}/${icsStamp(RUNDE.endeUtc)}`,
     details: beschreibung(),
     location: RUNDE.link,

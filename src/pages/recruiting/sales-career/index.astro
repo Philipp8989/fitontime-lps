@@ -1,5 +1,6 @@
 ---
-// Recruiting-Funnel: Sales Career Program (Vertrieb), Arbeitsort Frauenfeld TG.
+// Recruiting-Funnel: FoT Sales Accelerator (Vertrieb), Arbeitsort Frauenfeld TG. Hiess bis 01.12.2026 Sales Career Program, die Adresse bleibt.
+// Feedback FoT 01.12.2026: weniger Stellenanzeige, mehr Karrierechance. Karrierepfad, steigendes Fixum, Ausbildung mit Zertifikat nach vorn.
 // Auftrag Filip 27.11.2026: statt Infomappe eine Seite, statt 1:1 Calls eine Bewerberrunde per Zoom.
 // Vorher ein Assessment mit Freitext und einem Fall, damit Filip vor der Runde sieht, wer wie denkt.
 // Fakten nur aus scbewerbung belegt (Leads, Büro, Training, Fixum plus Provision, Setter zu Closer).
@@ -12,10 +13,23 @@ const LEADS_PRO_TAG = '50 bis 100';
 const LEADS_PRO_WOCHE = '300 bis 400';
 const BUERO_QM = '300+ m²';
 // ── PROGRAMM-SLOTS ──────────────────────────────────────────────────────────
-// abkürzung: Platzhalter bis Filip liefert (Ablauf, Dauer, Inhalte der Ausbildung). Bis dahin neutral.
-const PROGRAMM_ABLAUF = 'Wie das Programm genau aufgebaut ist und wie lange es dauert, zeigt dir Filip in der Bewerberrunde.';
-// abkürzung: Platzhalter bis Filip liefert (Karriereweg mit Stufen und Zeitpunkten). Bis dahin nur die belegte Reihenfolge.
-const KARRIEREWEG = 'Setter, dann Closer, dann Teamlead. Wir besetzen zuerst intern, weil wir gerade erweitern.';
+// abkürzung: beide Werte leer, bis Filip sie liefert. Leer = Zeile erscheint nicht, es steht nie eine erfundene Zahl auf der Seite.
+const TRAINING_STUNDEN = ''; // Umfang der Ausbildung, z. B. '120 Stunden'
+const AUSBILDUNG_WERT = '';  // finanzieller Gegenwert, z. B. 'CHF 12 000'
+const AUSBILDUNG_ZEILEN = [
+  '<b>Wöchentliche Trainings:</b> Roleplays, Gesprächsanalysen und individuelles Coaching direkt mit der Vertriebsleitung.',
+  TRAINING_STUNDEN && `<b>${TRAINING_STUNDEN} Training</b> über die gesamte Ausbildung, fest im Arbeitsalltag eingeplant.`,
+  AUSBILDUNG_WERT && `Eine Ausbildung im Gegenwert von <b>${AUSBILDUNG_WERT}</b>. Wir investieren sie in dich.`,
+  '<b>Zertifikat zum Abschluss:</b> Du hältst schwarz auf weiss in der Hand, was du gelernt hast.',
+  'Du übst an echten Gesprächen mit Menschen, die sich selbst bei uns eingetragen haben.',
+].filter(Boolean) as string[];
+// Stufen von FoT vorgegeben (01.12.2026). abkürzung: Kurztexte je Stufe sind unser Entwurf, von Filip zu bestätigen.
+const KARRIERE_STUFEN = [
+  { name: 'Accelerator', text: 'Deine Ausbildung. Du lernst unser System und führst deine ersten Gespräche.' },
+  { name: 'Sales Professional', text: 'Du arbeitest selbstständig und trägst deine eigenen Zahlen.' },
+  { name: 'Senior Setter / Closer', text: 'Du gehörst zu den Stärksten im Team und schliesst selbst ab.' },
+  { name: 'Leadership', text: 'Du führst ein Team und bildest die Nächsten aus.' },
+];
 // ────────────────────────────────────────────────────────────────────────────
 
 const RUNDE_KURZ = `${RUNDE.datumText}, ${RUNDE.zeitText}`;
@@ -25,12 +39,13 @@ const steps = [
   {
     kind: 'job',
     jobPill: 'Kein Lebenslauf. Dafür ehrliche Antworten in deinen eigenen Worten.',
-    jobEyebrow: 'Sales Career Program bei Fit on Time',
-    jobTitle: 'Sales Career Program: Vertrieb lernen in Frauenfeld',
-    jobIntro: `Du lernst Verkaufen dort, wo jeden Tag ${LEADS_PRO_TAG} neue Anfragen reinkommen. Du telefonierst mit Menschen, die sich selbst bei uns eingetragen haben, und wirst Woche für Woche besser.`,
+    jobEyebrow: 'FoT Sales Accelerator',
+    jobTitle: 'FoT Sales Accelerator: Aus Ehrgeiz wird eine Vertriebskarriere',
+    jobIntro: `Du willst mehr können, mehr verdienen und mehr Verantwortung tragen. Im Accelerator bilden wir dich im Vertrieb aus: an ${LEADS_PRO_TAG} echten Anfragen pro Tag, mit einem Fixum, das schon in der Probezeit steigt, und einem Weg, der bis in die Führung reicht.`,
     jobMeta: [
       { icon: '🕑', text: 'Vollzeit, ab sofort' },
-      { icon: '💰', text: 'Fixum plus Provision ohne Deckel' },
+      { icon: '💰', text: 'Steigendes Fixum plus Provision' },
+      { icon: '🎓', text: 'Ausbildung mit Zertifikat' },
     ],
     proofBar: [
       { value: '4.000+', label: 'betreute Kundinnen' },
@@ -43,27 +58,35 @@ const steps = [
       primary: { label: 'Ja, zeig mir das Programm', emoji: '🚀' },
       secondary: { label: 'Erst mehr erfahren', emoji: '🔍' },
     },
-    sectionsTitle: 'So läuft das Programm:',
+    programBox: {
+      label: 'Die Ausbildung',
+      title: 'Wir bilden dich aus, bevor wir etwas von dir erwarten',
+      lines: AUSBILDUNG_ZEILEN,
+      note: 'Den genauen Ablauf zeigt dir Filip in der Bewerberrunde.',
+    },
+    careerPath: {
+      title: 'Dein Weg bei Fit on Time',
+      stufen: KARRIERE_STUFEN,
+      note: 'Wir besetzen zuerst intern. Wer liefert, steigt auf.',
+    },
+    payBox: {
+      label: 'Deine Vergütung',
+      title: 'Dein Fixum steigt schon in der Probezeit',
+      lines: [
+        '<b>Steigendes Fixum:</b> Dein Grundgehalt wächst bereits während der Probezeit.',
+        '<b>Progressives Modell:</b> Deine Vergütung wächst mit deiner Leistung und mit jeder Stufe.',
+        '<b>Provision ohne Deckel</b> auf das, was du bewegst.',
+      ],
+      note: 'Die Zahlen bekommst du im persönlichen Gespräch.',
+    },
+    sectionsTitle: 'So arbeitest du bei uns:',
     jobSections: [
       {
         emoji: '📞',
-        heading: 'Du lernst an echten Gesprächen',
+        heading: 'Warme Leads, keine Kaltakquise',
         lines: [
-          `${LEADS_PRO_WOCHE} Leads pro Woche aus unserer eigenen Werbung. Keine Kaltakquise, keine gekauften Listen. Du übst nicht an Fantasiekunden, sondern an Menschen, die mit uns reden wollen.`,
+          `${LEADS_PRO_WOCHE} Leads pro Woche aus unserer eigenen Werbung. Keine gekauften Listen. Du sprichst mit Menschen, die mit uns reden wollen.`,
         ],
-      },
-      {
-        emoji: '🧠',
-        heading: 'Du trainierst jede Woche',
-        lines: [
-          'Roleplays, Gesprächsanalysen und Coaching direkt mit der Vertriebsleitung. Wir hören uns deine Calls gemeinsam an und machen sie besser.',
-          PROGRAMM_ABLAUF,
-        ],
-      },
-      {
-        emoji: '📈',
-        heading: 'Dein Weg ist vorgezeichnet',
-        lines: [KARRIEREWEG],
       },
       {
         emoji: '🏢',
@@ -87,6 +110,7 @@ const steps = [
         title: '✅ Das passt, wenn du',
         items: [
           'in oder um Frauenfeld wohnst oder bereit bist, täglich zu pendeln',
+          'beruflich und finanziell mehr willst und bereit bist, dafür zu trainieren',
           'Verkaufen als Handwerk lernen willst, das man trainieren kann',
           'lieber an einer Zahl gemessen wirst als an Anwesenheit',
           'Feedback zu deinen Calls willst, auch wenn es unbequem ist',
@@ -105,7 +129,7 @@ const steps = [
     ],
     jobLeidenschaftTitle: 'Worum es hier wirklich geht 🔥',
     jobLeidenschaftBody:
-      'Über 4.000 Kundinnen haben mit uns bereits ihre Energie, ihre Gesundheit und ihr Selbstvertrauen zurückgeholt.\nDein Gespräch ist der Moment, in dem sich jemand dafür entscheidet. Wir haben lieber jemanden mit Haltung, den wir zum Closer machen, als einen fertigen Closer ohne Haltung.',
+      'Über 4.000 Kundinnen haben mit uns bereits ihre Energie, ihre Gesundheit und ihr Selbstvertrauen zurückgeholt.\nDein Gespräch ist der Moment, in dem sich jemand dafür entscheidet. Wir besetzen hier keine offene Stelle. Wir bilden die Menschen aus, die bei uns in ein paar Jahren die Teams führen.',
     jobCta: 'Assessment starten',
     jobCtaSub: `Dauert etwa 10 Minuten. Danach bist du zur Bewerberrunde am ${RUNDE.datumText} eingeladen.`,
   },
@@ -115,24 +139,24 @@ const steps = [
     benefitsTitle: 'Was du bei uns bekommst 👋',
     benefitsList: [
       {
+        emoji: '🎓',
+        heading: 'Ausbildung mit Zertifikat:',
+        text: 'Wöchentliche Trainings, Roleplays, Call-Analysen und individuelles Coaching direkt mit der Vertriebsleitung.',
+      },
+      {
         emoji: '💸',
-        heading: 'Fixum plus ungedeckelte Provision:',
-        text: 'Ein festes Grundgehalt und darauf Provision ohne Deckel. Die Zahlen bekommst du im persönlichen Gespräch.',
+        heading: 'Fixum, das in der Probezeit steigt:',
+        text: 'Progressives Vergütungsmodell mit Provision ohne Deckel. Die Zahlen bekommst du im persönlichen Gespräch.',
+      },
+      {
+        emoji: '🚀',
+        heading: 'Ein Weg bis in die Führung:',
+        text: 'Accelerator, Sales Professional, Senior Setter / Closer, Leadership. Wir besetzen zuerst intern.',
       },
       {
         emoji: '📞',
         heading: 'Leads kommen zu dir:',
         text: `${LEADS_PRO_TAG} frische Leads pro Tag aus eigener Werbung. Du suchst keine Leads, du führst Gespräche.`,
-      },
-      {
-        emoji: '🧠',
-        heading: 'Wöchentliches Sales-Training:',
-        text: 'Roleplays, Call-Analysen und Coaching direkt mit der Vertriebsleitung.',
-      },
-      {
-        emoji: '🚀',
-        heading: 'Aufstieg ist eingeplant:',
-        text: 'Setter zu Closer, Closer zu Teamlead. Wir besetzen zuerst intern.',
       },
       {
         emoji: '🏢',
@@ -267,8 +291,8 @@ const steps = [
 ---
 <RecruitingFunnel
   slug="recruiting-sales-career"
-  funnelName="Sales Career Program"
-  pageTitle="Sales Career Program in Frauenfeld | Fit on Time"
-  locationBadge="Frauenfeld TG · Bewerberrunde 8. Dezember"
+  funnelName="FoT Sales Accelerator"
+  pageTitle="FoT Sales Accelerator in Frauenfeld | Fit on Time"
+  locationBadge="Frauenfeld TG · Bewerberrunde 10. Dezember"
   steps={steps}
 />

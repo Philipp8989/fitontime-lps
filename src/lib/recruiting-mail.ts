@@ -50,7 +50,7 @@ Fabian`,
     betreff: `Deine Einladung zur Bewerberrunde am ${RUNDE.datumText}`,
     text: `Hallo {vorname}
 
-Danke für deine Bewerbung zum Sales Career Program von Fit on Time und für deine ausführlichen Antworten. Wir lesen jede davon.
+Danke für deine Bewerbung zum FoT Sales Accelerator und für deine ausführlichen Antworten. Wir lesen jede davon.
 
 Hier ist deine Einladung zur Bewerberrunde:
 

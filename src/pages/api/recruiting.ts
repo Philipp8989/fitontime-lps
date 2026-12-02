@@ -20,10 +20,10 @@ const FUNNEL_LABELS: Record<string, string> = {
   'recruiting-admin': 'Sachbearbeiter Administration',
   'recruiting-kundenbetreuung': 'Coach Ernährung/Bewegung/Mindset',
   'recruiting-scbewerbung': 'Setter / Closer',
-  'recruiting-sales-career': 'Sales Career Program',
+  'recruiting-sales-career': 'FoT Sales Accelerator',
 };
 
-// Freitext-Antworten (Assessment, bisher nur Sales Career Program): Label je Feld fuer Sheet und monday.
+// Freitext-Antworten (Assessment, bisher nur FoT Sales Accelerator): Label je Feld fuer Sheet und monday.
 const TEXT_FELDER: { id: 't1' | 't2' | 't3' | 't4'; label: string }[] = [
   { id: 't1', label: 'Warum Vertrieb' },
   { id: 't2', label: 'Beispiel Ueberzeugen' },
