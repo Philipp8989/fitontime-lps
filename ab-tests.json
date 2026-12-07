@@ -57,8 +57,10 @@
           "name": "Anzeigen-Versprechen, Auswahl oben"
         }
       ],
-      "status": "laeuft",
-      "start": "2026-11-30T09:00:00Z"
+      "status": "beendet",
+      "start": "2026-11-30T09:00:00Z",
+      "gewinner": "a",
+      "notiz": " 07.12.2026 beendet (Schwelle 80 %), Gewinner A fest im Code."
     },
     {
       "id": "ic-heisshunger-zuerst",
@@ -81,8 +83,10 @@
           "name": "Heisshunger-Frage zuerst"
         }
       ],
-      "status": "laeuft",
-      "start": "2026-11-30T09:00:00Z"
+      "status": "beendet",
+      "start": "2026-11-30T09:00:00Z",
+      "gewinner": "b",
+      "notiz": " 07.12.2026 beendet (Schwelle 80 %), Gewinner B fest im Code."
     },
     {
       "id": "ka-ausweis-zuerst",
@@ -105,8 +109,10 @@
           "name": "Ausweis-Frage zuerst"
         }
       ],
-      "status": "laeuft",
-      "start": "2026-11-30T09:00:00Z"
+      "status": "beendet",
+      "start": "2026-11-30T09:00:00Z",
+      "gewinner": "b",
+      "notiz": " 07.12.2026 beendet (Schwelle 80 %), Gewinner B fest im Code."
     },
     {
       "id": "fc-kurzform",
@@ -199,6 +205,75 @@
         {
           "id": "b",
           "name": "Esstag-Frage zuerst"
+        }
+      ],
+      "status": "geplant"
+    },
+    {
+      "id": "bf-profil-vor-formular",
+      "lp_slug": "bauchfett",
+      "name": "Eigene stärkste Bremse vor dem Formular",
+      "hypothese": "Der Verlust liegt im Formular-Schritt: 30.11. bis 07.12. beantworten 83 von 96 Starterinnen alle 8 Fragen, aber nur 12 tragen sich ein (14 %). Heute sieht sie nach Frage 8 nur 'Dein Bremsen-Profil ist bereit' und ein leeres Formular. Sieht sie dort schon ihre eigene stärkste Bremse mit ihren Balken, will sie den Rest haben: Mehr tragen sich ein, die Leads pro Besucher steigen.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Überschrift 'Bei dir hält die <Bremse> am stärksten fest.' mit der berechneten Hauptbremse. Darunter das Bremsen-Profil der Ergebnis-Seite mit drei Balken (Hauptbremse rot, Prozente verschwommen) und 'Die Prozente und warum deine Bremse festhält, siehst du direkt nach dem Eintragen.' Der Satz 'Trag dich ein. Du siehst dein Profil sofort und bekommst es zusätzlich per Mail.' fällt weg. Felder, beide Haken (Datenschutz und WhatsApp getrennt wie in A), Knopf, Tracking, Lead-Absendung und Weiterleitung bleiben gleich.",
+      "muster": "Eigene Event-Daten bauchfett 30.11. bis 07.12. (Abbruch 86 % im Formular-Schritt). Ergebnis-Vorschau vor dem Opt-in wie koerpertyp-test (CRO-Fix 16.07.2026). PAT-2026-04-30-FLOW-001",
+      "risiko": "Wenn sie am Formular wegen der Pflicht-Telefonnummer oder des WhatsApp-Hakens aussteigt, ändert die Vorschau nichts. Und wer die eigene Bremse schon sieht, kann neugierig-satt ohne Eintrag gehen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Eigene Bremse vor dem Formular"
+        }
+      ],
+      "status": "geplant"
+    },
+    {
+      "id": "ic-ergebnis-vor-formular",
+      "lp_slug": "insulin-check",
+      "name": "Einstufung und Kurve schon über dem Formular",
+      "hypothese": "Heisshunger-zuerst hat die Quote fast verdoppelt (3,2 auf 6,2 %), weil die Seite sofort das einlöst, was die Anzeige verspricht. Am Formular bricht dieses Prinzip heute ab: Nach 9 Antworten steht dort nur 'Deine Antworten ergeben ein klares Muster' und die Bitte um Name, E-Mail und Telefon. Sieht die Besucherin dort schon ihre Einstufung, ihre Kurve und die Themen ihrer Befunde, will sie den Rest (Punktzahl, Befund-Texte) und trägt sich öfter ein.",
+      "aenderung": "Variante b, nur im Formular-Schritt: H1 ist die Einstufung aus dem Ergebnis, darunter eine Karte mit Stufen-Badge, der Kurve 'Dein geschätzter Verlauf' gegen 'Reguliert' (mit Hinweis 'Schematische Darstellung, keine Messung') und den Themen der eigenen Befunde. Danach 'Trag dich kurz ein. Dann siehst du hier sofort deine Punktzahl und alle Befunde.' Punktzahl und Befund-Texte bleiben hinter dem Formular. Einstieg, Quiz, Felder, Haken, Knopf, Lead-Body, Ergebnisseite und Tracking bleiben gleich.",
+      "muster": "Ergebnis-Vorschau vor dem Opt-in: FoT-Regel 16.11. 'Quiz mit sofortigem Ergebnis', Ergebnis-Tease koerpertyp-test 16.07.2026, PAT-2026-04-30-FLOW-001, Hook der laufenden Anzeigen IW1 bis IW3",
+      "risiko": "Wer die Einstufung schon sieht, hat die Antwort auf die Frage aus der Anzeige und geht ohne Eintrag. Ausserdem rutschen die Felder auf dem Handy um rund 300 px nach unten.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Einstufung vor dem Formular"
+        }
+      ],
+      "status": "geplant"
+    },
+    {
+      "id": "ka-teil-ergebnis",
+      "lp_slug": "koerperalter",
+      "name": "Teil-Ergebnis vor dem Formular: Ausweis-Zahl offen, Körperalter verschwommen, Treiber mit Namen",
+      "hypothese": "85 % der Frauen, die das Quiz beenden, tragen sich nicht ein (Stichprobe Funnel-Events seit 30.11.: 49 Quiz-Abschlüsse, 7 Leads). Heute sieht sie im Formular nur eine verschwommene Zahl. Sieht sie dort schon ihr Ausweis-Alter neben dem verschwommenen Körperalter, den Satz 'Dein Körper ist älter als dein Ausweis.' und ihre zwei grössten Treiber, glaubt sie dem Ergebnis und will die Zahl sehen.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Zwei-Spalten-Zeile 'laut Ausweis 47 | dein Körper [verschwommen]'. H2 'Dein Körper ist älter als dein Ausweis.', wenn das Körperalter über dem Alter liegt, sonst wie bisher. Darunter die zwei grössten Treiber aus den Antworten. Startseite, Quiz, Felder, Haken, Knopf, Absenden, Ergebnisseite und Tracking gleich.",
+      "muster": "Longevity-Test im eigenen Konto (gesperrte Liste mit persönlichem Ergebnis vor dem Formular), PAT-2026-04-30-UNCONV-003 Curiosity-Gap, Mechanik 'zwei Zahlen' aus der Gewinner-Anzeige Ausweis. Wette.",
+      "risiko": "Mit Richtung und Treibern ist ihre Neugier schon gestillt, sie schliesst die Seite, ohne die Handynummer herzugeben.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Teil-Ergebnis vor dem Formular"
         }
       ],
       "status": "geplant"

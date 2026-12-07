@@ -6,10 +6,11 @@
 // mit event_id, damit Browser-Pixel und CAPI dedupliziert werden.
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
-// A/B-Test ic-heisshunger-zuerst (ab-tests.json): b holt den Anzeigen-Hook in die H1 und stellt die Heisshunger-Frage direkt im ersten Bildschirm
+// A/B-Zuteilung (ab-tests.json). ic-heisshunger-zuerst ist beendet, Gewinner b steht seit 07.12.2026 fest im Code.
+// Test ic-ergebnis-vor-formular: b zeigt vor dem Formular schon die Einstufung, die Kurve und die Themen der Befunde
 import { abZuteilen } from '../../lib/ab';
 const ab = await abZuteilen(Astro, 'insulin-check');
-const b = ab?.variant === 'b';
+const b = ab?.variant === 'b' && (ab.test === 'ic-ergebnis-vor-formular' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Clean-Domain-Pixel (go.abnehmen-ohne-stress.ch), NICHT der geflaggte Health-Pixel.
@@ -178,8 +179,6 @@ a{color:var(--moss)}
 
   <!-- ============ INTRO ============ -->
   <section class="screen on" id="screen-intro">
-    {b ? (
-    <Fragment>
     <p class="kicker">Kostenloser Insulin-Selbsttest für Frauen</p>
     <h1>Um 16 Uhr im Loch und abends an der <em>Schoggi.</em></h1>
     <p class="lede">Das liegt selten an dir. Oft steckt ein Insulin-Muster dahinter: hoch, dann tief, dann Heisshunger. Der Selbsttest zeigt dir in 2 Minuten, ob dein Insulin deine Fettverbrennung bremst.</p>
@@ -194,22 +193,8 @@ a{color:var(--moss)}
         <button type="button" class="opt" data-i="3">Eigentlich nie</button>
       </div>
     </div>
-    {/* Das Hauptskript bindet #startBtn, ohne das Element bricht es ab. In b startet die Antwort oben den Test. */}
-    <button class="btn" id="startBtn" hidden style="display:none">Quiz starten</button>
     <p class="btn-note">9 Fragen &middot; keine Kosten &middot; Auswertung direkt im Anschluss</p>
     <p class="medhint">Der InsulinCheck ist ein Selbst-Check und ersetzt keine ärztliche Beratung, Diagnose oder Behandlung.</p>
-    </Fragment>
-    ) : (
-    <Fragment>
-    <p class="kicker">Kostenloses Selbst-Check-Quiz für Frauen</p>
-    <h1>Blockiert dein Insulin die <em>Fettverbrennung?</em></h1>
-    <p class="lede">Viele Frauen essen weniger, bewegen sich mehr und die Waage bleibt trotzdem stehen. Oft liegt es nicht an der Disziplin, sondern an einem Hormon, das im Hintergrund entscheidet, ob dein Körper Fett verbrennt oder einlagert.</p>
-
-    <button class="btn" id="startBtn" style="margin-top:6px">Quiz starten</button>
-    <p class="btn-note">9 Fragen &middot; keine Kosten &middot; Auswertung direkt im Anschluss</p>
-    <p class="medhint">Der InsulinCheck ist ein Selbst-Check und ersetzt keine ärztliche Beratung, Diagnose oder Behandlung.</p>
-    </Fragment>
-    )}
 
     <div class="card" style="margin:26px 0 0">
       <h3 style="margin-bottom:6px">Kommt dir etwas davon bekannt vor?</h3>
@@ -237,9 +222,38 @@ a{color:var(--moss)}
 
   <!-- ============ OPT-IN ============ -->
   <section class="screen" id="screen-optin">
+    {b ? (
+    <Fragment>
+    <p class="kicker">Deine Auswertung ist fertig</p>
+    <h1 id="v-head">Dein Insulin bremst deine <em>Fettverbrennung.</em></h1>
+    <div class="card" style="padding:18px 20px">
+      <div class="tier" id="v-tier" style="margin-top:0">Deutliches Insulin-Muster</div>
+      <div class="chart" style="margin:12px 0 0">
+        <svg viewBox="0 0 620 170" role="img" aria-label="Dein geschätzter Blutzucker- und Insulinverlauf im Vergleich zu einem regulierten Verlauf">
+          <line x1="10" y1="140" x2="610" y2="140" stroke="#E3DACA" stroke-width="1.5"/>
+          <path id="v-flat" d="" fill="none" stroke="#33452F" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+          <path id="v-spike" d="" fill="none" stroke="#B87A22" stroke-width="3" stroke-linecap="round"/>
+          <text x="10" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Morgen</text>
+          <text x="290" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Mittag</text>
+          <text x="545" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Abend</text>
+        </svg>
+        <div class="legend" style="gap:12px;font-size:12px;margin-top:4px">
+          <span><i class="swatch" style="background:#B87A22"></i> Dein geschätzter Verlauf</span>
+          <span><i class="swatch" style="background:#33452F"></i> Reguliert</span>
+        </div>
+        <p class="small" style="margin:6px 0 0">Schematische Darstellung auf Basis deiner Antworten, keine Messung.</p>
+      </div>
+      <p id="v-befunde" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px">Dazu deine persönlichen Befunde und warum dein Körper so reagiert.</p>
+    </div>
+    <p class="lede" style="margin:16px 0 0">Trag dich kurz ein. Dann siehst du hier sofort deine Punktzahl und alle Befunde.</p>
+    </Fragment>
+    ) : (
+    <Fragment>
     <p class="kicker">Auswertung fertig</p>
     <h1>Deine Antworten ergeben ein <em>klares Muster.</em></h1>
     <p class="lede">Wir haben deine 9 Antworten mit den typischen Anzeichen einer gestörten Insulinantwort abgeglichen. Sag uns kurz, an wen die Auswertung geht.</p>
+    </Fragment>
+    )}
 
     <div class="card" style="margin-top:22px">
       <p class="err" id="formErr"></p>
@@ -453,6 +467,11 @@ var QUESTIONS = [
     ]
   }
 ];
+
+/* Heisshunger-Frage steht zuerst (Gewinner ic-heisshunger-zuerst, 07.12.2026).
+   Die Antwortfelder behalten ihre Nummer (f1_alter bis f9_bereitschaft), damit Sheet und CRM gleich bleiben. */
+var FELDER = QUESTIONS.slice();
+QUESTIONS = [FELDER[2]].concat(FELDER.slice(0, 2), FELDER.slice(3));
 
 /* =========================================================
    STATE
@@ -681,8 +700,8 @@ function buildAnswers(){
     score: state.score,
     einstufung: TIERS[state.tier].badge
   };
-  for (var n = 0; n < QUESTIONS.length; n++) {
-    var q = QUESTIONS[n];
+  for (var n = 0; n < FELDER.length; n++) {
+    var q = FELDER[n];
     p["f" + (n + 1) + "_" + q.key] = answerText(q, state.answers[q.key]);
   }
   return p;
@@ -736,14 +755,25 @@ function submitLead(){
 
 function fail(el, msg){ el.textContent = msg; el.classList.add("on"); return false; }
 
-/* ---------- Start ---------- */
-$("startBtn").onclick = function(){
-  $("curvebar").hidden = false;
-  tk('quiz_start');
-  show("quiz");
-  initCurve();
-  renderQ();
-};
+/* ---------- Start: Frage 1 wird im ersten Bildschirm beantwortet, der Test geht bei Frage 2 weiter ---------- */
+(function(){
+  var btns = document.querySelectorAll("#introOpts .opt");
+  for (var k = 0; k < btns.length; k++) {
+    btns[k].onclick = function(){
+      var el = this;
+      state.answers[QUESTIONS[0].key] = { idx: +el.getAttribute("data-i") };
+      el.className += " sel";
+      setTimeout(function(){
+        $("curvebar").hidden = false;
+        tk('quiz_start');
+        show("quiz");
+        initCurve();
+        state.i = 1;
+        renderQ();
+      }, 180);
+    };
+  }
+})();
 $("backBtn").onclick = back;
 $("nextBtn").onclick = function(){
   var q = QUESTIONS[state.i];
@@ -784,37 +814,46 @@ function telBereinigen(v) {
 
 {b && (
 <script is:inline>
-/* Variante b: Heisshunger-Frage zuerst, beantwortet im ersten Bildschirm.
-   Nur die Reihenfolge ändert sich. Die Antwort-Felder behalten ihre Nummer
-   (f1_alter bis f9_bereitschaft), damit Sheet und CRM gleich bleiben. */
+/* Variante b (ic-ergebnis-vor-formular): Vor dem Formular stehen schon Einstufung, Kurve und
+   die Themen der Befunde. Punktzahl und Befund-Texte kommen wie bisher erst nach dem Eintragen.
+   Formular, Lead-Body, Absenden und Tracking bleiben gleich. */
 (function(){
-  var ORIG = QUESTIONS.slice();
-  var HI = 2; // heisshunger
-  QUESTIONS = [ORIG[HI]].concat(ORIG.slice(0, HI), ORIG.slice(HI + 1));
-  buildAnswers = function(){
-    var p = { funnel: CONFIG.FUNNEL_NAME, score: state.score, einstufung: TIERS[state.tier].badge };
-    for (var n = 0; n < ORIG.length; n++) {
-      var q = ORIG[n];
-      p["f" + (n + 1) + "_" + q.key] = answerText(q, state.answers[q.key]);
+  // Thema je Befund, gleiche Reihenfolge wie evaluate()
+  var THEMA = { alter: "deiner Lebensphase", nach_mahlzeit: "deiner Müdigkeit nach dem Essen", heisshunger: "deinem Nachmittagstief",
+    fettverteilung: "deinem Bauch", morgen: "deinem Morgen", jojo: "deinen Diät-Runden", defizit: "deiner Waage" };
+  var BEGLEITER = { 2: "deinem Zyklus", 3: "deinen Hautstellen", 4: "Diabetes in deiner Familie" };
+  function themen(){
+    var out = [];
+    for (var n = 0; n < QUESTIONS.length; n++) {
+      var q = QUESTIONS[n], ans = state.answers[q.key];
+      if (!ans) continue;
+      var list = q.multi ? ans.idx : [ans.idx];
+      for (var j = 0; j < list.length; j++) {
+        if (!q.a[list[j]].note) continue;
+        out.push(q.key === "begleiter" ? BEGLEITER[list[j]] : THEMA[q.key]);
+      }
     }
-    return p;
-  };
-  var btns = document.querySelectorAll("#introOpts .opt");
-  for (var k = 0; k < btns.length; k++) {
-    btns[k].onclick = function(){
-      var el = this;
-      state.answers[QUESTIONS[0].key] = { idx: +el.getAttribute("data-i") };
-      el.className += " sel";
-      setTimeout(function(){
-        $("curvebar").hidden = false;
-        tk('quiz_start');
-        show("quiz");
-        initCurve();
-        state.i = 1;
-        renderQ();
-      }, 180);
-    };
+    return out.slice(0, 4).filter(Boolean);
   }
+  function satz(t){
+    if (!t.length) return "Dazu deine persönlichen Befunde und warum dein Körper so reagiert.";
+    var liste = t.length === 1 ? t[0] : t.slice(0, -1).join(", ") + " und " + t[t.length - 1];
+    return (t.length === 1 ? "Dazu ein persönlicher Befund zu " : "Dazu " + t.length + " persönliche Befunde zu ") + liste + ".";
+  }
+  function vorschau(){
+    evaluate();
+    var t = TIERS[state.tier];
+    $("v-head").innerHTML = t.head;
+    $("v-tier").textContent = t.badge;
+    $("v-spike").setAttribute("d", curvePath(30 + (state.score / 100) * 62, 118));
+    $("v-flat").setAttribute("d", curvePath(24, 118));
+    $("v-befunde").textContent = satz(themen());
+  }
+  var zeigen = show;
+  show = function(name){
+    if (name === "optin") { try { vorschau(); } catch (e) {} }
+    zeigen(name);
+  };
 })();
 </script>
 )}

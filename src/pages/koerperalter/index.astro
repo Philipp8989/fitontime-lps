@@ -16,11 +16,13 @@ import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import FotWordmark from '../../components/FotWordmark.astro';
 import ProofPaare from '../../components/ProofPaare.astro';
 import { abZuteilen } from '../../lib/ab';
-// A/B-Test ka-ausweis-zuerst (ab-tests.json, Montags-Routine): b zeigt die Altersauswahl direkt unter der
-// Headline mit der Frage aus der Ausweis-Anzeige, Erklärtext entfällt im ersten Bildschirm.
+// A/B-Test ka-ausweis-zuerst beendet 07.12.2026, Gewinner b fest im Code (Altersauswahl direkt unter der
+// Headline, Frage aus der Ausweis-Anzeige). abZuteilen bleibt für den Nachfolgetest.
+// Nachfolgetest ka-teil-ergebnis: b zeigt im Formular-Schritt ein Teil-Ergebnis (Ausweis-Alter, Treiber).
+// b nur für diesen Test: der beendete ka-ausweis-zuerst liefert weiter "b" an alle, das darf die neue Variante nicht auslösen.
 // Unabhängig vom alten WhatsApp-Test oben (PUBLIC_KA_WA_TEST, ?v=), der bleibt aus.
 const ab = await abZuteilen(Astro, 'koerperalter');
-const b = ab?.variant === 'b';
+const b = ab?.variant === 'b' && (ab.test === 'ka-teil-ergebnis' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
@@ -81,7 +83,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
     .form-proof a { color: inherit; }
     .wa-btn[aria-disabled="true"] { opacity: 0.6; pointer-events: none; }
     .kv-list li b { font-family: 'Fraunces', serif; font-weight: 400; color: #b08a52; font-size: 1.1rem; }
-    /* A/B ka-ausweis-zuerst, Variante b: Altersauswahl mobil über dem Cookie-Banner */
+    /* Gewinner ka-ausweis-zuerst: Altersauswahl mobil über dem Cookie-Banner */
     .hero--b { padding-top: 0.5rem; }
     .hero--b h1 { margin-bottom: 0.6rem; }
     .hero--b .lead { margin-bottom: 1rem; }
@@ -102,7 +104,6 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
       </div>
     </div>
 
-    {b ? (
     <section class="hero hero--b">
       <div class="arc arc--hero"></div>
       <div class="wrap wrap--wide hero-grid">
@@ -130,36 +131,6 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
         </div>
       </div>
     </section>
-    ) : (
-    <section class="hero">
-      <div class="arc arc--hero"></div>
-      <div class="wrap wrap--wide hero-grid">
-        <div>
-          <p class="eyebrow">1 Minute · 7 Fragen · kostenlos</p>
-          <h1>Wie alt ist dein Körper <em>wirklich?</em></h1>
-          <p class="lead">Dein Körper altert nicht nach dem Kalender. Zwei Frauen mit 48 können sich anfühlen wie 40 und wie 58. Der Test zeigt dir in einer Minute dein Körperalter. Und woran es liegt, dass es gerade höher ist.</p>
-          <p class="lead" style="font-size:0.95rem;">Von den Ernährungs- und Fitness-Coaches von Fit on Time. Über 4'000 Frauen in der Schweiz begleitet.</p>
-        </div>
-
-        <div class="gate">
-          <div class="gate-q">Wie alt bist du?</div>
-          <div class="gate-sub">Tipp auf dein Alter. Damit startet der Test.</div>
-          <div class="age-grid">
-            <button class="opt" onclick="startQuiz('u35')">Unter 35</button>
-            <button class="opt" onclick="startQuiz('35-39')">35 bis 39</button>
-            <button class="opt" onclick="startQuiz('40-44')">40 bis 44</button>
-            <button class="opt" onclick="startQuiz('45-49')">45 bis 49</button>
-            <button class="opt" onclick="startQuiz('50-54')">50 bis 54</button>
-            <button class="opt" onclick="startQuiz('55-59')">55 bis 59</button>
-            <button class="opt" onclick="startQuiz('60-64')">60 bis 64</button>
-            <button class="opt" onclick="startQuiz('65-69')">65 bis 69</button>
-            <button class="opt" onclick="startQuiz('70+')">70 oder älter</button>
-          </div>
-          <div class="gate-note"><span>Kostenlos</span> · <span>Keine Waage nötig</span> · <span>Ergebnis sofort</span></div>
-        </div>
-      </div>
-    </section>
-    )}
 
     <!-- Erklärung -->
     <section class="section section--bright">
@@ -288,8 +259,23 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
 
       <div class="step form" data-s="form">
         <div class="tag">Auswertung fertig</div>
+        {b ? (
+        <Fragment>
+          {/* A/B ka-teil-ergebnis, Variante b: Teil-Ergebnis vor dem Formular. Ausweis-Zahl offen, Körperalter verschwommen,
+              die zwei grössten Treiber mit Namen (gleiche Auswahl wie /koerperalter/ergebnis). Felder und Absenden wie a. */}
+          <h2 id="kb-h2">Dein Körperalter <em>ist bereit.</em></h2>
+          <div class="compare kb-compare" id="kb-cmp">
+            <div><b id="kb-real">47</b><span>laut Ausweis</span></div>
+            <div><b><span class="blur" id="f-age">52</span></b><span>dein Körper</span></div>
+          </div>
+          <p class="kb-kopf">Das treibt es hoch: <strong id="kb-treiber">Zu wenig Muskeln</strong></p>
+        </Fragment>
+        ) : (
+        <Fragment>
         <h2>Dein Körperalter <em>ist bereit.</em></h2>
         <div class="teaser"><div class="tl">Dein Körperalter</div><div class="tn"><span class="blur" id="f-age">52</span> Jahre</div></div>
+        </Fragment>
+        )}
         <p class="sub">Trag dich ein und du siehst dein Körperalter sofort.</p>
         <div class="fields">
           <div class="field"><input type="text" id="fn" placeholder="Dein Vor- und Nachname" autocomplete="name" required /></div>
@@ -538,6 +524,44 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
       });
     }
   </script>
+
+  {b && (
+    <Fragment>
+      <style>
+        /* Kopf-Stile sind per Attribut gescopt, darum hier per id, damit sie greifen */
+        #kb-cmp { margin: 0.7rem auto 0.7rem; max-width: 28rem; }
+        #kb-cmp div { padding: 0.5rem 0; }
+        #kb-cmp b { font-size: 2.2rem; }
+        #kb-cmp span { display: block; margin-top: 0.15rem; }
+        #kb-cmp #f-age { display: inline-block; margin: 0; font-size: inherit; opacity: 1; filter: blur(8px); }
+        .kb-kopf { max-width: 28rem; margin: 0 auto 0.9rem; font-size: 0.95rem; line-height: 1.45; }
+        .kb-kopf strong { font-weight: 600; }
+      </style>
+      <script is:inline>
+        // Variante b (ka-teil-ergebnis): nach dem Quiz Ausweis-Alter, Richtung und die zwei grössten Treiber zeigen.
+        // Treiber-Auswahl wie auf /koerperalter/ergebnis. Das Körperalter selbst bleibt bis zum Absenden verschwommen.
+        (function () {
+          var D = [
+            { k: 'q3', bad: ['nie', 'selten'], w: 15, h: 'Zu wenig Muskeln' },
+            { k: 'q4', bad: ['mehr', 'etwas'], w: 14, h: 'Der Bauch wächst' },
+            { k: 'q2', bad: ['dauer', 'loch', 'morgens'], w: 13, h: 'Wenig Energie' },
+            { k: 'q5', bad: ['wach', 'ein', 'unausgeruht'], w: 12, h: 'Schlaf' },
+            { k: 'q6', bad: ['hoch', 'mittel'], w: 11, h: 'Süsses und Snacks' }
+          ];
+          var orig = window.finish;
+          window.finish = function () {
+            orig();
+            var a = window.quizAnswers || {};
+            document.getElementById('kb-real').textContent = a.real_age;
+            if ((a.jahre_drueber || 0) >= 1) document.getElementById('kb-h2').innerHTML = 'Dein Körper ist <em>älter als dein Ausweis.</em>';
+            var hits = D.filter(function (d) { return d.bad.indexOf(a[d.k]) !== -1; }).sort(function (x, y) { return y.w - x.w; }).slice(0, 2);
+            if (!hits.length) hits = [D[0]];
+            document.getElementById('kb-treiber').textContent = hits.map(function (d) { return d.h; }).join(' · ');
+          };
+        })();
+      </script>
+    </Fragment>
+  )}
 
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
 

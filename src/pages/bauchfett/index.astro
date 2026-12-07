@@ -7,10 +7,11 @@ import '../../styles/bauchfett.css';
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import FotWordmark from '../../components/FotWordmark.astro';
-// A/B-Test bf-auswahl-oben (ab-tests.json): b zeigt das Versprechen der Anzeige und die Bild-Auswahl im ersten Bildschirm
+// A/B-Test bf-profil-vor-formular (ab-tests.json): b zeigt im Formular-Schritt die eigene stärkste Bremse mit Balken (Prozent verdeckt). Haken wie in A.
+// Vorgänger bf-auswahl-oben beendet 07.12.2026, Gewinner A fest im Code.
 import { abZuteilen } from '../../lib/ab';
 const ab = await abZuteilen(Astro, 'bauchfett');
-const b = ab?.variant === 'b';
+const b = ab?.variant === 'b' && (ab.test === 'bf-profil-vor-formular' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Google Tag (wie /koerper-report): Consent-Mode-v2, Conversions nur bei Google-Klick
@@ -44,23 +45,16 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
     <section class="hero">
       <div class="arc arc--hero"></div>
       <div class="wrap wrap--wide hero-grid">
-        {b ? (
-        <div>
-          <h1>Finde die Bremse, die dein <em>Bauchfett festhält.</em></h1>
-          <p class="lead">Cortisol, Insulin oder Hormone: Eine der drei Bremsen hält bei dir fest. Der Check zeigt dir in 3 Minuten und 8 Fragen, welche. Kostenlos.</p>
-        </div>
-        ) : (
         <div>
           <p class="eyebrow">3 Minuten · 8 Fragen · kostenlos</p>
           <h1>Der Bauch bleibt. Egal, was du <em>versuchst.</em></h1>
           <p class="lead">Das liegt nicht an dir. Dein Bauchfett hat drei Bremsen. Solange auch nur eine zu ist, gibt dein Körper das Fett am Bauch nicht her. Der Bauchfett-Check zeigt dir in 3 Minuten, welche Bremse bei dir zu ist und wie du sie löst.</p>
           <p class="lead" style="font-size:0.95rem;">Von den Coachinnen von Fit on Time. Über 4'000 Frauen in der Schweiz haben mit ihnen abgenommen.</p>
         </div>
-        )}
 
         <div class="gate">
           <div class="gate-q">Wo sitzt dein Bauchfett vor allem?</div>
-          <div class="gate-sub">{b ? 'Tipp aufs passende Bild. Damit startet der Check.' : 'Tipp auf das Bild, das am ehesten zu dir passt. Damit startet der Check.'}</div>
+          <div class="gate-sub">Tipp auf das Bild, das am ehesten zu dir passt. Damit startet der Check.</div>
           <div class="gate-row">
             <button class="gate-opt" onclick="startQuiz('vorne')">
               <img src="/images/bauchfett/vorne-2.webp" alt="Bauchfett vorne am Bauch" width="900" height="900" />
@@ -363,8 +357,25 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
       <!-- Formular -->
       <div class="step form" data-s="form">
         <div class="tag">Auswertung fertig</div>
-        <h2>Dein Bremsen-Profil <em>ist bereit.</em></h2>
-        <p class="sub">Trag dich ein. Du siehst dein Profil sofort und bekommst es zusätzlich per Mail.</p>
+        {b ? (
+        <Fragment>
+          <h2>Bei dir hält <em id="tz-main">eine Bremse</em> am stärksten fest.</h2>
+          <div class="profile tz">
+            <div class="p-label">Dein Bremsen-Profil</div>
+            <div class="bars">
+              <div class="bar-row" id="tz-c"><div class="bl"><b>Cortisol-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-pc">00 %</span></div><div class="bar"><i id="tz-fc"></i></div></div>
+              <div class="bar-row" id="tz-i"><div class="bl"><b>Insulin-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-pi">00 %</span></div><div class="bar"><i id="tz-fi"></i></div></div>
+              <div class="bar-row" id="tz-h"><div class="bl"><b>Hormon-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-ph">00 %</span></div><div class="bar"><i id="tz-fh"></i></div></div>
+            </div>
+            <p class="tz-note">Die Prozente und warum deine Bremse festhält, siehst du direkt nach dem Eintragen.</p>
+          </div>
+        </Fragment>
+        ) : (
+        <Fragment>
+          <h2>Dein Bremsen-Profil <em>ist bereit.</em></h2>
+          <p class="sub">Trag dich ein. Du siehst dein Profil sofort und bekommst es zusätzlich per Mail.</p>
+        </Fragment>
+        )}
         <div class="fields">
           <div class="field"><input type="text" id="fn" placeholder="Dein Vor- und Nachname" autocomplete="name" required /></div>
           <div class="field"><input type="email" id="em" placeholder="Deine E-Mail" autocomplete="email" required /></div>
@@ -594,6 +605,39 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
       });
     }
   </script>
+
+  {b && (
+  <Fragment>
+    {/* Variante b (bf-profil-vor-formular): Vorschau des eigenen Profils im Formular-Schritt, nur für b ausgeliefert */}
+    <style is:inline>
+      .form .profile.tz { text-align: left; max-width: 28rem; margin: 0.9rem auto 0.9rem; padding: 0.85rem 1rem; }
+      .tz .p-label { margin-bottom: 0; }
+      .tz .bars { gap: 0.4rem; margin: 0.45rem 0 0.2rem; }
+      .tz .bar-row .bl { font-size: 0.82rem; margin-bottom: 0.15rem; }
+      .tz-pct { color: var(--ink); filter: blur(4px); user-select: none; }
+      .tz-note { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.45rem; }
+    </style>
+    <script is:inline>
+      (function () {
+        // Profil-Vorschau füllen, bevor der Formular-Schritt erscheint (finishProfile läuft vor load)
+        var ladeOriginal = load;
+        load = function () { zeigeVorschau(); ladeOriginal(); };
+        function zeigeVorschau() {
+          var a = quizAnswers;
+          if (a.bf_main_label) document.getElementById('tz-main').textContent = 'die ' + a.bf_main_label;
+          var werte = { c: a.bf_cortisol, i: a.bf_insulin, h: a.bf_hormon };
+          Object.keys(werte).forEach(function (k) {
+            var v = werte[k] || 20;
+            document.getElementById('tz-p' + k).textContent = v + ' %';
+            if (k === a.bf_main) document.getElementById('tz-' + k).classList.add('main');
+            // Balken füllen, sobald der Formular-Schritt sichtbar ist (load zeigt ihn nach 3,2 s)
+            setTimeout(function () { document.getElementById('tz-f' + k).style.width = v + '%'; }, 3300);
+          });
+        }
+      })();
+    </script>
+  </Fragment>
+  )}
 
   {/* Hyros als First-Party-Attribution, lädt ohne Consent (wie alle FoT-LPs) */}
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
