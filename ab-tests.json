@@ -136,7 +136,7 @@
         }
       ],
       "status": "gestoppt",
-      "notiz": "Gestoppt 30.11.2026: figur-check bekommt keine Werbung mehr.",
+      "notiz": "Gestoppt 30.11.2026: figur-check bekommt keine Werbung mehr. 10.12.2026 aus dem Code genommen (Stand in Commit 8e621b8), Nachfolger fc-anzeichen-vor-formular.",
       "start": "2026-11-30T09:00:00Z"
     },
     {
@@ -277,6 +277,31 @@
         }
       ],
       "status": "geplant"
+    },
+    {
+      "id": "fc-anzeichen-vor-formular",
+      "lp_slug": "figur-check",
+      "name": "Eigene Anzeichen schon über dem Formular",
+      "hypothese": "Nach 7 Fragen steht im Formular-Schritt heute nur 'Dein Ergebnis ist startklar' und vier leere Felder. Auf den Schwester-Funnels gehen dort rund 85 % verloren. Sieht sie an der Stelle, wie viele der 4 Anzeichen sie hat und welche, merkt sie, dass ihre Antworten gezählt wurden, will wissen, was es heisst, und trägt sich öfter ein.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Überschrift 'Du hast 3 von 4 typischen Anzeichen für den Sparmodus.' mit der echten Zahl aus Frage 1 bis 4, darunter die eigenen Anzeichen als Liste, dann 'Was das für deinen Stoffwechsel heisst, siehst du direkt nach dem Eintragen.' Unter 2 Anzeichen sieht b aus wie a. Startseite, Fragen, Felder, beide Haken, Knopf, Absenden, Ergebnisseite und Tracking bleiben gleich.",
+      "muster": "Zwischenergebnis vor dem Formular wie auf /einladung/ (gleiche Zählung), gleiche Idee wie ic-ergebnis-vor-formular, bf-profil-vor-formular und ka-teil-ergebnis (laufen seit 07.12., noch ohne Ergebnis), PAT-2026-04-30-FLOW-001. Wette.",
+      "risiko": "Wer die eigenen Anzeichen schon sieht, hat genug erfahren und geht ohne Eintrag. Auf dem Handy rutschen die Felder um 85 bis 150 px nach unten. Der Verlust am Formular ist für figur-check selbst nicht gemessen, nur für bauchfett und koerperalter.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Eigene Anzeichen vor dem Formular"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-10T07:38:41Z",
+      "notiz": "Seit dem Start zeigen Ergebnisseite und Bot in beiden Varianten die echte Zahl der Anzeichen (vorher gewürfelt 84 bis 92 %)."
     }
   ]
 }

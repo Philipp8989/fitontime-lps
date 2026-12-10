@@ -3,11 +3,11 @@
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import { abZuteilen } from '../../lib/ab';
-// A/B-Test fc-kurzform (ab-tests.json, Montags-Routine): b hat ein Namensfeld statt zwei und einen Haken
-// (Datenschutz plus WhatsApp) statt zwei, der Knopf ist immer aktiv und sagt, was fehlt.
-// Unabhängig vom beendeten Front-End-Test (?v=A, fe-quiz), der bleibt wie er ist.
+// A/B-Test fc-anzeichen-vor-formular (ab-tests.json): b zeigt im Formular-Schritt, wie viele der 4 Anzeichen
+// aus den eigenen Antworten zutreffen und welche. Felder, Haken, Absenden und Tracking wie in A.
+// Vorgänger fc-kurzform (gestoppt 30.11.2026, ohne Ergebnis) ist aus dem Code, Stand in Commit 8e621b8.
 const ab = await abZuteilen(Astro, 'figur-check');
-const b = ab?.variant === 'b';
+const b = ab?.variant === 'b' && (ab.test === 'fc-anzeichen-vor-formular' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Google Tag (wie /ab-40): laedt Consent-Mode-v2-Tag, Conversions feuern nur bei Google-Klick
@@ -288,10 +288,6 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     .submit { display: block; width: 100%; background: var(--accent); color: #fff; font-family: var(--font); font-size: 16px; font-weight: 700; padding: 16px; border: none; border-radius: 12px; cursor: pointer; transition: opacity 0.2s; }
     .submit:disabled { opacity: 0.4; cursor: not-allowed; }
     .submit:not(:disabled):active { opacity: 0.85; }
-    /* A/B fc-kurzform, Variante b: Hinweis statt grauem Knopf */
-    .cb-row.cb-err label { color: var(--accent-soft); }
-    .cb-row.cb-err input[type="checkbox"] { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .fc-b-err { font-size: 13px; color: var(--accent-soft); margin: -6px 0 12px; text-align: center; }
 
     /* Form proof */
     .form-proof {
@@ -751,21 +747,9 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       <!-- Formular -->
       <div class="step form" data-s="form">
         <div class="tag">&#10003; Deine Analyse ist fertig</div>
-        <h2>Dein Ergebnis ist startklar</h2>
-        <p class="sub">Trag dich jetzt ein und sieh sofort, was bei dir wirklich los ist. Deine persönliche Auswertung wartet schon auf dich.</p>
-        {b ? (<Fragment>
-        <div class="fields">
-          <div class="field"><span class="ic">&#128100;</span><input type="text" id="fn" placeholder="Dein Vor- und Nachname" autocomplete="name" required /></div>
-          <div class="field"><span class="ic">&#9993;</span><input type="email" id="em" placeholder="Deine E-Mail" autocomplete="email" inputmode="email" required /></div>
-          <div class="field"><span class="ic">&#128222;</span><input type="tel" id="ph" inputmode="tel" autocomplete="tel" placeholder="Deine Handynummer" required /></div>
-        </div>
-        <div class="cb-row" id="dsRow">
-          <input type="checkbox" id="ds" />
-          <label for="ds">Ich akzeptiere die <a href="https://fitontime.ch/impressum-datenschutz" target="_blank">Datenschutzbestimmungen</a>. Meine Ernährungsberaterin darf mir per WhatsApp auf diese Nummer schreiben und mein Ergebnis mit mir durchgehen.</label>
-        </div>
-        <p class="fc-b-err" id="formErr" role="alert" hidden></p>
-        <button class="submit" id="sbtn" onclick="send()">Mein Ergebnis jetzt ansehen</button>
-        </Fragment>) : (<Fragment>
+        <h2 id="form-h">Dein Ergebnis ist startklar</h2>
+        {b && <ul class="az" id="az" hidden></ul>}
+        <p class="sub" id="form-sub">Trag dich jetzt ein und sieh sofort, was bei dir wirklich los ist. Deine persönliche Auswertung wartet schon auf dich.</p>
         <div class="fields">
           <div class="field"><span class="ic">&#128100;</span><input type="text" id="fn" placeholder="Vorname" required /></div>
           <div class="field"><span class="ic">&#128100;</span><input type="text" id="ln" placeholder="Nachname" required /></div>
@@ -781,7 +765,6 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
           <label for="ds">Ich akzeptiere die <a href="https://fitontime.ch/impressum-datenschutz" target="_blank">Datenschutzbestimmungen</a></label>
         </div>
         <button class="submit" id="sbtn" disabled onclick="send()">Mein Ergebnis jetzt ansehen</button>
-        </Fragment>)}
 
         <!-- Proof im Formular -->
         <div class="form-proof">
@@ -874,6 +857,20 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
   <script is:inline>
     // Quiz-Antworten speichern
     var quizAnswers = {};
+
+    // Anzeichen aus Frage 1 bis 4, gleiche Zählung wie auf /einladung/ (EinladungFunnel.astro), Sätze gekürzt.
+    // Einzige Quelle für Ergebnisseite, Bot-Wert und Variante b.
+    var ANZEICHEN = {
+      1: { extrem: 'Abnehmen fällt dir extrem schwer.', mittel: 'Abnehmen fällt dir nicht leicht.' },
+      2: { staendig: 'Du frierst ständig.', fuesse: 'Du hast oft kalte Füsse.' },
+      3: { fastimmer: 'Du bist fast immer erschöpft.', nachmittags: 'Du bist oft am Nachmittag erschöpft.' },
+      4: { sehroft: 'Du hast sehr oft Wassereinlagerungen.', gelegentlich: 'Du hast gelegentlich Wassereinlagerungen.' }
+    };
+    function anzeichen() {
+      var liste = [];
+      for (var q = 1; q <= 4; q++) { var t = ANZEICHEN[q][quizAnswers['q' + q + '_val']]; if (t) liste.push(t); }
+      return liste;
+    }
 
     // Tracking-Helfer, nutzt window.__lp aus CookieBanner
     // Race-Schutz: __lp wird erst nach Parse des CookieBanner-Scripts gesetzt.
@@ -1049,63 +1046,37 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
 
     // Beide Haekchen (WhatsApp-Opt-in + Datenschutz) sind Pflicht: ohne
     // WhatsApp-Opt-in darf der Bot nicht anschreiben.
-    // A/B fc-kurzform: Variante b hat kein Feld "wa" (ein Haken für beides, Knopf immer aktiv)
-    var KURZ = !document.getElementById('wa');
     function syncSubmitState() {
-      if (KURZ) return;
       var wa = document.getElementById('wa').checked;
       var ds = document.getElementById('ds').checked;
       document.getElementById('sbtn').disabled = !(wa && ds);
     }
-    if (!KURZ) {
-      document.getElementById('wa').addEventListener('change', syncSubmitState);
-      document.getElementById('ds').addEventListener('change', syncSubmitState);
-    } else {
-      document.getElementById('ds').addEventListener('change', function () {
-        document.getElementById('dsRow').classList.remove('cb-err');
-        document.getElementById('formErr').hidden = true;
-      });
-    }
+    document.getElementById('wa').addEventListener('change', syncSubmitState);
+    document.getElementById('ds').addEventListener('change', syncSubmitState);
 
     function send() {
       var fn = document.getElementById('fn').value.trim();
-      var lnEl = document.getElementById('ln');
-      var ln = lnEl ? lnEl.value.trim() : '';
+      var ln = document.getElementById('ln').value.trim();
       var em = document.getElementById('em').value.trim();
       var ph = document.getElementById('ph').value.trim();
       var missing = [];
       if (!fn) missing.push('fn');
-      if (lnEl && !ln) missing.push('ln');
+      if (!ln) missing.push('ln');
       if (!em) missing.push('em');
       if (!ph) missing.push('ph');
       if (missing.length) {
         missing.forEach(function(id){ document.getElementById(id).parentElement.style.borderColor = 'var(--accent)'; });
-        if (KURZ) { var fe = document.getElementById('formErr'); fe.textContent = 'Bitte füll alle drei Felder aus.'; fe.hidden = false; }
-        return;
-      }
-      // Variante b: Knopf ist aktiv, darum hier sagen, dass der Haken fehlt
-      if (KURZ && !document.getElementById('ds').checked) {
-        var row = document.getElementById('dsRow');
-        row.classList.add('cb-err');
-        var fe2 = document.getElementById('formErr');
-        fe2.textContent = 'Bitte setz noch den Haken, dann siehst du dein Ergebnis.';
-        fe2.hidden = false;
-        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
       var btn = document.getElementById('sbtn');
       btn.disabled = true;
       btn.textContent = 'Wird gesendet...';
 
-      // Score VOR dem Submit festlegen (die Ergebnisseite erzeugt ihn sonst
-      // erst NACH dem Redirect — der Bot-Opener bekam dadurch immer einen
-      // leeren Score und der Template-Send scheiterte mit 131008).
-      var sdScore = 0;
-      try { sdScore = parseInt(sessionStorage.getItem('sd_score'), 10) || 0; } catch(e) {}
-      if (!sdScore) {
-        sdScore = 84 + Math.floor(Math.random() * 9); // 84..92, wie ergebnis.astro
-        try { sessionStorage.setItem('sd_score', String(sdScore)); } catch(e) {}
-      }
+      // Wert aus den eigenen Antworten (Anzeichen x 25, wie /einladung/), bis 10.12.2026 war er gewürfelt.
+      // Muss VOR dem Submit feststehen, der Bot-Opener braucht ihn.
+      var liste = anzeichen();
+      var sdScore = liste.length * 25;
+      try { sessionStorage.setItem('fc_anzeichen', JSON.stringify(liste)); } catch(e) {}
 
       // Atomarer Submit: lead_submit + Meta-Pixel + UI-Weiter NUR bei erfolgreichem Insert
       var fullName = fn + (ln ? ' ' + ln : '');
@@ -1116,10 +1087,11 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
           lp_slug: 'figur-check',
           lp_name: feVariant === 'B' ? 'Schilddrüsen-Report v2 (B:Quiz)' : 'Schilddrüsen-Report v2 (A:Text)',
           name: fullName,
-          first_name: lnEl ? fn : (fn.split(' ')[0] || fn),
+          first_name: fn,
           email: em,
           phone: ph,
-          wa_optin: document.getElementById(KURZ ? 'ds' : 'wa').checked,
+          // Ohne Anzeichen gibt es keinen sinnvollen Prozentwert für den Bot-Opener, dann nur Setter
+          wa_optin: document.getElementById('wa').checked && liste.length > 0,
           score: sdScore,
           answers: quizAnswers
         })
@@ -1221,6 +1193,36 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   </script>
+
+  {b && (
+  <Fragment>
+    {/* Variante b (fc-anzeichen-vor-formular): Zwischenergebnis aus den Antworten, nur für b ausgeliefert */}
+    <style is:inline>
+      #form-h { text-wrap: balance; }
+      .az { list-style: none; max-width: 440px; margin: 8px auto 10px; padding: 0; text-align: left; border-top: 1px solid var(--surface-2); }
+      .az[hidden] { display: none; }
+      .az li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--surface-2); font-size: 14px; line-height: 1.4; color: var(--text); }
+      .az li::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
+    </style>
+    <script is:inline>
+      (function () {
+        function zeigeAnzeichen() {
+          var liste = anzeichen();
+          // Unter 2 Anzeichen gibt es kein Muster zu zeigen: Ansicht bleibt wie in A
+          if (liste.length < 2) return;
+          document.getElementById('form-h').textContent = 'Du hast ' + liste.length + ' von 4 typischen Anzeichen für den Sparmodus.';
+          var ul = document.getElementById('az');
+          liste.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+          ul.hidden = false;
+          document.getElementById('form-sub').textContent = 'Was das für deinen Stoffwechsel heisst, siehst du direkt nach dem Eintragen.';
+        }
+        // load() zeigt den Formular-Schritt nach 3,2 s, vorher füllen. Ein Fehler hier darf das Formular nie aufhalten.
+        var ladeOriginal = load;
+        load = function () { try { zeigeAnzeichen(); } catch (e) {} ladeOriginal(); };
+      })();
+    </script>
+  </Fragment>
+  )}
 
   {/* Hyros als First-Party-Attribution essentiell  -  lädt ohne Consent */}
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>

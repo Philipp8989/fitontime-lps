@@ -341,6 +341,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     .thanks-v2 h2 { font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: -0.4px; margin-bottom: 8px; }
     .thanks-v2 h2 em { font-style: normal; color: var(--accent); }
     .score-wrap { display: flex; justify-content: center; padding: 12px 0 6px; }
+    .score-wrap[hidden] { display: none; }
     .score { position: relative; width: 160px; height: 160px; }
     .score svg { transform: rotate(-90deg); width: 100%; height: 100%; }
     .score-track { fill: none; stroke: var(--surface-2); stroke-width: 14; }
@@ -671,24 +672,24 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       <!-- Danke V2 - FC-Mirror (Gewinner) -->
       <div class="step thanks-v2" data-s="thx2">
         <div class="result-eyebrow">Auswertung abgeschlossen</div>
-        <h2>Dein Ergebnis: Zu <em><span id="v2-score-h">89</span>%</em> blockiert Deine Schilddrüse Deinen Stoffwechsel</h2>
+        <h2 id="v2-head">Deine persönliche Auswertung</h2>
 
-        <div class="score-wrap">
+        <div class="score-wrap" id="v2-score-wrap" hidden>
           <div class="score">
             <svg viewBox="0 0 200 200">
               <circle class="score-track" cx="100" cy="100" r="88"></circle>
               <circle class="score-fill" id="v2-score-ring" cx="100" cy="100" r="88"></circle>
             </svg>
             <div class="score-text">
-              <div class="score-num"><span id="v2-score-num">0</span><span class="pct">%</span></div>
-              <div class="score-label">Blockade-Grad</div>
+              <div class="score-num"><span id="v2-score-num">0</span><span class="pct">/4</span></div>
+              <div class="score-label">Anzeichen</div>
             </div>
           </div>
         </div>
 
         <div class="vsl-box">
           <span class="vsl-badge">&#9654; Deine persönliche Video-Auswertung</span>
-          <h3>Was dein Blockade-Grad wirklich bedeutet</h3>
+          <h3>Was dein Ergebnis wirklich bedeutet</h3>
           <p class="vsl-sub">Fabian erklärt dir in dieser Auswertung, warum dein Körper trotz gesunder Ernährung jedes Kilo festhält und wie sich die Schilddrüsen-Bremse wieder lösen lässt. Schau dir das Video an, bevor du unten deinen Termin wählst.</p>
           <div class="vsl-frame">
             <iframe id="vsl-video" src="https://www.loom.com/embed/24e3ed9d9741469abd06ff8bccf0d4f7?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true" allowfullscreen loading="lazy" title="Deine Video-Auswertung"></iframe>
@@ -701,12 +702,10 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
           <p class="vsl-note">Danach gehen wir im kostenlosen Erstgespräch gemeinsam durch, wie das bei dir konkret aussieht.</p>
         </div>
 
-        <div class="v2-sec-title">Das hat deine Auswertung ergeben:</div>
-        <div class="v2-symptoms">
-          <div class="v2-symptom"><span class="ic">&#10005;</span><p>Du fühlst Dich <b>ständig müde</b>, egal wie lange Du schläfst.</p></div>
-          <div class="v2-symptom"><span class="ic">&#10005;</span><p>Deine <b>Energie ist im Keller</b>, besonders am Nachmittag.</p></div>
-          <div class="v2-symptom"><span class="ic">&#10005;</span><p>Abnehmen scheint <b>unmöglich</b>, obwohl Du weniger isst als andere.</p></div>
-          <div class="v2-symptom"><span class="ic">&#10005;</span><p>Du fühlst Dich <b>demotiviert</b>, weil die Waage trotz Verzicht stillsteht.</p></div>
+        {/* Wird aus den eigenen Antworten gefüllt (fc_anzeichen), ohne Antworten bleibt der Block aus */}
+        <div id="v2-befund" hidden>
+          <div class="v2-sec-title">Das hast du im Check angegeben:</div>
+          <div class="v2-symptoms" id="v2-symptoms"></div>
         </div>
 
         <div class="bundle-box">
@@ -988,25 +987,26 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     }
 
     // === V2-Helpers (FC-Mirror Variante) ===
+    // Zeigt nur, was sie im Quiz angegeben hat. Direktaufruf ohne Antworten: neutrale Überschrift, kein Ring, keine Liste.
     function v2InitScore() {
-      var score;
-      try {
-        var p = new URLSearchParams(location.search);
-        var raw = p.get('score');
-        if (raw) {
-          var v = parseInt(raw, 10);
-          if (!isNaN(v)) score = Math.max(70, Math.min(95, v));
-        }
-        if (!score) {
-          var cached = sessionStorage.getItem('sd_score');
-          if (cached) { var cv = parseInt(cached, 10); if (!isNaN(cv)) score = cv; }
-        }
-      } catch(e){}
-      if (!score) {
-        score = 84 + Math.floor(Math.random() * 9); // 84..92
-        try { sessionStorage.setItem('sd_score', String(score)); } catch(e){}
+      var liste = null;
+      try { liste = JSON.parse(sessionStorage.getItem('fc_anzeichen')); } catch(e){}
+      if (!Array.isArray(liste)) return;
+      var n = liste.length;
+      document.getElementById('v2-head').innerHTML = n
+        ? 'Dein Ergebnis: <em>' + n + ' von 4</em> typischen Anzeichen für den Sparmodus'
+        : 'Dein Ergebnis: <em>Keines</em> der 4 typischen Anzeichen für den Sparmodus';
+      document.getElementById('v2-score-wrap').hidden = false;
+      if (n) {
+        var box = document.getElementById('v2-symptoms');
+        liste.forEach(function (t) {
+          var d = document.createElement('div'); d.className = 'v2-symptom';
+          var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = '\u2715';
+          var p = document.createElement('p'); p.textContent = t;
+          d.appendChild(ic); d.appendChild(p); box.appendChild(d);
+        });
+        document.getElementById('v2-befund').hidden = false;
       }
-      document.getElementById('v2-score-h').textContent = score;
       var radius = 88;
       var circumference = 2 * Math.PI * radius;
       var ring = document.getElementById('v2-score-ring');
@@ -1018,8 +1018,8 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
         if (!start) start = ts;
         var t = Math.min(1, (ts - start) / duration);
         var eased = 1 - Math.pow(1 - t, 3);
-        display.textContent = Math.round(score * eased);
-        ring.style.strokeDasharray = (circumference * (score / 100) * eased) + ' ' + circumference;
+        display.textContent = Math.round(n * eased);
+        ring.style.strokeDasharray = (circumference * (n / 4) * eased) + ' ' + circumference;
         if (t < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
