@@ -34,10 +34,10 @@ const FRAUEN = [
 ];
 // Vorher-Nachher-Paare, jedes Bild einzeln angesehen: nur Frauen, keine Unterwäsche (22 und 23 bleiben draussen)
 const PAARE = ['21', '14', '20', '03', '04', '15', '12', '24'];
-// Schmerz-Plakate: Bild oder Farbfläche je Satz
+// Schmerz-Plakate: jedes mit Bild oder Clip (reine Farbflächen wirkten wie fehlende Bilder, Philipp 11.12.)
 const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
   gesund: { art: 'bild', video: 'pain-hafer' }, hose: { art: 'bild', bild: 'pain-hose' }, abend: { art: 'bild', video: 'pain-brot' },
-  wechsel: { art: 'rot' }, spiegel: { art: 'weiss' }, allein: { art: 'gelb' },
+  wechsel: { art: 'bild', bild: 'pain-wechsel' }, spiegel: { art: 'bild', bild: 'pain-spiegel' }, allein: { art: 'bild', video: 'pain-allein' },
 };
 ---
 <!DOCTYPE html>
