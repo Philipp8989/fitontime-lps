@@ -1,16 +1,17 @@
 ---
-// KI-Plan-Funnel (11.12.2026). Idee Filip (X-Post über Jeremy Haynes "AI Quiz Funnel"), Auftrag Philipp:
-// breit für alle Frauen, eigenes Design (nicht fitontime.ch, nicht die übrigen Funnels), bewegter Hintergrund,
-// anderer Ton, echte Google-Bewertungen, Leads mit Setter-Einstieg in HubSpot.
-// Ablauf: Start -> 16 Fragen plus optionale Notiz -> Opt-in -> Plan entsteht (api/ki-plan, Claude) -> Plan plus Kalender.
+// KI-Plan-Funnel (11.12.2026). Idee Filip (X-Post über Jeremy Haynes "AI Quiz Funnel").
+// Fassung 2 nach Philipps Ansage vom selben Tag: plakativ, viele echte Bilder, Schmerzpunkte gross, kein Tech-Look.
+// Bildwelt wie die Gewinner-Anzeigen (Boulevard), Material: echte Kundinnen aus den Erfolgsinterviews (Rahel, Milli, Phuong,
+// Clips stumm und auf die Kundin zugeschnitten), echte Vorher-Nachher-Paare (sd-proof/paare), B-Roll ohne Personen.
+// Ablauf: Start mit Schmerz-Wand (antippen) -> 16 Fragen plus optionale Notiz -> Opt-in -> Plan entsteht (api/ki-plan) -> Plan plus Kalender.
 // Anschlüsse: Lead über /api/sheets (Slug ki-plan: Dashboard, HubSpot Quelle KI-Plan, Workflow "KI-Plan -> Deal erstellen"
 // 5581679810, CAPI-Pixel 1316450223953563), danach /api/ki-plan (Plan plus Setter-Notiz am Kontakt).
 // Kalender YCBM fitontime-workshop, Bestätigung /workshop/gebucht (fot_funnel=ki-plan).
-// Vorschau ohne Lead: ?vorschau=1 (Ersatzplan, kein Tracking), Bildschirm direkt mit &schritt=quiz|form|bau|plan.
+// Vorschau ohne Lead: ?vorschau=1 (Ersatzplan, kein Tracking), Bildschirm direkt mit &schritt=quiz|multi|form|bau|plan.
 import '../../styles/ki-plan.css';
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
-import { FRAGEN, FREITEXT } from '../../lib/ki-plan';
+import { FRAGEN, FREITEXT, PAINS, PAIN_KEY } from '../../lib/ki-plan';
 import { STIMMEN, GOOGLE } from '../../lib/ki-plan-stimmen';
 
 const SLUG = 'ki-plan';
@@ -18,30 +19,41 @@ const LP_NAME = 'KI-Plan (Termin-Funnel)';
 const IMPRESSUM_URL = 'https://fitontime.ch/impressum-datenschutz';
 const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
 const ANZAHL = FRAGEN.length;
-// Bereichsnamen über der Frage (Index = Fragenummer)
-const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', 'Bisher', 'Alltag', 'Alltag', 'Alltag', 'Alltag', 'Alltag', 'Alltag', 'Alltag', 'Ziel', 'Ziel'];
+const M = '/ki-plan/media';
+const P = '/images/sd-proof/paare';
+// Themenblock je Frage (Index = Fragenummer), steuert die Kundin neben der Frage
+const BEREICHE = ['koerper', 'koerper', 'ziel', 'koerper', 'bisher', 'bisher', 'bisher', 'alltag', 'alltag', 'alltag', 'alltag', 'alltag', 'alltag', 'alltag', 'ziel', 'ziel'];
+
+// Belegte Ergebnisse: Titel der Erfolgsinterviews auf dem YouTube-Kanal von Fit on Time (Stand 19.10.2026).
+// Rahel 12,7 kg (80 auf 67,3), Milli 11,5 kg, Carmen 16,2 kg, Angie 7,6 kg und 12 cm Bauchumfang. Zitate aus den Interview-Transkripten.
+const ZAHLEN = [['−12,7 kg', 'Rahel'], ['−11,5 kg', 'Milli'], ['−16,2 kg', 'Carmen'], ['−7,6 kg', 'Angie, dazu 12 cm weniger Bauch']];
+const FRAUEN = [
+  { id: 'rahel', name: 'Rahel', kg: '−12,7 kg', text: 'Von 80 auf 67,3 Kilo.', quelle: 'Aus ihrem Erfolgsinterview' },
+  { id: 'phuong', name: 'Phuong', kg: '', text: '«Ich habe nicht verstanden, warum ich es nicht schaffe, obwohl ich trainiert habe wie blöd. Heute weiss ich, dass es an anderen Themen liegt.»', quelle: 'Aus ihrem Erfolgsinterview' },
+  { id: 'milli', name: 'Milli', kg: '−11,5 kg', text: '«Man hat mir nicht versprochen, in 14 Tagen 9 Kilo abzunehmen. Von Anfang an hiess es: langsamer ist besser.»', quelle: 'Aus ihrem Erfolgsinterview' },
+];
+// Vorher-Nachher-Paare, jedes Bild einzeln angesehen: nur Frauen, keine Unterwäsche (22 und 23 bleiben draussen)
+const PAARE = ['21', '14', '20', '03', '04', '15', '12', '24'];
+// Schmerz-Plakate: Bild oder Farbfläche je Satz
+const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
+  gesund: { art: 'bild', video: 'pain-hafer' }, hose: { art: 'bild', bild: 'pain-hose' }, abend: { art: 'bild', video: 'pain-brot' },
+  wechsel: { art: 'rot' }, spiegel: { art: 'weiss' }, allein: { art: 'gelb' },
+};
 ---
 <!DOCTYPE html>
-<html lang="de-CH" data-look="scan">
+<html lang="de-CH">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Dein persönlicher Abnehmplan in 3 Minuten | Fit on Time</title>
   <meta name="description" content="16 kurze Fragen, daraus entsteht dein persönlicher Plan: was dich bremst, deine ersten 7 Tage und die Wochen danach. Kostenlos." />
-  <meta property="og:title" content="Dein persönlicher Abnehmplan in 3 Minuten" />
-  <meta property="og:description" content="16 kurze Fragen, daraus entsteht dein persönlicher Plan. Kostenlos." />
-  <meta name="theme-color" content="#0a0e0f" />
+  <meta property="og:title" content="Alles richtig gemacht und nichts passiert?" />
+  <meta property="og:description" content="16 Fragen, dann bekommst du deinen persönlichen Abnehmplan. Kostenlos." />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/png" href="/images/logo.png" />
-  <link rel="preload" href="/fonts/ki-plan/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <script is:inline>
-    // Fassung vor dem ersten Zeichnen setzen (Link ?look=karte oder gespeicherte Wahl), sonst flackert es
-    (function () {
-      var ok = { scan: 1, karte: 1 }, q = new URLSearchParams(location.search).get('look'), v = null;
-      try { v = q && ok[q] ? q : localStorage.getItem('fot-kp-look'); } catch (e) {}
-      if (v && ok[v]) document.documentElement.dataset.look = v;
-    })();
-  </script>
+  <link rel="preload" href="/fonts/ki-plan/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/ki-plan/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
   <script is:inline data-slug={SLUG}>
     // Funnel-Marker für /workshop/gebucht
@@ -50,274 +62,324 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
 </head>
 <body class="kp" data-slug={SLUG} data-lpname={LP_NAME}>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
-  <div class="kp-bg" id="bg" aria-hidden="true"></div>
 
-  <div class="kp-main">
-    <div class="wrap">
-      <header class="kp-top">
-        <span class="kp-logo" role="img" aria-label="Fit on Time">
-          <svg viewBox="0 0 48 54" aria-hidden="true"><rect x="20.6" y="1" width="6.8" height="4.6" rx="1.7" class="mk-a"></rect><rect x="22.8" y="5.2" width="2.4" height="3.6" class="mk-a"></rect><circle cx="24" cy="31.5" r="16.3" fill="none" class="mk-s" stroke-width="2.5"></circle><line x1="24" y1="31.5" x2="30.2" y2="23.2" class="mk-i" stroke-width="2.5" stroke-linecap="round"></line><circle cx="24" cy="31.5" r="2.3" class="mk-if"></circle></svg>
-          FIT ON TIME
-        </span>
-        <span class="mono" id="kopf-tag">Persönlicher Plan · kostenlos</span>
-      </header>
-    </div>
+  <div class="wrap">
+    <header class="kp-top">
+      <span class="kp-logo" role="img" aria-label="Fit on Time"><i aria-hidden="true"></i>Fit on Time</span>
+      <span class="kp-top-tag" id="kopf-tag">Kostenlos · 3 Minuten</span>
+    </header>
+  </div>
 
-    <main id="inhalt">
-      <!-- ===================================================== Start -->
-      <div data-screen="start">
-        <section class="hero">
-          <div class="wrap hero-grid">
-            <div data-enter>
-              <span class="kicker">Für Frauen, die schon vieles probiert haben</span>
-              <h1>Dein persönlicher Abnehmplan in 3 Minuten</h1>
-              <p class="lead">Du beantwortest {ANZAHL} kurze Fragen zu Körper, Alltag und deinen bisherigen Versuchen. Daraus entsteht dein Plan: <strong>was dich bremst, was du in den ersten 7 Tagen machst und wie die Wochen danach aussehen.</strong> Kostenlos.</p>
-              <div class="hero-cta">
-                <button class="btn" type="button" data-start>Plan erstellen <span class="pfeil" aria-hidden="true">→</span></button>
-                <span class="mono muted">Ohne Kosten · ohne Diät · ohne Spritze</span>
-              </div>
-              <div class="hero-fakten mono">
-                {GOOGLE.schnitt && <span><span class="sterne" aria-hidden="true">★★★★★</span><b>{GOOGLE.schnitt}</b> auf Google{GOOGLE.anzahl ? ` · ${GOOGLE.anzahl} Bewertungen` : ''}</span>}
-                <span><b>1:1</b> Coaching nur für Frauen</span>
-                <span><b>{ANZAHL}</b> Fragen</span>
-              </div>
+  <main id="inhalt">
+    <!-- ===================================================== Start -->
+    <div data-screen="start">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div data-enter>
+            <span class="tape">Für Frauen, die schon alles probiert haben</span>
+            <h1><span>Alles richtig</span><span>gemacht.</span><span><mark class="mark">Und nichts</mark></span><span><mark class="mark">passiert?</mark></span></h1>
+            <p class="lead">Dann liegt es nicht an dir. Beantworte {ANZAHL} Fragen und du bekommst deinen <b>persönlichen Abnehmplan</b>: was dich bremst und was du ab morgen anders machst.</p>
+            <div class="hero-cta">
+              <button class="btn" type="button" data-start>Meinen Plan erstellen <span aria-hidden="true">→</span></button>
+              <span class="hero-gratis">Kostenlos. Ohne Diät, ohne Spritze.</span>
             </div>
-
-            <div class="vorschau" aria-label="Beispiel, wie ein Plan aussieht">
-              <div class="vorschau-kopf mono"><span><span class="dot" aria-hidden="true"></span>Plan wird erstellt</span><span class="chip">Beispiel</span></div>
-              <div class="vorschau-body">
-                <div class="v-zeilen">
-                  <div class="v-zeile" data-n="1"><span class="mono">Lebensphase</span><span>Mitten in den Wechseljahren</span></div>
-                  <div class="v-zeile" data-n="2"><span class="mono">Esstag</span><span>Tagsüber wenig, abends viel</span></div>
-                  <div class="v-zeile" data-n="3"><span class="mono">Schlaf</span><span>Wacht nachts auf</span></div>
-                  <div class="v-zeile" data-n="4"><span class="mono">Zeit pro Tag</span><span>20 Minuten</span></div>
-                </div>
-                <div class="v-bremsen">
-                  <div class="v-bremse" data-n="5"><span>Bremse 1 · Zu wenig Eiweiss am Morgen</span><span class="mono">3/3</span><span class="meter"><i style="--w:100%"></i></span></div>
-                  <div class="v-bremse" data-n="6"><span>Bremse 2 · Heisshunger am Abend</span><span class="mono">2/3</span><span class="meter"><i style="--w:66%"></i></span></div>
-                  <div class="v-bremse" data-n="7"><span>Bremse 3 · Muskeln bekommen keinen Reiz</span><span class="mono">2/3</span><span class="meter"><i style="--w:66%"></i></span></div>
-                </div>
-                <div class="v-tag" data-n="8"><span class="mono">Tag 1</span><span>Zum Frühstück eine Handfläche Eiweiss, zum Beispiel Quark mit Beeren.</span></div>
-              </div>
-            </div>
+            {GOOGLE.schnitt && <p class="google"><span class="sterne" aria-hidden="true">★★★★★</span>{GOOGLE.schnitt} von 5 auf Google, {GOOGLE.anzahl} Bewertungen</p>}
           </div>
-        </section>
 
-        <section class="sec" aria-labelledby="h-ablauf">
-          <div class="wrap">
-            <div class="sec-kopf">
-              <h2 id="h-ablauf">So entsteht dein Plan</h2>
-              <p>Wie bei einer Coachin im ersten Gespräch: erst zuhören, dann das Muster erkennen, dann einen Plan machen, der zu deinem Alltag passt. Nur dass du dafür nicht telefonieren musst.</p>
-            </div>
-            <div class="ablauf">
-              <span class="ablauf-puls" aria-hidden="true"><i></i></span>
-              <ol>
-                <li><span class="nr mono">01</span><h3>Du beantwortest {ANZAHL} Fragen</h3><p>Zu Körper, Lebensphase, Esstag, Schlaf, Bewegung und allem, was du schon probiert hast. Ein Klick pro Frage.</p></li>
-                <li><span class="nr mono">02</span><h3>Deine Antworten werden ausgewertet</h3><p>Eine KI verbindet deine Antworten mit dem, was im Coaching bei Tausenden Frauen funktioniert hat. Name und Kontaktdaten sieht sie dabei nicht.</p></li>
-                <li><span class="nr mono">03</span><h3>Du liest deinen Plan</h3><p>Direkt auf dem Bildschirm, mit Schritten, die in deinen Tag passen. Wenn du willst, gehst du ihn danach kostenlos mit einer Coachin durch.</p></li>
-              </ol>
-            </div>
-            <div class="inhalt-liste">
-              <div><span class="mono">A</span><b>Deine Ausgangslage</b><span>Drei Befunde aus deinen Antworten</span></div>
-              <div><span class="mono">B</span><b>Deine 3 Bremsen</b><span>Sortiert nach Stärke</span></div>
-              <div><span class="mono">C</span><b>Deine ersten 7 Tage</b><span>Ein kleiner Schritt pro Tag</span></div>
-              <div><span class="mono">D</span><b>Woche 2 bis 4</b><span>Worauf es danach ankommt</span></div>
-            </div>
-          </div>
-        </section>
-
-        {STIMMEN.length > 0 && (
-          <section class="sec" aria-labelledby="h-stimmen">
-            <div class="wrap">
-              <div class="sec-kopf">
-                <h2 id="h-stimmen">Frauen über ihr Coaching bei Fit on Time</h2>
-                <p>Echte Google-Bewertungen, ungekürzt und unverändert. {GOOGLE.schnitt && `Schnitt ${GOOGLE.schnitt} von 5.`}</p>
+          <div class="collage">
+            <figure class="bild bild--gross">
+              <video data-auto muted loop playsinline preload="metadata" poster={`${M}/rahel.jpg`} aria-label="Rahel, Kundin von Fit on Time, im Gespräch"><source src={`${M}/rahel.mp4`} type="video/mp4" /></video>
+              <figcaption class="zettel"><span>Rahel, Kundin</span></figcaption>
+            </figure>
+            <figure class="bild bild--a">
+              <div class="vn" style="--d:0s">
+                <img src={`${P}/tf-21-vorher.jpg`} alt="Kundin von Fit on Time vorher" width="416" height="694" />
+                <img class="nachher" src={`${P}/tf-21-nachher.jpg`} alt="Dieselbe Kundin nachher" width="416" height="694" />
+                <span class="vn-schild" aria-hidden="true"><span>Vorher</span><span class="n">Nachher</span></span>
               </div>
-              <div class="stimmen">
-                {STIMMEN.map((s) => (
-                  <figure class="stimme">
-                    <blockquote>{s.text}</blockquote>
-                    <figcaption><b>{s.name}</b><span class="mono muted"><span class="sterne" aria-label={`${s.sterne} von 5 Sternen`}>{'★'.repeat(s.sterne)}</span> {s.datum.replace('Bearbeitet: ', '')}</span></figcaption>
-                  </figure>
-                ))}
+            </figure>
+            <figure class="bild bild--b">
+              <div class="vn" style="--d:3s">
+                <img src={`${P}/tf-14-vorher.jpg`} alt="Kundin von Fit on Time vorher" width="416" height="694" />
+                <img class="nachher" src={`${P}/tf-14-nachher.jpg`} alt="Dieselbe Kundin nachher" width="416" height="694" />
+                <span class="vn-schild" aria-hidden="true"><span>Vorher</span><span class="n">Nachher</span></span>
               </div>
-              {GOOGLE.url && <p class="stimmen-quelle mono">Google-Bewertungen, Stand {GOOGLE.abgerufen}. <a href={GOOGLE.url} target="_blank" rel="noopener">Alle {GOOGLE.anzahl} Bewertungen ansehen</a></p>}
-            </div>
-          </section>
-        )}
-
-        <section class="schluss" aria-labelledby="h-schluss">
-          <div class="wrap zeile">
-            <div>
-              <h2 id="h-schluss">{ANZAHL} Antworten, ein Plan nur für dich</h2>
-              <p>Dauert etwa 3 Minuten. Du brauchst keine Waage und keine Unterlagen.</p>
-            </div>
-            <button class="btn" type="button" data-start>Plan erstellen <span class="pfeil" aria-hidden="true">→</span></button>
-          </div>
-        </section>
-      </div>
-
-      <!-- ===================================================== Quiz -->
-      <div data-screen="quiz" class="quiz" hidden>
-        <div class="q-leiste">
-          <div class="wrap">
-            <button class="q-zurueck" type="button" id="zurueck"><span aria-hidden="true">←</span> <span>Zurück</span></button>
-            <div class="q-fort" aria-hidden="true"><i id="fort"></i></div>
-            <span class="q-zahl mono" id="zahl" aria-live="polite">01 / {ANZAHL}</span>
+            </figure>
+            <span class="sticker">−12,7 kg<small>VON 80 AUF 67,3 KG</small></span>
           </div>
         </div>
-        <div class="wrap q-feld">
-          <div class="q-frage" id="frage">
-            <span class="q-bereich mono" id="bereich">Körper</span>
-            <h2 class="q-titel" id="titel" tabindex="-1">Frage</h2>
-            <p class="q-hilfe" id="hilfe"></p>
-            <div id="optionen"></div>
+      </section>
+
+      <section class="zahlen" aria-label="Ergebnisse von Kundinnen">
+        <div class="wrap">
+          {ZAHLEN.map(([z, n]) => <div class="zahl"><b>{z}</b><span>{n}</span></div>)}
+          <p class="zahlen-quelle">Aus den Erfolgsinterviews von Fit on Time auf YouTube. Ergebnisse sind individuell.</p>
+        </div>
+      </section>
+
+      <section class="sec sec--schwarz" aria-labelledby="h-pains">
+        <div class="wrap">
+          <div class="sec-kopf">
+            <h2 id="h-pains">Was davon <span class="mark">kennst du?</span></h2>
+            <p>Tipp an, was auf dich zutrifft. Dein Plan geht genau darauf ein.</p>
           </div>
-          <aside class="profil" aria-label="Deine bisherigen Antworten">
-            <div class="profil-kopf mono"><span>Dein Profil</span><span id="profil-zahl">0 / {ANZAHL}</span></div>
-            <div class="profil-signal" id="signal" aria-hidden="true">{FRAGEN.map(() => <i></i>)}</div>
-            <ul class="profil-liste" id="profil"><li class="leer mono">Deine Antworten erscheinen hier.</li></ul>
+          <div class="pains" id="pains">
+            {PAINS.map((p) => {
+              const k = PLAKAT[p.v];
+              return (
+                <button type="button" class={`pain pain--${k.art}`} data-pain={p.v} aria-pressed="false">
+                  {k.video && <video data-auto muted loop playsinline preload="metadata" poster={`${M}/${k.video}.jpg`} aria-hidden="true"><source src={`${M}/${k.video}.mp4`} type="video/mp4" /></video>}
+                  {k.bild && <img src={`${M}/${k.bild}.jpg`} alt="" loading="lazy" width="720" height="900" />}
+                  <span class="pain-haken" aria-hidden="true"></span>
+                  <span class="pain-text">{p.l}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div class="pains-fuss">
+            <button class="btn btn--gelb" type="button" data-start>Das bin ich. Plan erstellen <span aria-hidden="true">→</span></button>
+            <span class="pains-zahl" id="pains-zahl" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h-gruende">
+        <div class="wrap">
+          <div class="sec-kopf">
+            <h2 id="h-gruende">Es liegt nicht an deiner <span class="rot">Disziplin</span></h2>
+            <p>Drei Dinge bremsen fast jede Frau, die schon vieles probiert hat. Welche bei dir am stärksten ist, zeigt dein Plan.</p>
+          </div>
+          <div class="gruende">
+            <ol>
+              <li><span class="nr" aria-hidden="true">1</span><div><h3>Diäten bringen deinem Körper das Sparen bei</h3><p>Wer lange wenig isst, verbraucht irgendwann auch weniger. Der Körper hält das Fett fest, und nach der Diät kommt alles zurück.</p></div></li>
+              <li><span class="nr" aria-hidden="true">2</span><div><h3>Ab 40 gehen Muskeln verloren</h3><p>Mit den Hormonen baut der Körper Muskeln ab. Weniger Muskeln heisst weniger Verbrauch, auch wenn du gleich isst wie früher.</p></div></li>
+              <li><span class="nr" aria-hidden="true">3</span><div><h3>Stress und kurze Nächte machen Hunger</h3><p>Nach einer schlechten Nacht will dein Körper Zucker. Mit Willenskraft hat das wenig zu tun.</p></div></li>
+            </ol>
+            <figure class="gruende-bild">
+              <video data-auto muted loop playsinline preload="metadata" poster={`${M}/pain-kueche.jpg`} aria-hidden="true"><source src={`${M}/pain-kueche.mp4`} type="video/mp4" /></video>
+              <figcaption class="zettel"><span>Gleicher Teller.</span><b>Anderer Körper.</b></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec sec--soft" aria-labelledby="h-frauen">
+        <div class="wrap">
+          <div class="sec-kopf">
+            <h2 id="h-frauen">Sie haben es <span class="mark">geschafft</span></h2>
+            <p>Echte Kundinnen von Fit on Time. Keine Models, keine Filter.</p>
+          </div>
+          <div class="frauen">
+            {FRAUEN.map((f) => (
+              <figure class="frau">
+                <div class="frau-bild">
+                  <video data-auto muted loop playsinline preload="metadata" poster={`${M}/${f.id}.jpg`} aria-label={`${f.name}, Kundin von Fit on Time, im Gespräch`}><source src={`${M}/${f.id}.mp4`} type="video/mp4" /></video>
+                  {f.kg && <span class="frau-kg">{f.kg}</span>}
+                </div>
+                <figcaption><b>{f.name}</b><blockquote>{f.text}</blockquote><small>{f.quelle}</small></figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="paare">
+            {PAARE.map((n, i) => (
+              <figure class="paar">
+                <div class="vn" style={`--d:${(i * 0.75).toFixed(2)}s`}>
+                  <img src={`${P}/tf-${n}-vorher.jpg`} alt="Kundin von Fit on Time vorher" width="416" height="694" loading="lazy" />
+                  <img class="nachher" src={`${P}/tf-${n}-nachher.jpg`} alt="Dieselbe Kundin nachher" width="416" height="694" loading="lazy" />
+                  <span class="vn-schild" aria-hidden="true"><span>Vorher</span><span class="n">Nachher</span></span>
+                </div>
+              </figure>
+            ))}
+          </div>
+          <p class="paare-hinweis">Echte Vorher-Nachher-Bilder von Kundinnen. Ergebnisse sind individuell.</p>
+        </div>
+      </section>
+
+      {STIMMEN.length > 0 && (
+        <section class="sec" aria-labelledby="h-stimmen">
+          <div class="wrap">
+            <div class="stimmen-kopf">
+              <h2 id="h-stimmen">Das sagen Frauen auf Google</h2>
+              <div class="google-gross"><b>{GOOGLE.schnitt} <span class="sterne" style="color:#f5a400" aria-hidden="true">★</span></b><span>aus {GOOGLE.anzahl} Bewertungen</span></div>
+            </div>
+            <div class="stimmen">
+              {STIMMEN.map((s) => (
+                <figure class="stimme">
+                  <span class="sterne" aria-label={`${s.sterne} von 5 Sternen`}>{'★'.repeat(s.sterne)}</span>
+                  <blockquote>{s.text}</blockquote>
+                  <figcaption><b>{s.name}</b><span>{s.datum.replace('Bearbeitet: ', '')}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            <p class="stimmen-quelle">Google-Bewertungen, wörtlich, Stand {GOOGLE.abgerufen}. <a href={GOOGLE.url} target="_blank" rel="noopener">Alle {GOOGLE.anzahl} Bewertungen ansehen</a></p>
+          </div>
+        </section>
+      )}
+
+      <section class="sec sec--schwarz" aria-labelledby="h-inhalt">
+        <div class="wrap">
+          <div class="sec-kopf">
+            <h2 id="h-inhalt">Das steht in <span class="mark">deinem Plan</span></h2>
+            <p>Aus deinen Antworten geschrieben, nicht von der Stange. Du liest ihn direkt auf dem Bildschirm.</p>
+          </div>
+          <div class="inhalt">
+            <div><span class="nr" aria-hidden="true">1</span><h3>Wo du stehst</h3><p>Drei Befunde aus deinen Antworten, in klaren Worten.</p></div>
+            <div><span class="nr" aria-hidden="true">2</span><h3>Deine 3 Bremsen</h3><p>Was dich am meisten aufhält, sortiert nach Stärke.</p></div>
+            <div><span class="nr" aria-hidden="true">3</span><h3>Deine ersten 7 Tage</h3><p>Ein kleiner Schritt pro Tag, passend zu deiner Zeit.</p></div>
+            <div><span class="nr" aria-hidden="true">4</span><h3>Woche 2 bis 4</h3><p>Worauf es danach ankommt, damit es bleibt.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec sec--rot schluss" aria-labelledby="h-schluss">
+        <div class="wrap zeile">
+          <div>
+            <h2 id="h-schluss">{ANZAHL} Fragen.<br />Dein Plan.<br />Kostenlos.</h2>
+            <p>Dauert etwa 3 Minuten. Du brauchst keine Waage und keine Unterlagen.</p>
+          </div>
+          <button class="btn btn--hell" type="button" data-start>Meinen Plan erstellen <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================== Quiz -->
+    <div data-screen="quiz" hidden>
+      <div class="q-leiste">
+        <div class="wrap">
+          <button class="q-zurueck" type="button" id="zurueck"><span aria-hidden="true">←</span> <span>Zurück</span></button>
+          <div class="q-fort" aria-hidden="true"><i id="fort"></i></div>
+          <span class="q-zahl" id="zahl" aria-live="polite">1/{ANZAHL}</span>
+        </div>
+      </div>
+      <div class="wrap q-feld">
+        <div class="q-frage" id="frage">
+          <span class="tape tape--schwarz" id="bereich">Dein Körper</span>
+          <h2 class="q-titel" id="titel" tabindex="-1">Frage</h2>
+          <p class="q-hilfe" id="hilfe"></p>
+          <div id="optionen"></div>
+        </div>
+        <figure class="mut" id="mut" aria-label="Kundin von Fit on Time">
+          <div class="mut-bild" id="mut-bild"></div>
+          <figcaption><b id="mut-name"></b><span id="mut-text"></span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- ===================================================== Opt-in -->
+    <div data-screen="form" hidden>
+      <div class="wrap form-grid">
+        <div>
+          <span class="tape">Alle {ANZAHL} Antworten sind da</span>
+          <h2 tabindex="-1" id="form-titel">Gleich hast du <span class="mark">deinen Plan</span></h2>
+          <p class="lead">Er erscheint sofort hier auf dem Bildschirm. Damit deine Coachin ihn mit dir durchgehen kann, brauchen wir noch deinen Namen und deine Nummer.</p>
+          <div class="dein-satz" id="dein-satz"></div>
+          <div class="form-paare" aria-hidden="true">
+            {['21', '20', '03'].map((n, i) => (
+              <figure class="paar"><div class="vn" style={`--d:${i * 1.5}s`}>
+                <img src={`${P}/tf-${n}-vorher.jpg`} alt="" width="416" height="694" loading="lazy" />
+                <img class="nachher" src={`${P}/tf-${n}-nachher.jpg`} alt="" width="416" height="694" loading="lazy" />
+                <span class="vn-schild"><span>Vorher</span><span class="n">Nachher</span></span>
+              </div></figure>
+            ))}
+          </div>
+        </div>
+        <form class="karte-form" id="leadform" novalidate>
+          <div class="zwei">
+            <div class="feld"><label for="fn">Vorname</label><input id="fn" name="fn" autocomplete="given-name" required /></div>
+            <div class="feld"><label for="ln">Nachname</label><input id="ln" name="ln" autocomplete="family-name" required /></div>
+          </div>
+          <div class="feld"><label for="em">E-Mail</label><input id="em" name="em" type="email" autocomplete="email" inputmode="email" required /></div>
+          <div class="feld"><label for="ph">Handynummer</label><input id="ph" name="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="079 123 45 67" required /></div>
+          <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+          <label class="check"><input type="checkbox" id="ds" required /><span>Ich bin einverstanden, dass Fit on Time meine Angaben speichert und mich zu meinem Plan per Telefon oder E-Mail kontaktiert. Für die Erstellung gehen meine Antworten ohne Name und Kontaktdaten an einen KI-Dienst. <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Datenschutz</a></span></label>
+          <p class="fehler" id="fehler" role="alert"></p>
+          <button class="btn" type="submit" id="senden">Meinen Plan zeigen <span aria-hidden="true">→</span></button>
+          <p class="form-hinweis">Kostenlos und unverbindlich. Du kannst jederzeit widersprechen.</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================== Plan entsteht -->
+    <div data-screen="bau" class="bau" hidden>
+      <div class="wrap bau-grid">
+        <div>
+          <span class="tape">Einen Moment</span>
+          <h2 tabindex="-1" id="bau-titel">Dein Plan wird <span class="mark">geschrieben</span></h2>
+          <div class="bau-fort"><i id="bau-fort"></i><span class="bau-prozent" id="prozent" aria-live="polite">0 %</span></div>
+          <p class="bau-schritt" id="bau-schritt" aria-live="polite"></p>
+          <p class="fehler" id="bau-fehler" role="alert"></p>
+          <button class="btn btn--hell" type="button" id="bau-nochmal" hidden>Nochmal versuchen</button>
+        </div>
+        <figure class="bau-bild">
+          <video data-auto muted loop playsinline preload="metadata" poster={`${M}/phuong.jpg`} aria-label="Phuong, Kundin von Fit on Time, im Gespräch"><source src={`${M}/phuong.mp4`} type="video/mp4" /></video>
+          <figcaption class="zettel"><span>Phuong</span><b>Kundin</b></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- ===================================================== Plan -->
+    <div data-screen="plan" hidden>
+      <div class="wrap">
+        <header class="plan-kopf">
+          <span class="tape" id="plan-fuer">Dein Plan</span>
+          <h1 id="plan-titel" tabindex="-1"></h1>
+          <p class="kurz" id="plan-kurz"></p>
+          <div class="plan-meta" id="plan-meta"></div>
+        </header>
+        <div class="plan-body">
+          <div>
+            <section class="p-block" id="p-lage"><span class="tape tape--schwarz">Wo du stehst</span><h2>Was deine Antworten zeigen</h2><div class="befunde" id="befunde"></div></section>
+            <section class="p-block" id="p-bremsen"><span class="tape tape--schwarz">Deine Bremsen</span><h2>Das bremst dich am meisten</h2><div class="bremsen" id="bremsen"></div></section>
+            <section class="p-block" id="p-tage"><span class="tape tape--schwarz">Dein Start</span><h2>Deine ersten 7 Tage</h2><ul class="tage" id="tage"></ul><p class="tage-stand" id="tage-stand"></p></section>
+            <section class="p-block" id="p-wochen"><span class="tape tape--schwarz">Danach</span><h2>Woche 2 bis 4</h2><div class="wochen" id="wochen"></div></section>
+            <section class="p-block" id="p-coach">
+              <span class="tape">Kostenloses Gespräch</span>
+              <h2>Geh deinen Plan mit einer Coachin durch</h2>
+              <p style="max-width:54ch;margin-bottom:1.2rem;font-weight:500">Ein Plan auf dem Bildschirm ist ein Anfang. Im Gespräch schaut eine Coachin von Fit on Time mit dir an, was sich nur im Gespräch klären lässt:</p>
+              <ul class="coach-liste" id="coach"></ul>
+              <div class="termin-box" id="zusage">
+                <div class="termin-kopf"><b>Termin wählen</b><span>Kostenlos · per Telefon · 45 bis 60 Minuten</span></div>
+                <div id="bookingembed"></div>
+              </div>
+              <p class="plan-neu"><button class="link" type="button" id="neu">Neuen Plan mit anderen Antworten erstellen</button></p>
+            </section>
+          </div>
+          <aside class="plan-seite">
+            <a class="btn" href="#p-coach" data-zum-termin>Gespräch buchen</a>
+            <figure class="frau">
+              <div class="frau-bild">
+                <video data-auto muted loop playsinline preload="metadata" poster={`${M}/rahel.jpg`} aria-label="Rahel, Kundin von Fit on Time, im Gespräch"><source src={`${M}/rahel.mp4`} type="video/mp4" /></video>
+                <span class="frau-kg">−12,7 kg</span>
+              </div>
+              <figcaption><b>Rahel</b><blockquote>Von 80 auf 67,3 Kilo. Angefangen hat es mit einem Gespräch.</blockquote></figcaption>
+            </figure>
           </aside>
         </div>
       </div>
-
-      <!-- ===================================================== Opt-in -->
-      <div data-screen="form" hidden>
-        <div class="wrap form-grid">
-          <div>
-            <span class="kicker">Alle {ANZAHL} Antworten erfasst</span>
-            <h2 tabindex="-1" id="form-titel">Dein Plan ist bereit zum Erstellen</h2>
-            <p class="lead">Dein Plan erscheint gleich hier auf dem Bildschirm. Damit deine Coachin ihn mit dir durchgehen kann, brauchen wir Name, E-Mail und Handynummer.</p>
-            <div class="befund-vor" id="befund-vor"></div>
-          </div>
-          <form class="karte-form" id="leadform" novalidate>
-            <div class="zwei">
-              <div class="feld"><label for="fn">Vorname</label><input id="fn" name="fn" autocomplete="given-name" required /></div>
-              <div class="feld"><label for="ln">Nachname</label><input id="ln" name="ln" autocomplete="family-name" required /></div>
-            </div>
-            <div class="feld"><label for="em">E-Mail</label><input id="em" name="em" type="email" autocomplete="email" inputmode="email" required /></div>
-            <div class="feld"><label for="ph">Handynummer</label><input id="ph" name="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="079 123 45 67" required /></div>
-            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
-            <label class="check"><input type="checkbox" id="ds" required /><span>Ich bin einverstanden, dass Fit on Time meine Angaben speichert und mich zu meinem Plan per Telefon oder E-Mail kontaktiert. Für die Erstellung gehen meine Antworten ohne Name und Kontaktdaten an einen KI-Dienst. <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Datenschutz</a></span></label>
-            <p class="fehler" id="fehler" role="alert"></p>
-            <button class="btn" type="submit" id="senden">Meinen Plan erstellen <span class="pfeil" aria-hidden="true">→</span></button>
-            <p class="form-hinweis">Kostenlos und unverbindlich. Du kannst jederzeit widersprechen.</p>
-          </form>
-        </div>
-      </div>
-
-      <!-- ===================================================== Bau -->
-      <div data-screen="bau" class="bau" hidden>
-        <div class="wrap bau-grid">
-          <div>
-            <span class="kicker">Dein Plan entsteht</span>
-            <h2 tabindex="-1" id="bau-titel">Einen Moment, wir lesen deine Antworten</h2>
-            <div class="bau-prozent" id="prozent" aria-live="polite">0 %</div>
-            <div class="bau-fort" aria-hidden="true"><i id="bau-fort"></i></div>
-            <p class="fehler" id="bau-fehler" role="alert"></p>
-            <button class="btn btn--line" type="button" id="bau-nochmal" hidden>Nochmal versuchen</button>
-          </div>
-          <ol class="bau-log" id="log" aria-live="polite"></ol>
-        </div>
-      </div>
-
-      <!-- ===================================================== Plan -->
-      <div data-screen="plan" hidden>
-        <div class="wrap">
-          <header class="plan-kopf">
-            <div>
-              <span class="kicker" id="plan-fuer">Dein Plan</span>
-              <h1 id="plan-titel" tabindex="-1"></h1>
-              <p class="kurz" id="plan-kurz"></p>
-            </div>
-            <div class="plan-meta mono" id="plan-meta"></div>
-          </header>
-          <div class="plan-body">
-            <nav class="plan-nav" aria-label="Abschnitte deines Plans">
-              <a href="#p-lage"><span class="mono">A</span>Ausgangslage</a>
-              <a href="#p-bremsen"><span class="mono">B</span>Deine 3 Bremsen</a>
-              <a href="#p-tage"><span class="mono">C</span>Erste 7 Tage</a>
-              <a href="#p-wochen"><span class="mono">D</span>Woche 2 bis 4</a>
-              <a href="#p-coach"><span class="mono">E</span>Gespräch</a>
-              <a class="btn" href="#p-coach" data-zum-termin>Gespräch buchen</a>
-            </nav>
-            <div>
-              <section class="p-block" id="p-lage"><span class="p-label mono">A · Ausgangslage</span><h2>Was deine Antworten zeigen</h2><div class="befunde" id="befunde"></div></section>
-              <section class="p-block" id="p-bremsen"><span class="p-label mono">B · Bremsen</span><h2>Was dich gerade am meisten bremst</h2><div class="bremsen" id="bremsen"></div></section>
-              <section class="p-block" id="p-tage"><span class="p-label mono">C · Start</span><h2>Deine ersten 7 Tage</h2><ul class="tage" id="tage"></ul><p class="tage-stand mono" id="tage-stand"></p></section>
-              <section class="p-block" id="p-wochen"><span class="p-label mono">D · Danach</span><h2>Woche 2 bis 4</h2><div class="wochen" id="wochen"></div></section>
-              <section class="p-block" id="p-coach">
-                <span class="p-label mono">E · Gespräch</span>
-                <h2>Geh deinen Plan mit einer Coachin durch</h2>
-                <p class="muted" style="max-width:58ch;margin-bottom:1.25rem">Ein Plan auf dem Bildschirm ist ein Anfang. Im kostenlosen Gespräch schaut eine Coachin von Fit on Time mit dir an, was nur im Gespräch zu klären ist:</p>
-                <ul class="coach-liste" id="coach"></ul>
-                <div class="termin-box" id="zusage">
-                  <div class="termin-kopf"><b>Termin wählen</b><span class="mono muted">Kostenlos · per Telefon · 45 bis 60 Minuten</span></div>
-                  <div id="bookingembed"></div>
-                </div>
-                <p class="plan-neu"><button class="link" type="button" id="neu">Neuen Plan mit anderen Antworten erstellen</button></p>
-              </section>
-            </div>
-          </div>
-        </div>
-        <div class="sticky-termin" id="sticky"><button class="btn" type="button" id="sticky-btn">Gespräch über meinen Plan buchen</button></div>
-      </div>
-    </main>
-
-    <div class="wrap">
-      <footer class="kp-fuss">
-        <span>© Fit on Time · <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Impressum und Datenschutz</a></span>
-        <ScaleeeCredit />
-      </footer>
+      <div class="sticky-termin" id="sticky"><button class="btn" type="button" id="sticky-btn">Gespräch über meinen Plan buchen</button></div>
     </div>
+  </main>
+
+  <div class="wrap">
+    <footer class="kp-fuss">
+      <span>© Fit on Time · <a href={IMPRESSUM_URL} target="_blank" rel="noopener">Impressum und Datenschutz</a></span>
+      <ScaleeeCredit />
+    </footer>
   </div>
 
-  <details class="varianten" id="varianten" hidden>
-    <summary>Designvorschläge</summary>
-    <div class="feld-v">
-      <div class="knoepfe">
-        <button type="button" data-look="scan">Scan (dunkel)</button>
-        <button type="button" data-look="karte">Karte (hell)</button>
-      </div>
-      <p>Scan: Grafit, Mint, Punktwolke wie ein Körperscan. Karte: kühles Weiss, Koralle, Höhenlinien.</p>
-      <button type="button" id="teilen">Link zu dieser Auswahl kopieren</button>
-    </div>
-  </details>
-
-  <script type="application/json" id="fragen-daten" set:html={JSON.stringify({ fragen: FRAGEN, frei: FREITEXT, bereiche: BEREICHE })} />
+  <script type="application/json" id="fragen-daten" set:html={JSON.stringify({ fragen: FRAGEN, frei: FREITEXT, bereiche: BEREICHE, pains: PAINS, painKey: PAIN_KEY, media: M, paare: P })} />
 
   <CookieBanner metaPixelId="1316450223953563" googleAdsId={GOOGLE_ADS_ID} consentKey="fot_consent" impressumUrl={IMPRESSUM_URL} datenschutzUrl={IMPRESSUM_URL} />
-
-  <script type="module" is:inline>
-    // Bewegter Hintergrund (taste-skill fx), Fassung scan = Punktwolke, karte = Höhenlinien.
-    // Der Fortschritt im Quiz hebt das Gelände an (window.__kpBg.fortschritt(0..1)).
-    import fx from '/ki-plan/fx/fx.js';
-    var el = document.getElementById('bg'), ctl = null, stand = 0;
-    var FX = {
-      scan: { id: 'dot-terrain', params: function (p) { return { spacing: 15, dot: 2.6, amplitude: 0.09 + p * 0.12, speed: 0.05 + p * 0.1, horizon: 0.3, fog: 0.5, haze: 0.4, crest: 0.6 + p * 0.35, opacity: 0.8, calm: 0.75, calmX: 0.3, calmY: 0.35 }; } },
-      karte: { id: 'contour-lines', params: function (p) { return { levels: 22 + Math.round(p * 14), scale: 1.5, opacity: 0.32 + p * 0.2, speed: 0.02 + p * 0.05, tint: 0.45, shade: 0.35, calm: 0.7, calmX: 0.3, calmY: 0.4 }; } },
-    };
-    function look() { return document.documentElement.dataset.look === 'karte' ? 'karte' : 'scan'; }
-    async function montiere() {
-      if (ctl) { ctl.destroy(); ctl = null; }
-      var f = FX[look()];
-      try { ctl = await fx.mount(el, f.id, { params: f.params(stand), seed: 23 }); } catch (e) { console.warn('[kp] Hintergrund', e); }
-    }
-    window.__kpBg = {
-      fortschritt: function (p) { stand = Math.max(0, Math.min(1, p)); if (ctl && ctl.set) ctl.set(FX[look()].params(stand)); },
-      neu: montiere,
-    };
-    montiere();
-  </script>
 
   <script is:inline>
     (function () {
       var DATEN = JSON.parse(document.getElementById('fragen-daten').textContent);
-      var FRAGEN = DATEN.fragen, FREI = DATEN.frei, BEREICHE = DATEN.bereiche, N = FRAGEN.length;
+      var FRAGEN = DATEN.fragen, FREI = DATEN.frei, BEREICHE = DATEN.bereiche, PAINS = DATEN.pains, PAIN_KEY = DATEN.painKey, M = DATEN.media, P = DATEN.paare, N = FRAGEN.length;
       var SLUG = document.body.dataset.slug, LP_NAME = document.body.dataset.lpname;
       var Q = new URLSearchParams(location.search);
       var VORSCHAU = Q.get('vorschau') === '1';
       var SPEICHER = 'fot_kiplan_v1';
+      var RUHIG = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var $ = function (id) { return document.getElementById(id); };
       var answers = {}, idx = 0, savedData = null, leadFired = false, bookingLoaded = false, kontakt = null;
 
@@ -336,12 +398,18 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
       }
       tk('page_view');
 
+      // Clips laufen stumm, nur im Bild und nur ohne "Bewegung reduzieren"
+      var sicht = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting && !RUHIG) { var p = en.target.play(); if (p && p.catch) p.catch(function () {}); } else en.target.pause(); });
+      }, { threshold: 0.25 }) : null;
+      function clips(root) { (root || document).querySelectorAll('video[data-auto]').forEach(function (v) { if (sicht) sicht.observe(v); }); }
+      clips();
+
       function zeige(name) {
         document.querySelectorAll('[data-screen]').forEach(function (s) { s.hidden = s.dataset.screen !== name; });
         window.scrollTo(0, 0);
-        $('kopf-tag').textContent = { start: 'Persönlicher Plan · kostenlos', quiz: 'Deine Antworten', form: 'Fast geschafft', bau: 'Plan wird erstellt', plan: 'Dein Plan' }[name];
-        $('sticky').classList.toggle('zeigen', false);
-        if (window.__kpBg) window.__kpBg.fortschritt(name === 'start' ? 0 : name === 'quiz' ? idx / N : 1);
+        $('kopf-tag').textContent = { start: 'Kostenlos · 3 Minuten', quiz: 'Deine Antworten', form: 'Fast geschafft', bau: 'Dein Plan entsteht', plan: 'Dein Plan' }[name];
+        $('sticky').classList.remove('zeigen'); document.body.classList.remove('sticky-an');
       }
       function label(k, wert) {
         var f = FRAGEN.filter(function (x) { return x.k === k; })[0];
@@ -351,24 +419,59 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
       function zwei(n) { return (n < 10 ? '0' : '') + n; }
       function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+      /* ---------------------------------------------- Schmerz-Wand */
+      function painsGewaehlt() { return String(answers[PAIN_KEY] || '').split(',').filter(Boolean); }
+      function painsStand() {
+        var n = painsGewaehlt().length;
+        $('pains-zahl').textContent = n ? n + ' von ' + PAINS.length + ' angetippt' : '';
+      }
+      document.querySelectorAll('[data-pain]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cur = painsGewaehlt(), v = b.dataset.pain, an = cur.indexOf(v) === -1;
+          cur = an ? cur.concat(v) : cur.filter(function (x) { return x !== v; });
+          answers[PAIN_KEY] = cur.join(',');
+          b.setAttribute('aria-pressed', String(an));
+          painsStand();
+          if (an) tk('pain_tap', { detail: v });
+        });
+      });
+
       /* ---------------------------------------------- Quiz */
       var BUCHST = 'ABCDEFG';
+      var BEREICH_NAME = { koerper: 'Dein Körper', bisher: 'Was du probiert hast', alltag: 'Dein Alltag', ziel: 'Dein Ziel' };
+      var MUT = {
+        koerper: { clip: 'rahel', name: 'Rahel: −12,7 kg', text: 'Von 80 auf 67,3 Kilo.' },
+        bisher: { clip: 'phuong', name: 'Phuong', text: '«Ich habe trainiert wie blöd. Heute weiss ich, dass es an anderen Themen liegt.»' },
+        alltag: { clip: 'milli', name: 'Milli: −11,5 kg', text: '«Von Anfang an hiess es: langsamer ist besser.»' },
+        ziel: { paar: '21', name: 'Kundin von Fit on Time', text: 'Echtes Vorher-Nachher. Angefangen hat es mit einem Plan.' },
+      };
+      var mutJetzt = '';
+      function zeichneMut(b) {
+        if (b === mutJetzt) return; mutJetzt = b;
+        var m = MUT[b], box = $('mut-bild');
+        box.innerHTML = m.clip
+          ? '<video data-auto muted loop playsinline preload="metadata" poster="' + M + '/' + m.clip + '.jpg"><source src="' + M + '/' + m.clip + '.mp4" type="video/mp4"></video>'
+          : '<div class="vn"><img src="' + P + '/tf-' + m.paar + '-vorher.jpg" alt="Kundin vorher"><img class="nachher" src="' + P + '/tf-' + m.paar + '-nachher.jpg" alt="Kundin nachher"><span class="vn-schild" aria-hidden="true"><span>Vorher</span><span class="n">Nachher</span></span></div>';
+        $('mut-name').textContent = m.name; $('mut-text').textContent = m.text;
+        clips(box);
+      }
       function zeichneFrage(richtung) {
         var istFrei = idx === N;
         var f = istFrei ? null : FRAGEN[idx];
-        var nr = Math.min(idx + 1, N);
-        $('zahl').textContent = istFrei ? 'Notiz' : zwei(nr) + ' / ' + N;
+        $('zahl').textContent = istFrei ? 'Fast da' : (idx + 1) + '/' + N;
         $('fort').style.transform = 'scaleX(' + (idx / N) + ')';
         $('zurueck').disabled = idx === 0;
-        $('bereich').textContent = istFrei ? 'Freiwillig' : BEREICHE[idx];
-        $('titel').textContent = istFrei ? 'Gibt es noch etwas, das dein Plan wissen sollte?' : f.titel;
+        var bereich = istFrei ? 'ziel' : BEREICHE[idx];
+        $('bereich').textContent = istFrei ? 'Freiwillig' : BEREICH_NAME[bereich];
+        zeichneMut(bereich);
+        $('titel').textContent = istFrei ? 'Soll dein Plan noch etwas wissen?' : f.titel;
         $('hilfe').textContent = istFrei ? 'Zum Beispiel: Ich arbeite im Büro und koche für vier. Diagnosen brauchst du hier nicht zu nennen.' : (f.hilfe || '');
         var box = $('optionen'); box.innerHTML = '';
         if (istFrei) {
           var ta = document.createElement('textarea');
           ta.className = 'q-text'; ta.id = 'frei'; ta.maxLength = FREI.max; ta.setAttribute('aria-labelledby', 'titel'); ta.value = answers[FREI.k] || '';
           box.appendChild(ta);
-          var w = document.createElement('button'); w.type = 'button'; w.className = 'btn q-weiter'; w.innerHTML = 'Weiter zu meinem Plan <span class="pfeil" aria-hidden="true">→</span>';
+          var w = document.createElement('button'); w.type = 'button'; w.className = 'btn q-weiter'; w.innerHTML = 'Weiter zu meinem Plan <span aria-hidden="true">→</span>';
           w.addEventListener('click', function () { answers[FREI.k] = ta.value.trim().slice(0, FREI.max); quizFertig(); });
           box.appendChild(w);
           var s = document.createElement('p'); s.className = 'q-tipp'; s.innerHTML = '<button type="button" class="link" id="ueberspringen">Überspringen</button>';
@@ -376,7 +479,7 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
           $('ueberspringen').addEventListener('click', function () { answers[FREI.k] = ''; quizFertig(); });
         } else {
           var liste = document.createElement('div'); liste.className = 'q-optionen';
-          liste.setAttribute('role', f.multi ? 'group' : 'radiogroup'); liste.setAttribute('aria-labelledby', 'titel');
+          liste.setAttribute('role', 'group'); liste.setAttribute('aria-labelledby', 'titel');
           var gewaehlt = String(answers[f.k] || '').split(',').filter(Boolean);
           f.optionen.forEach(function (o, i) {
             var b = document.createElement('button');
@@ -390,16 +493,13 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
           box.appendChild(liste);
           if (f.multi) {
             var wb = document.createElement('button'); wb.type = 'button'; wb.className = 'btn q-weiter'; wb.id = 'multi-weiter';
-            wb.innerHTML = 'Weiter <span class="pfeil" aria-hidden="true">→</span>'; wb.disabled = !gewaehlt.length;
+            wb.innerHTML = 'Weiter <span aria-hidden="true">→</span>'; wb.disabled = !gewaehlt.length;
             wb.addEventListener('click', function () { weiter(); });
             box.appendChild(wb);
           }
-          var tipp = document.createElement('p'); tipp.className = 'q-tipp mono'; tipp.textContent = 'Tipp: Tasten A bis ' + BUCHST[f.optionen.length - 1] + (f.multi ? ', dann Enter' : '');
-          if (window.matchMedia('(hover: hover)').matches) box.appendChild(tipp);
         }
         var fr = $('frage'); fr.classList.remove('neu'); void fr.offsetWidth; fr.classList.add('neu');
         if (richtung) $('titel').focus({ preventScroll: true });
-        if (window.__kpBg) window.__kpBg.fortschritt(idx / N);
       }
       function waehle(f, v, b) {
         if (f.multi) {
@@ -411,58 +511,35 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
           answers[f.k] = cur.join(',');
           $('optionen').querySelectorAll('.opt').forEach(function (x) { x.setAttribute('aria-checked', cur.indexOf(x.dataset.v) !== -1 ? 'true' : 'false'); });
           $('multi-weiter').disabled = !cur.length;
-          profil();
           return;
         }
         answers[f.k] = v;
         $('optionen').querySelectorAll('.opt').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        profil(f.k);
-        setTimeout(weiter, 280);
+        setTimeout(weiter, 260);
       }
       function weiter() {
-        if (idx === 0 && !leadFired) tk('quiz_start');
         tk('quiz_answer', { detail: FRAGEN[idx] ? FRAGEN[idx].k + '_' + answers[FRAGEN[idx].k] : 'frei' });
         idx++;
         zeichneFrage(1);
       }
-      function profil(neu) {
-        var ul = $('profil'), n = 0;
-        ul.innerHTML = '';
-        FRAGEN.forEach(function (f) {
-          if (!answers[f.k]) return;
-          n++;
-          var li = document.createElement('li');
-          if (f.k === neu) li.className = 'neu';
-          li.innerHTML = '<span class="mono">' + esc(f.kurz) + '</span><span>' + esc(label(f.k, answers[f.k])) + '</span>';
-          ul.insertBefore(li, ul.firstChild);
-        });
-        if (!n) ul.innerHTML = '<li class="leer mono">Deine Antworten erscheinen hier.</li>';
-        $('profil-zahl').textContent = n + ' / ' + N;
-        $('signal').querySelectorAll('i').forEach(function (i, k) {
-          var an = !!answers[FRAGEN[k].k];
-          i.classList.toggle('an', an);
-          i.style.setProperty('--h', (0.45 + ((k * 37) % 55) / 100).toFixed(2));
-        });
-      }
       $('zurueck').addEventListener('click', function () { if (idx > 0) { idx--; zeichneFrage(-1); } });
       document.addEventListener('keydown', function (e) {
-        if ($('optionen').closest('[data-screen]').hidden || idx >= N || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (document.querySelector('[data-screen="quiz"]').hidden || idx >= N || e.metaKey || e.ctrlKey || e.altKey) return;
         if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
         var f = FRAGEN[idx], i = BUCHST.indexOf(e.key.toUpperCase());
         if (i >= 0 && i < f.optionen.length) { e.preventDefault(); waehle(f, f.optionen[i].v, $('optionen').querySelectorAll('.opt')[i]); }
         else if (e.key === 'Enter' && f.multi && answers[f.k]) { e.preventDefault(); weiter(); }
       });
-      function starte() { idx = 0; zeige('quiz'); zeichneFrage(0); profil(); $('titel').focus({ preventScroll: true }); }
+      function starte() { idx = 0; zeige('quiz'); zeichneFrage(0); $('titel').focus({ preventScroll: true }); tk('quiz_start', { detail: 'pains_' + painsGewaehlt().length }); }
       document.querySelectorAll('[data-start]').forEach(function (b) { b.addEventListener('click', starte); });
 
       function quizFertig() {
         tk('quiz_complete');
         zeige('form');
-        // Vorschau auf den Plan: zwei echte Antworten sichtbar, die Deutung verdeckt
-        var vor = [['Esstag', label('q10', answers.q10)], ['Bremse 1', 'wird gerade berechnet'], ['Tag 1', 'dein erster Schritt']];
-        $('befund-vor').innerHTML = vor.map(function (v, k) {
-          return '<div><span class="mono">' + esc(v[0]) + '</span><span' + (k ? ' class="verdeckt"' : '') + '>' + esc(k ? 'Dein Ergebnis steht im Plan' : v[1]) + '</span></div>';
-        }).join('');
+        // Ihre eigenen Sätze von der Startseite als Streifen, sonst zwei Antworten aus dem Quiz
+        var saetze = painsGewaehlt().slice(0, 3).map(function (v) { var p = PAINS.filter(function (x) { return x.v === v; })[0]; return p ? p.l : ''; }).filter(Boolean);
+        if (!saetze.length) saetze = ['Ziel: ' + label('q3', answers.q3), 'Esstag: ' + label('q10', answers.q10)];
+        $('dein-satz').innerHTML = saetze.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('');
         $('form-titel').focus({ preventScroll: true });
       }
 
@@ -501,50 +578,39 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
             fehler.textContent = window.__lpErr ? window.__lpErr(err.message) : 'Deine Angaben konnten nicht gespeichert werden. Bitte prüfe sie und versuche es erneut.';
             fehler.classList.add('show');
           })
-          .finally(function () { btn.disabled = false; btn.firstChild.textContent = 'Meinen Plan erstellen '; });
+          .finally(function () { btn.disabled = false; btn.firstChild.textContent = 'Meinen Plan zeigen '; });
       });
 
-      /* ---------------------------------------------- Bau */
+      /* ---------------------------------------------- Plan entsteht */
       var timer = [];
-      function logZeile(text, laeuft) {
-        var li = document.createElement('li');
-        var t = new Date(), zeit = zwei(t.getHours()) + ':' + zwei(t.getMinutes()) + ':' + zwei(t.getSeconds());
-        li.innerHTML = '<span class="zeit">' + zeit + '</span><span>' + esc(text) + '</span><span class="ok">' + (laeuft ? '' : 'ok') + '</span>';
-        if (laeuft) li.className = 'laeuft';
-        $('log').appendChild(li);
-        return li;
-      }
-      function prozent(p) { $('prozent').textContent = Math.round(p) + '\u202f%'; $('bau-fort').style.transform = 'scaleX(' + (p / 100) + ')'; }
+      function prozent(p) { $('prozent').textContent = Math.round(p) + ' %'; $('bau-fort').style.transform = 'scaleX(' + (p / 100) + ')'; }
       function baue(d) {
         kontakt = d;
         zeige('bau');
-        $('log').innerHTML = ''; $('bau-fehler').classList.remove('show'); $('bau-nochmal').hidden = true;
+        $('bau-fehler').classList.remove('show'); $('bau-nochmal').hidden = true;
         timer.forEach(clearTimeout); timer = [];
         $('bau-titel').focus({ preventScroll: true });
         var schritte = [
-          N + ' Antworten gelesen',
-          'Lebensphase: ' + label('q2', answers.q2),
-          'Esstag: ' + label('q10', answers.q10),
-          'Schlaf: ' + label('q9', answers.q9) + ', Energie: ' + label('q8', answers.q8),
-          'Bisher: ' + label('q6', answers.q6),
-          'Zeit pro Tag: ' + label('q14', answers.q14) + ', Schritte angepasst',
+          'Wir lesen deine ' + N + ' Antworten.',
+          'Lebensphase: ' + label('q2', answers.q2) + '.',
+          'Dein Esstag: ' + label('q10', answers.q10) + '.',
+          'Dein Schlaf: ' + label('q9', answers.q9) + '.',
+          'Schon probiert: ' + label('q6', answers.q6) + '.',
+          'Wir passen die Schritte an ' + label('q14', answers.q14) + ' pro Tag an.',
         ];
-        var start = Date.now(), fertig = null, laeuft = null;
-        schritte.forEach(function (s, k) {
-          timer.push(setTimeout(function () { logZeile(s); prozent(8 + k * 9); }, 350 + k * 650));
-        });
+        var start = Date.now(), fertig = null, takt = 800;
+        schritte.forEach(function (s, k) { timer.push(setTimeout(function () { $('bau-schritt').textContent = s; prozent(8 + k * 9); }, 300 + k * takt)); });
         timer.push(setTimeout(function () {
-          laeuft = logZeile('Plan wird geschrieben', true);
-          // langsam bis 92 %, den Rest macht die Antwort
-          var p = 62;
+          $('bau-schritt').textContent = 'Jetzt schreiben wir deinen Plan. Das dauert noch ein paar Sekunden.';
+          var p = 62; // langsam bis 92 %, den Rest macht die Antwort
           (function kriech() { if (fertig) return; p = Math.min(92, p + (92 - p) * 0.06); prozent(p); timer.push(setTimeout(kriech, 400)); })();
-        }, 350 + schritte.length * 650));
+        }, 300 + schritte.length * takt));
         holePlan(d, 0).then(function (r) {
           fertig = r;
-          var rest = Math.max(0, 350 + schritte.length * 650 + 900 - (Date.now() - start));
+          var rest = Math.max(0, 300 + schritte.length * takt + 900 - (Date.now() - start));
           setTimeout(function () {
-            if (laeuft) { laeuft.className = ''; laeuft.querySelector('.ok').textContent = 'ok'; }
-            logZeile('Dein Plan ist fertig'); prozent(100);
+            timer.forEach(clearTimeout);
+            $('bau-schritt').textContent = 'Dein Plan ist fertig.'; prozent(100);
             speichere(r.plan, d.fn);
             setTimeout(function () { zeigePlan(r.plan, d.fn); }, 650);
           }, rest);
@@ -570,24 +636,24 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
         $('plan-titel').textContent = p.titel;
         $('plan-kurz').textContent = p.kurz;
         var heute = new Date();
-        $('plan-meta').innerHTML = [['Erstellt', zwei(heute.getDate()) + '.' + zwei(heute.getMonth() + 1) + '.' + heute.getFullYear()], ['Ziel', label('q3', answers.q3)], ['Zeit pro Tag', label('q14', answers.q14)], ['Lebensphase', label('q2', answers.q2)]]
-          .map(function (z) { return '<div><span class="mono">' + esc(z[0]) + '</span><span class="mono">' + esc(z[1]) + '</span></div>'; }).join('');
-        $('befunde').innerHTML = p.befunde.map(function (b, k) { return '<article><span class="mono p-label">0' + (k + 1) + '</span><div><h3>' + esc(b.titel) + '</h3><p>' + esc(b.text) + '</p></div></article>'; }).join('');
+        $('plan-meta').innerHTML = ['Erstellt am ' + zwei(heute.getDate()) + '.' + zwei(heute.getMonth() + 1) + '.' + heute.getFullYear(), 'Ziel: ' + label('q3', answers.q3), 'Zeit pro Tag: ' + label('q14', answers.q14)]
+          .map(function (z) { return '<span>' + esc(z) + '</span>'; }).join('');
+        $('befunde').innerHTML = p.befunde.map(function (b, k) { return '<article><span class="nr" aria-hidden="true">' + (k + 1) + '</span><div><h3>' + esc(b.titel) + '</h3><p>' + esc(b.text) + '</p></div></article>'; }).join('');
         $('bremsen').innerHTML = p.bremsen.map(function (b, k) {
           var balken = [1, 2, 3].map(function (n) { return '<i' + (n <= b.staerke ? ' class="an"' : '') + '></i>'; }).join('');
-          return '<div class="bremse"><div><h3>' + (k + 1) + '. ' + esc(b.name) + '</h3><p>' + esc(b.warum) + '</p></div><div class="staerke"><span class="mono muted">Stärke ' + b.staerke + '/3</span><span class="balken" aria-hidden="true">' + balken + '</span></div></div>';
+          return '<div class="bremse"><h3>' + (k + 1) + '. ' + esc(b.name) + '</h3><div class="staerke"><span>Stärke ' + b.staerke + ' von 3</span><span class="balken" aria-hidden="true">' + balken + '</span></div><p>' + esc(b.warum) + '</p></div>';
         }).join('');
         var erledigt = {}; try { erledigt = JSON.parse(localStorage.getItem(SPEICHER + '_tage') || '{}'); } catch (e) {}
         $('tage').innerHTML = p.start.map(function (s, k) {
-          return '<li><label class="tag"><input type="checkbox" data-k="' + k + '"' + (erledigt[k] ? ' checked' : '') + ' /><span class="mono">' + esc(s.tag) + '</span><div><b>' + esc(s.aufgabe) + '</b><span>' + esc(s.warum) + '</span></div></label></li>';
+          return '<li><label class="tag"><input type="checkbox" data-k="' + k + '"' + (erledigt[k] ? ' checked' : '') + ' /><span class="tg">' + esc(s.tag) + '</span><div><b>' + esc(s.aufgabe) + '</b><span>' + esc(s.warum) + '</span></div></label></li>';
         }).join('');
         function stand() { var n = $('tage').querySelectorAll('input:checked').length; $('tage-stand').textContent = n + ' von ' + p.start.length + ' Schritten erledigt. Dein Stand bleibt in diesem Browser gespeichert.'; }
         $('tage').querySelectorAll('input').forEach(function (i) {
           i.addEventListener('change', function () { erledigt[i.dataset.k] = i.checked; try { localStorage.setItem(SPEICHER + '_tage', JSON.stringify(erledigt)); } catch (e) {} stand(); if (i.checked) tk('tag_erledigt', { detail: 't' + i.dataset.k }); });
         });
         stand();
-        $('wochen').innerHTML = p.wochen.map(function (w) { return '<div><span class="mono">' + esc(w.woche) + '</span><b>' + esc(w.fokus) + '</b><span>' + esc(w.ziel) + '</span></div>'; }).join('');
-        $('coach').innerHTML = p.coach.map(function (c, k) { return '<li><span class="mono">0' + (k + 1) + '</span><span>' + esc(c) + '</span></li>'; }).join('');
+        $('wochen').innerHTML = p.wochen.map(function (w) { return '<div><span class="wo">' + esc(w.woche) + '</span><b>' + esc(w.fokus) + '</b><span>' + esc(w.ziel) + '</span></div>'; }).join('');
+        $('coach').innerHTML = p.coach.map(function (c, k) { return '<li><span class="nr" aria-hidden="true">' + (k + 1) + '</span><span>' + esc(c) + '</span></li>'; }).join('');
         ladeKalender(kontakt || {});
         $('plan-titel').focus({ preventScroll: true });
         tk('result_shown', { detail: 'bremse_' + (p.bremsen[0] ? p.bremsen[0].name.slice(0, 40) : '') });
@@ -617,22 +683,17 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
       // Termin-Knopf auf dem Handy, solange der Kalender nicht im Bild ist
       (function () {
         var sticky = $('sticky'), ziel = $('zusage'), gesehen = false;
-        function zumTermin(q) { tk('termin_cta_click', { detail: q }); ziel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        function zumTermin(q) { tk('termin_cta_click', { detail: q }); ziel.scrollIntoView({ behavior: RUHIG ? 'auto' : 'smooth', block: 'start' }); }
         $('sticky-btn').addEventListener('click', function () { zumTermin('sticky'); });
-        document.querySelectorAll('[data-zum-termin]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); zumTermin('nav'); }); });
-        if (!('IntersectionObserver' in window)) return;
-        new IntersectionObserver(function (es) {
-          es.forEach(function (en) {
-            var aktiv = !document.querySelector('[data-screen="plan"]').hidden;
-            sticky.classList.toggle('zeigen', aktiv && !en.isIntersecting && window.scrollY > 300);
-            if (aktiv && en.isIntersecting && !gesehen) { gesehen = true; tk('kalender_sichtbar'); }
-          });
-        }, { threshold: 0.1 }).observe(ziel);
-        window.addEventListener('scroll', function () {
+        document.querySelectorAll('[data-zum-termin]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); zumTermin('seite'); }); });
+        function pruefe() {
           if (document.querySelector('[data-screen="plan"]').hidden) return;
-          var r = ziel.getBoundingClientRect();
-          var an = window.scrollY > 300 && (r.top > innerHeight || r.bottom < 0); sticky.classList.toggle('zeigen', an); document.body.classList.toggle('sticky-an', an && innerWidth < 768);
-        }, { passive: true });
+          var r = ziel.getBoundingClientRect(), imBild = r.top < innerHeight && r.bottom > 0;
+          var an = window.scrollY > 300 && !imBild;
+          sticky.classList.toggle('zeigen', an); document.body.classList.toggle('sticky-an', an && innerWidth < 768);
+          if (imBild && !gesehen) { gesehen = true; tk('kalender_sichtbar'); }
+        }
+        window.addEventListener('scroll', pruefe, { passive: true });
       })();
 
       // Selbst-Buchung melden (gleicher Weg wie /abnehm-auswertung/), booking_confirmed feuert /workshop/gebucht
@@ -645,38 +706,17 @@ const BEREICHE = ['Körper', 'Körper', 'Ziel', 'Körper', 'Bisher', 'Bisher', '
         try { var l = JSON.parse(sessionStorage.getItem('fot_sd_lead') || '{}'); if (l.email || l.phone) fetch('/api/booked', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(l) }).catch(function () {}); } catch (x) {}
       });
 
-      /* ---------------------------------------------- Designvorschläge (nur ausserhalb der Live-Domain oder mit ?look=) */
-      (function () {
-        var v = $('varianten');
-        if (location.hostname === 'go.abnehmen-ohne-stress.ch' && !Q.get('look') && Q.get('designs') !== '1') return;
-        v.hidden = false;
-        var html = document.documentElement;
-        function markiere() { v.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-pressed', String(html.dataset.look === b.dataset.look)); }); }
-        markiere();
-        v.querySelectorAll('[data-look]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            html.dataset.look = b.dataset.look;
-            try { localStorage.setItem('fot-kp-look', b.dataset.look); } catch (e) {}
-            document.querySelector('meta[name="theme-color"]').content = b.dataset.look === 'karte' ? '#eef1ef' : '#0a0e0f';
-            markiere(); if (window.__kpBg) window.__kpBg.neu();
-          });
-        });
-        $('teilen').addEventListener('click', function () {
-          var u = new URL(location.href); u.searchParams.set('look', html.dataset.look);
-          var t = $('teilen');
-          (navigator.clipboard ? navigator.clipboard.writeText(u.href) : Promise.reject()).then(function () { t.textContent = 'Link kopiert'; }, function () { t.textContent = u.search; });
-        });
-      })();
-
       /* ---------------------------------------------- Einstieg: gespeicherter Plan oder Vorschau */
       var schritt = Q.get('schritt');
       if (VORSCHAU) {
-        answers = { q1: '45-54', q2: 'wechsel', q3: '10-20', q4: 'bauch,huefte', q5: '3-10', q6: 'zaehlen,fasten', q7: 'jojo', q8: 'nachmittag', q9: 'nachts', q10: 'abends', q11: 'abend', q12: 'alltag', q13: 'voll', q14: '20', q15: 'kleider', q16: 'jetzt', q17: '' };
-        if (schritt === 'quiz') { idx = 6; zeige('quiz'); zeichneFrage(0); profil(); }
-        else if (schritt === 'multi') { idx = 5; zeige('quiz'); zeichneFrage(0); profil(); }
+        answers = { q0: 'gesund,abend', q1: '45-54', q2: 'wechsel', q3: '10-20', q4: 'bauch,huefte', q5: '3-10', q6: 'zaehlen,fasten', q7: 'jojo', q8: 'nachmittag', q9: 'nachts', q10: 'abends', q11: 'abend', q12: 'alltag', q13: 'voll', q14: '20', q15: 'kleider', q16: 'jetzt', q17: '' };
+        if (schritt === 'quiz') { idx = 6; zeige('quiz'); zeichneFrage(0); }
+        else if (schritt === 'multi') { idx = 5; zeige('quiz'); zeichneFrage(0); }
         else if (schritt === 'form') quizFertig();
-        else if (schritt === 'bau') { kontakt = { fn: 'Sandra' }; zeige('bau'); ['16 Antworten gelesen', 'Lebensphase: Mitten in den Wechseljahren', 'Esstag: Tagsüber wenig, abends viel', 'Schlaf: Ich wache nachts auf'].forEach(function (s) { logZeile(s); }); logZeile('Plan wird geschrieben', true); prozent(64); }
+        else if (schritt === 'bau') { kontakt = { fn: 'Sandra' }; zeige('bau'); $('bau-schritt').textContent = 'Dein Esstag: Tagsüber wenig, abends viel.'; prozent(44); }
         else if (schritt === 'plan') baue({ fn: 'Sandra', em: 'vorschau@example.com' });
+        else if (schritt === 'pains') { answers = {}; document.querySelectorAll('[data-pain="gesund"], [data-pain="wechsel"]').forEach(function (b) { b.click(); }); }
+        else answers = {};
         return;
       }
       try {

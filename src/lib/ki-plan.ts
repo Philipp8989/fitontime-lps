@@ -60,6 +60,18 @@ export const FRAGEN: Frage[] = [
     { v: 'jetzt', l: 'Sofort' }, { v: 'wochen', l: 'In den nächsten Wochen' }, { v: 'irgendwann', l: 'Irgendwann, ich schaue mich erst um' }] },
 ];
 
+// Schmerz-Sätze von der Startseite (Käuferinnen-Worte aus Setting-Calls und Gewinner-Anzeigen). Die Frau tippt an,
+// was auf sie zutrifft. Freiwillig, darum nicht in FRAGEN. Geht als "Erkennt sich wieder in" an Modell und Setter.
+export const PAINS: { v: string; l: string }[] = [
+  { v: 'gesund', l: 'Ich esse gesund und nehme trotzdem nicht ab' },
+  { v: 'hose', l: 'Morgens passt die Hose, am Nachmittag geht der Knopf auf' },
+  { v: 'abend', l: 'Abends gewinnt der Heisshunger' },
+  { v: 'wechsel', l: 'Seit den Wechseljahren geht nichts mehr wie früher' },
+  { v: 'spiegel', l: 'Ich erkenne mich im Spiegel nicht mehr' },
+  { v: 'allein', l: 'Alleine ziehe ich es nicht durch' },
+];
+export const PAIN_KEY = 'q0';
+
 // Optionaler Freitext als letzte Frage (nicht in FRAGEN, weil keine Auswahl)
 export const FREITEXT = { k: 'q17', kurz: 'Notiz', max: 400 };
 
@@ -77,6 +89,8 @@ export function pruefeAntworten(roh: unknown): Antworten | null {
     if (!werte.every((w) => f.optionen.some((o) => o.v === w))) return null;
     out[f.k] = werte.join(',');
   }
+  const pains = String(a[PAIN_KEY] ?? '').split(',').filter((w) => PAINS.some((x) => x.v === w));
+  if (pains.length) out[PAIN_KEY] = pains.join(',');
   const frei = String(a[FREITEXT.k] ?? '').replace(/\s+/g, ' ').trim().slice(0, FREITEXT.max);
   if (frei) out[FREITEXT.k] = frei;
   return out;
@@ -91,6 +105,7 @@ export function label(k: string, wert: string): string {
 // Antworten als lesbare Zeilen "Ziel: 10 bis 20 kg" (Prompt und HubSpot-Notiz)
 export function zeilen(a: Antworten): string[] {
   const z = FRAGEN.map((f) => `${f.kurz}: ${label(f.k, a[f.k] || '')}`);
+  if (a[PAIN_KEY]) z.push(`Erkennt sich wieder in: ${a[PAIN_KEY].split(',').map((w) => '"' + (PAINS.find((x) => x.v === w)?.l || w) + '"').join(', ')}`);
   if (a[FREITEXT.k]) z.push(`Notiz der Kundin: ${a[FREITEXT.k]}`);
   return z;
 }
@@ -162,6 +177,7 @@ So schreibst du:
 - Jeder Befund und jede Bremse nennt mindestens eine ihrer Antworten konkret ("Du isst tagsüber wenig und abends viel").
 - Die Schritte sind klein und sofort machbar, passend zu ihrer Zeit pro Tag und ihrem Alltag. Nenne Mengen in Alltagsmassen (eine Handfläche Eiweiss, ein Glas Wasser), keine Kalorienzahlen.
 - Keine Diagnosen, keine Medikamente, keine Nahrungsergänzung, keine Krankenkasse. Nichts versprechen: keine Kilo-Zahl in einer bestimmten Zeit, nie "garantiert". Keine Marken oder Konkurrenten nennen.
+- Steht bei "Erkennt sich wieder in" etwas, sind das ihre eigenen Worte von der Startseite. Greif mindestens einen dieser Sätze im Plan auf.
 - Hat sie eine Notiz geschrieben, geh in einem Befund darauf ein. Steht dort etwas Medizinisches, sag nur, dass ihre Coachin das im Gespräch berücksichtigt.
 - Ohne Body-Shaming, ohne Schuld. Sie hat nicht versagt, die bisherigen Wege haben nicht zu ihrem Körper gepasst.
 

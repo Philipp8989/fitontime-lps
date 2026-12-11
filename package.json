@@ -14,8 +14,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@astrojs/vercel": "^10.0.4",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/nodemailer": "^8.0.0",
     "@vercel/blob": "^2.3.3",
