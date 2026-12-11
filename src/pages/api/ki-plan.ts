@@ -22,7 +22,7 @@ function json(body: unknown, status = 200) {
 async function erstelle(a: Antworten): Promise<{ plan: Plan; quelle: 'ki' | 'ersatz' }> {
   const key = import.meta.env.ANTHROPIC_API_KEY;
   if (!key) { console.error('[ki-plan] ANTHROPIC_API_KEY fehlt'); return { plan: ersatzPlan(a), quelle: 'ersatz' }; }
-  const client = new Anthropic({ apiKey: key, timeout: 45_000, maxRetries: 1 });
+  const client = new Anthropic({ apiKey: key, timeout: 50_000, maxRetries: 2 });
   try {
     const res: any = await client.beta.messages.create({
       model: 'claude-opus-5-5',
@@ -45,6 +45,7 @@ async function erstelle(a: Antworten): Promise<{ plan: Plan; quelle: 'ki' | 'ers
     if (e instanceof Anthropic.RateLimitError) console.error('[ki-plan] Rate-Limit');
     else if (e instanceof Anthropic.APIError) console.error('[ki-plan] API-Fehler', e.status, e.message);
     else console.error('[ki-plan] Fehler', e?.message || e);
+    console.error('[ki-plan] Ersatzplan wegen Fehler', e?.name || '', e?.status || '');
     return { plan: ersatzPlan(a), quelle: 'ersatz' };
   }
 }
