@@ -1,13 +1,13 @@
 // Bewerberrunde FoT Sales Accelerator (früher Sales Career Program): eine Quelle für Funnel, Kalender-Datei und Bestätigungsmail.
-// Termin ändern = nur hier. 10.12. liegt in der Winterzeit, also MEZ = UTC+1 (17:00 Uhr = 16:00Z).
-// Termin und Link von Filip (WhatsApp 27.11.2026), auf 10.12. verschoben (Philipp 02.12.2026).
+// Termin ändern = nur hier. 17.12. liegt in der Winterzeit, also MEZ = UTC+1 (17:00 Uhr = 16:00Z).
+// Termin und Link von Filip (WhatsApp 27.11.2026), auf 10.12. verschoben (Philipp 02.12.2026), zweite Runde 17.12. (Philipp 11.12.2026).
 
 export const RUNDE = {
   titel: 'Bewerberrunde FoT Sales Accelerator',
-  startUtc: '2026-12-10T16:00:00Z',
+  startUtc: '2026-12-17T16:00:00Z',
   // abkürzung: Platzhalter bis Filip liefert, Dauer der Runde nicht genannt, 60 Minuten angenommen
-  endeUtc: '2026-12-10T17:00:00Z',
-  datumText: 'Donnerstag, 10. Dezember 2026',
+  endeUtc: '2026-12-17T17:00:00Z',
+  datumText: 'Donnerstag, 17. Dezember 2026',
   zeitText: '17:00 Uhr',
   // Leitet per Cloudflare auf Filips Zoom-Raum weiter
   link: 'https://sales.fitontime.ch',
@@ -37,7 +37,7 @@ export function buildRundeIcs(): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:bewerberrunde-2026-12-10@fitontime.ch',
+    `UID:bewerberrunde-${RUNDE.startUtc.slice(0, 10)}@fitontime.ch`,
     `DTSTAMP:${icsStamp(new Date().toISOString())}`,
     `DTSTART:${icsStamp(RUNDE.startUtc)}`,
     `DTEND:${icsStamp(RUNDE.endeUtc)}`,
