@@ -7,7 +7,9 @@
 @font-face { font-family: 'Archivo'; src: url('/fonts/ki-plan/archivo-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --paper: #ffffff; --soft: #f3f1ec; --ink: #0d0d0d; --muted: #4d4d4d; --red: #e30613; --red-dark: #b8040f; --yellow: #ffe500;
+  /* Farben seit 11.12. abends weiblich (Philipp: "Design gut, nur weibliche Farben"): Himbeer-Pink statt Rot, Rosé statt Gelb,
+     Beeren-Schwarz statt Schwarz, warmes Weiss. Die Namen --red und --yellow bleiben, damit die Regeln unten gleich bleiben. */
+  --paper: #fffaf8; --soft: #fdeee9; --ink: #2b0f1d; --muted: #6b4a58; --red: #d81b60; --red-dark: #ad1457; --yellow: #ffc4d6;
   --line: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink);
   --display: 'Anton', 'Arial Narrow', Impact, sans-serif; --text: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --wrap: 78rem; --pad: clamp(1.1rem, 4vw, 2.5rem); --ease: cubic-bezier(.2, .7, .2, 1);
@@ -102,11 +104,11 @@ body.kp { margin: 0; min-height: 100vh; background: var(--paper); color: var(--i
 /* Ergebnis-Leiste unter dem Hero */
 .zahlen { background: var(--ink); color: #fff; border-block: var(--line); }
 .zahlen .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.zahl { padding: 1.4rem 1rem 1.2rem; border-right: 2px solid #333; display: grid; gap: .15rem; }
+.zahl { padding: 1.4rem 1rem 1.2rem; border-right: 2px solid rgb(255 255 255 / .22); display: grid; gap: .15rem; }
 .zahl:nth-child(4) { border-right: 0; }
 .zahl b { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 4.6vw, 4rem); line-height: .95; color: var(--yellow); }
 .zahl span { font-weight: 700; font-size: .98rem; }
-.zahlen-quelle { grid-column: 1 / -1; padding: 0 1rem 1rem; font-size: .82rem; color: #bdbdbd; }
+.zahlen-quelle { grid-column: 1 / -1; padding: 0 1rem 1rem; font-size: .82rem; color: #e6c9d4; }
 
 /* Hero-Einstieg beim Laden */
 @media (prefers-reduced-motion: no-preference) {
@@ -131,7 +133,7 @@ body.kp { margin: 0; min-height: 100vh; background: var(--paper); color: var(--i
 
 /* Schmerz-Wand: sechs Plakate zum Antippen */
 .pains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.25rem); }
-.pain { position: relative; aspect-ratio: 4 / 5; padding: 0; border: 3px solid #fff; background: #1c1c1c; color: #fff; cursor: pointer; overflow: hidden; text-align: left; display: block; transition: transform 140ms var(--ease), border-color 140ms; }
+.pain { position: relative; aspect-ratio: 4 / 5; padding: 0; border: 3px solid #fff; background: #3a1a2a; color: #fff; cursor: pointer; overflow: hidden; text-align: left; display: block; transition: transform 140ms var(--ease), border-color 140ms; }
 .pain:hover { transform: translateY(-2px); }
 .pain video, .pain img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .62; transition: opacity 200ms, transform 500ms var(--ease); }
 .pain:hover video, .pain:hover img { transform: scale(1.03); }
@@ -355,7 +357,7 @@ body.kp.sticky-an .lp-legal-bar { display: none; }
   .hero-cta .btn, .q-weiter, .karte-form .btn, .schluss .btn, .pains-fuss .btn { width: 100%; }
   .collage { margin-top: .5rem; }
   .zahlen .wrap { grid-template-columns: 1fr 1fr; }
-  .zahl:nth-child(2) { border-right: 0; } .zahl:nth-child(-n+2) { border-bottom: 2px solid #333; }
+  .zahl:nth-child(2) { border-right: 0; } .zahl:nth-child(-n+2) { border-bottom: 2px solid rgb(255 255 255 / .22); }
   .pains { grid-template-columns: 1fr 1fr; }
   .pain-text { font-size: clamp(1.2rem, 5.6vw, 1.7rem); }
   .pain--rot .pain-text, .pain--gelb .pain-text, .pain--weiss .pain-text { font-size: clamp(1.3rem, 6.2vw, 1.9rem); }
