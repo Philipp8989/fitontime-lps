@@ -68,3 +68,12 @@ export async function addHubspotNote(token: string, contactId: string, titel: st
   });
   if (!res.ok) throw new Error(`HubSpot Notiz ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
 }
+
+// Kontakt-ID per E-Mail (KI-Plan hängt seine Notiz an den Kontakt, den /api/sheets kurz vorher angelegt hat)
+export async function findHubspotContactId(token: string, email: string): Promise<string | null> {
+  const found = await hs(token, '/search', 'POST', {
+    filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email.trim().toLowerCase() }] }],
+    limit: 1,
+  });
+  return found?.results?.[0]?.id || null;
+}

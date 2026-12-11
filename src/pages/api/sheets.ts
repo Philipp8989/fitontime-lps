@@ -363,7 +363,8 @@ SHEETS['prognose'] = {
 };
 
 // Funnels ohne Zap: Slug -> lead_quelle in HubSpot
-const HUBSPOT_DIRECT: Record<string, string> = { prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung' };
+// ki-plan: die Antworten stehen in der Setter-Notiz von /api/ki-plan, darum keine zweite Notiz über HUBSPOT_NOTIZ.
+const HUBSPOT_DIRECT: Record<string, string> = { prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung', 'ki-plan': 'KI-Plan' };
 
 // Funnels, deren Quiz-Antworten als Notiz am HubSpot-Kontakt landen (Setter eröffnen mit dem Quiz-Resultat)
 const HUBSPOT_NOTIZ: Record<string, [string, string][]> = {
@@ -670,7 +671,7 @@ const handleLead: APIRoute = async ({ request }) => {
             // Eigener Pixel, damit das Medikamenten-Thema den geteilten Pixel nie trifft.
             // Ohne Env kein CAPI-Override auf einen fremden Pixel: dann geht nichts raus (siehe unten).
             : lpSlug === 'nach-der-spritze' ? ((import.meta.env.PUBLIC_FOT_SPRITZE_PIXEL_ID || '').trim() || 'none')
-            : (lpSlug === 'workshop' || lpSlug === 'workshop-c' || lpSlug === 'figur-check-einladung' || lpSlug === 'auswertung' || lpSlug === 'abnehm-auswertung' || lpSlug === 'insulin-check' || lpSlug === 'bauchfett' || lpSlug === 'koerperalter' || lpSlug === 'webinar' || lpSlug === 'nervensystem' || lpSlug === 'nervensystem-b' || lpSlug === 'prognose') ? '1316450223953563'
+            : (lpSlug === 'workshop' || lpSlug === 'workshop-c' || lpSlug === 'figur-check-einladung' || lpSlug === 'auswertung' || lpSlug === 'abnehm-auswertung' || lpSlug === 'ki-plan' || lpSlug === 'insulin-check' || lpSlug === 'bauchfett' || lpSlug === 'koerperalter' || lpSlug === 'webinar' || lpSlug === 'nervensystem' || lpSlug === 'nervensystem-b' || lpSlug === 'prognose') ? '1316450223953563'
               : undefined,
         // Nur Longevity: geschaetzter Lead-Wert (reine Zahl, KEINE Gesundheitsdaten) behebt Meta-Diagnose "gueltige Preisinfo".
         // value/currency muessen mit dem Browser-Pixel (longevity/index.astro) uebereinstimmen. Platzhalter 50 CHF.

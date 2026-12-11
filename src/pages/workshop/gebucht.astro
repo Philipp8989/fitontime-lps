@@ -93,6 +93,15 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       var pill = document.querySelector('.pill'); if (pill) pill.textContent = '✓ Kostenlose Standortbestimmung mit deiner Coach';
       document.title = 'Deine Standortbestimmung ist gebucht | Fit on Time';
     }
+    // KI-Plan (/plan/): der Termin ist das Gespräch über den Plan
+    if (fnl === 'ki-plan') {
+      var hk = document.querySelector('#headline em'); if (hk) hk.textContent = 'Dein Plan-Gespräch ist gebucht.';
+      var pk = document.querySelector('.pill'); if (pk) pk.textContent = '✓ Kostenloses Gespräch über deinen Plan mit deiner Coach';
+      document.title = 'Dein Plan-Gespräch ist gebucht | Fit on Time';
+      var fk = document.querySelectorAll('.feature');
+      if (fk[2]) { fk[2].querySelector('h3').textContent = 'Dein Plan liegt deiner Coach vor'; fk[2].querySelector('p').textContent = 'Sie kennt deine Antworten und deinen Plan. Wenn du die ersten Schritte schon ausprobierst, erzähl ihr, was leicht ging und was nicht.'; }
+      if (fk[1]) { fk[1].querySelector('p').textContent = 'Wir rufen dich zum vereinbarten Zeitpunkt an. Plane 45 bis 60 Minuten ungestört ein, am besten zu Hause und nicht unterwegs oder im Auto.'; }
+    }
     // Textfassung mit Brief: Vorbereitung ist mit dem Quiz erledigt, Show-up-Hebel aus der Setter-SOP (ruhiger Ort, Klarheit statt Verkauf)
     if (fnl === 'abnehm-auswertung') {
       var f = document.querySelectorAll('.feature');
@@ -108,7 +117,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
   } else {
     var funnel = 'workshop-unbekannt';
     try { funnel = sessionStorage.getItem('fot_funnel') || 'workshop-unbekannt'; } catch (e) {}
-    var names = { 'workshop': '1:1 Workshop A (Opt-in)', 'workshop-direkt': '1:1 Workshop B (direkt Kalender)', 'workshop-c': '1:1 Workshop C (Neuentwurf)', 'figur-check-einladung': 'Figur-Check T:Einladung', 'figur-check-einladung-b': 'Figur-Check T:Einladung direkt', 'auswertung': 'Auswertung (Termin-Funnel)', 'abnehm-auswertung': 'Abnehm-Auswertung (Termin-Funnel, Brief)' };
+    var names = { 'workshop': '1:1 Workshop A (Opt-in)', 'workshop-direkt': '1:1 Workshop B (direkt Kalender)', 'workshop-c': '1:1 Workshop C (Neuentwurf)', 'figur-check-einladung': 'Figur-Check T:Einladung', 'figur-check-einladung-b': 'Figur-Check T:Einladung direkt', 'auswertung': 'Auswertung (Termin-Funnel)', 'abnehm-auswertung': 'Abnehm-Auswertung (Termin-Funnel, Brief)', 'ki-plan': 'KI-Plan (Termin-Funnel)' };
     var name = names[funnel] || '1:1 Workshop (Variante unbekannt)';
     var already = false;
     try { already = sessionStorage.getItem('fot_booking_fired') === '1'; } catch (e) {}

@@ -4,3 +4,4 @@ dist
 .astro
 .DS_Store
 .env*.local
+.taste-skill/
