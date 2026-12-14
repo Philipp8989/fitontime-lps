@@ -7,10 +7,12 @@
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 // A/B-Zuteilung (ab-tests.json). ic-heisshunger-zuerst ist beendet, Gewinner b steht seit 07.12.2026 fest im Code.
-// Test ic-ergebnis-vor-formular: b zeigt vor dem Formular schon die Einstufung, die Kurve und die Themen der Befunde
+// ic-ergebnis-vor-formular beendet 14.12.2026, Gewinner a (Formular-Schritt ohne Einstufung), b-Code entfernt.
+// Test ic-name-zuerst: b teilt das Formular in zwei Schritte, erst nur der Vorname, dann E-Mail, Telefon und Haken.
+// b nur für diesen Test: beendete Tests liefern weiter ihren Gewinner an alle, das darf die neue Variante nicht auslösen.
 import { abZuteilen } from '../../lib/ab';
 const ab = await abZuteilen(Astro, 'insulin-check');
-const b = ab?.variant === 'b' && (ab.test === 'ic-ergebnis-vor-formular' || ab.test === 'dev');
+const b = ab?.variant === 'b' && (ab.test === 'ic-name-zuerst' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Clean-Domain-Pixel (go.abnehmen-ohne-stress.ch), NICHT der geflaggte Health-Pixel.
@@ -224,28 +226,18 @@ a{color:var(--moss)}
   <section class="screen" id="screen-optin">
     {b ? (
     <Fragment>
-    <p class="kicker">Deine Auswertung ist fertig</p>
-    <h1 id="v-head">Dein Insulin bremst deine <em>Fettverbrennung.</em></h1>
-    <div class="card" style="padding:18px 20px">
-      <div class="tier" id="v-tier" style="margin-top:0">Deutliches Insulin-Muster</div>
-      <div class="chart" style="margin:12px 0 0">
-        <svg viewBox="0 0 620 170" role="img" aria-label="Dein geschätzter Blutzucker- und Insulinverlauf im Vergleich zu einem regulierten Verlauf">
-          <line x1="10" y1="140" x2="610" y2="140" stroke="#E3DACA" stroke-width="1.5"/>
-          <path id="v-flat" d="" fill="none" stroke="#33452F" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
-          <path id="v-spike" d="" fill="none" stroke="#B87A22" stroke-width="3" stroke-linecap="round"/>
-          <text x="10" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Morgen</text>
-          <text x="290" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Mittag</text>
-          <text x="545" y="162" font-family="Karla, sans-serif" font-size="12" fill="#6E6357">Abend</text>
-        </svg>
-        <div class="legend" style="gap:12px;font-size:12px;margin-top:4px">
-          <span><i class="swatch" style="background:#B87A22"></i> Dein geschätzter Verlauf</span>
-          <span><i class="swatch" style="background:#33452F"></i> Reguliert</span>
-        </div>
-        <p class="small" style="margin:6px 0 0">Schematische Darstellung auf Basis deiner Antworten, keine Messung.</p>
-      </div>
-      <p id="v-befunde" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px">Dazu deine persönlichen Befunde und warum dein Körper so reagiert.</p>
+    {/* A/B ic-name-zuerst, Variante b: Formular in zwei Schritten. Schritt 1 nur der Vorname, Schritt 2 E-Mail, Telefon und Haken
+        mit dem Namen in der Überschrift. Felder, Prüfung, Absenden und Lead-Body wie a. */}
+    <div id="v-s1">
+      <p class="kicker">Auswertung fertig</p>
+      <h1>Für wen ist deine <em>Auswertung?</em></h1>
+      <p class="lede">Deine 9 Antworten sind ausgewertet. Sag uns noch, wie du heisst.</p>
     </div>
-    <p class="lede" style="margin:16px 0 0">Trag dich kurz ein. Dann siehst du hier sofort deine Punktzahl und alle Befunde.</p>
+    <div id="v-s2" hidden>
+      <p class="kicker">Auswertung fertig</p>
+      <h1><span id="v-name">Sarah</span>, wohin dürfen wir deine <em>Auswertung schicken?</em></h1>
+      <p class="lede">Du siehst sie gleich danach hier auf der Seite.</p>
+    </div>
     </Fragment>
     ) : (
     <Fragment>
@@ -261,6 +253,7 @@ a{color:var(--moss)}
         <label for="f-name">Vorname</label>
         <input id="f-name" type="text" autocomplete="given-name" placeholder="Sarah">
       </div>
+      {b && <button class="btn" id="v-weiter" type="button">Weiter</button>}
       <div class="field">
         <label for="f-mail">E-Mail</label>
         <input id="f-mail" type="email" autocomplete="email" inputmode="email" placeholder="sarah@beispiel.ch">
@@ -276,6 +269,7 @@ a{color:var(--moss)}
         <span>Ich möchte meine Auswertung erhalten und bin damit einverstanden, dass Fit on Time mich dazu per E-Mail und Telefon kontaktiert. Es gilt die <a href="https://fitontime.ch/impressum-datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>. Jederzeit widerrufbar.</span>
       </label>
       <button class="btn" id="submitBtn">Auswertung anzeigen</button>
+      {b && <button class="back" id="v-zurueck" type="button" style="display:none;margin-top:8px">Vornamen ändern</button>}
       <p class="btn-note">Deine Daten bleiben bei uns. Keine Weitergabe an Dritte.</p>
       <p class="medhint">Die Auswertung ist eine Einschätzung auf Basis deiner Antworten, keine ärztliche Beratung.</p>
     </div>
@@ -812,48 +806,36 @@ function telBereinigen(v) {
 })();
 </script>
 
+
 {b && (
 <script is:inline>
-/* Variante b (ic-ergebnis-vor-formular): Vor dem Formular stehen schon Einstufung, Kurve und
-   die Themen der Befunde. Punktzahl und Befund-Texte kommen wie bisher erst nach dem Eintragen.
-   Formular, Lead-Body, Absenden und Tracking bleiben gleich. */
+/* Variante b (ic-name-zuerst): Formular in zwei Schritten. Schritt 1 nur der Vorname (gleiche Prüfung wie submitLead),
+   Schritt 2 E-Mail, Telefon und Haken. Abgeschickt wird wie bisher über submitLead, der Lead-Body bleibt gleich. */
 (function(){
-  // Thema je Befund, gleiche Reihenfolge wie evaluate()
-  var THEMA = { alter: "deiner Lebensphase", nach_mahlzeit: "deiner Müdigkeit nach dem Essen", heisshunger: "deinem Nachmittagstief",
-    fettverteilung: "deinem Bauch", morgen: "deinem Morgen", jojo: "deinen Diät-Runden", defizit: "deiner Waage" };
-  var BEGLEITER = { 2: "deinem Zyklus", 3: "deinen Hautstellen", 4: "Diabetes in deiner Familie" };
-  function themen(){
-    var out = [];
-    for (var n = 0; n < QUESTIONS.length; n++) {
-      var q = QUESTIONS[n], ans = state.answers[q.key];
-      if (!ans) continue;
-      var list = q.multi ? ans.idx : [ans.idx];
-      for (var j = 0; j < list.length; j++) {
-        if (!q.a[list[j]].note) continue;
-        out.push(q.key === "begleiter" ? BEGLEITER[list[j]] : THEMA[q.key]);
-      }
-    }
-    return out.slice(0, 4).filter(Boolean);
+  var scr = $("screen-optin");
+  var nur2 = [$("f-mail").parentNode, $("f-tel").parentNode, scr.querySelector(".consent"), $("submitBtn"), $("v-zurueck")];
+  function schritt(n){
+    $("v-s1").hidden = n !== 1;
+    $("v-s2").hidden = n !== 2;
+    $("f-name").parentNode.style.display = n === 1 ? "" : "none";
+    $("v-weiter").style.display = n === 1 ? "" : "none";
+    for (var k = 0; k < nur2.length; k++) nur2[k].style.display = n === 2 ? "" : "none";
   }
-  function satz(t){
-    if (!t.length) return "Dazu deine persönlichen Befunde und warum dein Körper so reagiert.";
-    var liste = t.length === 1 ? t[0] : t.slice(0, -1).join(", ") + " und " + t[t.length - 1];
-    return (t.length === 1 ? "Dazu ein persönlicher Befund zu " : "Dazu " + t.length + " persönliche Befunde zu ") + liste + ".";
+  function weiter(){
+    var name = $("f-name").value.trim();
+    var err = $("formErr");
+    if (name.length < 2) { fail(err, "Bitte trage deinen Vornamen ein."); $("f-name").focus(); return; }
+    err.classList.remove("on");
+    $("v-name").textContent = name.split(" ")[0];
+    schritt(2);
+    $("f-mail").focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function vorschau(){
-    evaluate();
-    var t = TIERS[state.tier];
-    $("v-head").innerHTML = t.head;
-    $("v-tier").textContent = t.badge;
-    $("v-spike").setAttribute("d", curvePath(30 + (state.score / 100) * 62, 118));
-    $("v-flat").setAttribute("d", curvePath(24, 118));
-    $("v-befunde").textContent = satz(themen());
-  }
-  var zeigen = show;
-  show = function(name){
-    if (name === "optin") { try { vorschau(); } catch (e) {} }
-    zeigen(name);
-  };
+  schritt(1);
+  $("f-name").setAttribute("enterkeyhint", "next");
+  $("f-name").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); weiter(); } });
+  $("v-weiter").onclick = weiter;
+  $("v-zurueck").onclick = function(){ $("formErr").classList.remove("on"); schritt(1); $("f-name").focus(); };
 })();
 </script>
 )}

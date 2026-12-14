@@ -3,11 +3,12 @@
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import { abZuteilen } from '../../lib/ab';
-// A/B-Test fc-anzeichen-vor-formular (ab-tests.json): b zeigt im Formular-Schritt, wie viele der 4 Anzeichen
-// aus den eigenen Antworten zutreffen und welche. Felder, Haken, Absenden und Tracking wie in A.
-// Vorgänger fc-kurzform (gestoppt 30.11.2026, ohne Ergebnis) ist aus dem Code, Stand in Commit 8e621b8.
+// A/B-Test fc-anzeichen-vor-formular beendet 14.12.2026, Gewinner B (12,9 % gegen 3,8 % Leads pro Besucher):
+// Der Formular-Schritt zeigt fest, wie viele der 4 Anzeichen aus den eigenen Antworten zutreffen und welche.
+// A/B-Test fc-whatsapp-freiwillig (ab-tests.json, ab 14.12.2026): b lässt den Knopf immer aktiv und macht den
+// WhatsApp-Haken freiwillig (wie /einladung/), Pflicht bleibt nur der Datenschutz. Gesendet wird dasselbe.
 const ab = await abZuteilen(Astro, 'figur-check');
-const b = ab?.variant === 'b' && (ab.test === 'fc-anzeichen-vor-formular' || ab.test === 'dev');
+const b = ab?.variant === 'b' && (ab.test === 'fc-whatsapp-freiwillig' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Google Tag (wie /ab-40): laedt Consent-Mode-v2-Tag, Conversions feuern nur bei Google-Klick
@@ -274,6 +275,12 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     .form .tag { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 6px; }
     .form h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
     .form .sub { font-size: 14px; color: var(--text-2); margin-bottom: 20px; }
+    /* Eigene Anzeichen im Formular-Schritt (Gewinner fc-anzeichen-vor-formular) */
+    #form-h { text-wrap: balance; }
+    .az { list-style: none; max-width: 440px; margin: 8px auto 10px; padding: 0; text-align: left; border-top: 1px solid var(--surface-2); }
+    .az[hidden] { display: none; }
+    .az li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--surface-2); font-size: 14px; line-height: 1.4; color: var(--text); }
+    .az li::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
     .fields { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .field { background: var(--surface); border: 1.5px solid var(--surface-2); border-radius: 12px; padding: 0 14px; display: flex; align-items: center; gap: 10px; transition: border-color 0.2s; }
     .field:focus-within { border-color: var(--accent); }
@@ -748,7 +755,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       <div class="step form" data-s="form">
         <div class="tag">&#10003; Deine Analyse ist fertig</div>
         <h2 id="form-h">Dein Ergebnis ist startklar</h2>
-        {b && <ul class="az" id="az" hidden></ul>}
+        <ul class="az" id="az" hidden></ul>
         <p class="sub" id="form-sub">Trag dich jetzt ein und sieh sofort, was bei dir wirklich los ist. Deine persönliche Auswertung wartet schon auf dich.</p>
         <div class="fields">
           <div class="field"><span class="ic">&#128100;</span><input type="text" id="fn" placeholder="Vorname" required /></div>
@@ -765,6 +772,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
           <label for="ds">Ich akzeptiere die <a href="https://fitontime.ch/impressum-datenschutz" target="_blank">Datenschutzbestimmungen</a></label>
         </div>
         <button class="submit" id="sbtn" disabled onclick="send()">Mein Ergebnis jetzt ansehen</button>
+        {b && <p class="ds-hinweis" id="dsHinweis" role="alert" hidden>Bitte bestätige noch den Datenschutz.</p>}
 
         <!-- Proof im Formular -->
         <div class="form-proof">
@@ -1029,7 +1037,20 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
       }
     }
 
+    // Eigene Anzeichen über dem Formular (Gewinner fc-anzeichen-vor-formular). Unter 2 Anzeichen bleibt der allgemeine Text.
+    function zeigeAnzeichen() {
+      var liste = anzeichen();
+      if (liste.length < 2) return;
+      document.getElementById('form-h').textContent = 'Du hast ' + liste.length + ' von 4 typischen Anzeichen für den Sparmodus.';
+      var ul = document.getElementById('az');
+      liste.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      ul.hidden = false;
+      document.getElementById('form-sub').textContent = 'Was das für deinen Stoffwechsel heisst, siehst du direkt nach dem Eintragen.';
+    }
+
     function load() {
+      // Vor dem Formular füllen. Ein Fehler hier darf das Formular nie aufhalten.
+      try { zeigeAnzeichen(); } catch (e) {}
       var ld = document.querySelector('.step[data-s="ld"]');
       ld.classList.add('on');
       document.getElementById('qf').style.width = '100%';
@@ -1196,29 +1217,31 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
 
   {b && (
   <Fragment>
-    {/* Variante b (fc-anzeichen-vor-formular): Zwischenergebnis aus den Antworten, nur für b ausgeliefert */}
+    {/* Variante b (fc-whatsapp-freiwillig): Knopf immer aktiv, nur der Datenschutz ist Pflicht, nur für b ausgeliefert */}
     <style is:inline>
-      #form-h { text-wrap: balance; }
-      .az { list-style: none; max-width: 440px; margin: 8px auto 10px; padding: 0; text-align: left; border-top: 1px solid var(--surface-2); }
-      .az[hidden] { display: none; }
-      .az li { display: flex; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--surface-2); font-size: 14px; line-height: 1.4; color: var(--text); }
-      .az li::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
+      .ds-hinweis { max-width: 440px; margin: 10px auto 0; font-size: 13px; color: var(--accent-soft); text-align: center; }
+      .ds-hinweis[hidden] { display: none; }
+      .cb-row.fehlt label { color: var(--text); }
+      .cb-row.fehlt input[type="checkbox"] { outline: 2px solid var(--accent); outline-offset: 2px; }
     </style>
     <script is:inline>
       (function () {
-        function zeigeAnzeichen() {
-          var liste = anzeichen();
-          // Unter 2 Anzeichen gibt es kein Muster zu zeigen: Ansicht bleibt wie in A
-          if (liste.length < 2) return;
-          document.getElementById('form-h').textContent = 'Du hast ' + liste.length + ' von 4 typischen Anzeichen für den Sparmodus.';
-          var ul = document.getElementById('az');
-          liste.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
-          ul.hidden = false;
-          document.getElementById('form-sub').textContent = 'Was das für deinen Stoffwechsel heisst, siehst du direkt nach dem Eintragen.';
-        }
-        // load() zeigt den Formular-Schritt nach 3,2 s, vorher füllen. Ein Fehler hier darf das Formular nie aufhalten.
-        var ladeOriginal = load;
-        load = function () { try { zeigeAnzeichen(); } catch (e) {} ladeOriginal(); };
+        var btn = document.getElementById('sbtn'), ds = document.getElementById('ds'), hinweis = document.getElementById('dsHinweis');
+        // Der WhatsApp-Haken sperrt den Knopf nicht mehr. Die Sperre aus A läuft zuerst, danach wieder frei.
+        function frei() { if (btn.textContent.indexOf('Wird gesendet') === -1) btn.disabled = false; }
+        frei();
+        document.getElementById('wa').addEventListener('change', frei);
+        ds.addEventListener('change', function () { frei(); if (ds.checked) { hinweis.hidden = true; ds.parentElement.classList.remove('fehlt'); } });
+        // Ohne Datenschutz-Haken nicht senden, sondern sagen, was fehlt. Felder prüft send() wie in A.
+        var sendOriginal = send;
+        send = function () {
+          if (!ds.checked) {
+            // Leere Felder gleich mit markieren wie in send(), damit sie nicht zweimal tippen muss
+            ['fn', 'ln', 'em', 'ph'].forEach(function (id) { var f = document.getElementById(id); if (!f.value.trim()) f.parentElement.style.borderColor = 'var(--accent)'; });
+            hinweis.hidden = false; ds.parentElement.classList.add('fehlt'); return;
+          }
+          sendOriginal();
+        };
       })();
     </script>
   </Fragment>

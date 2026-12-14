@@ -7,11 +7,12 @@ import '../../styles/bauchfett.css';
 import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import FotWordmark from '../../components/FotWordmark.astro';
-// A/B-Test bf-profil-vor-formular (ab-tests.json): b zeigt im Formular-Schritt die eigene stärkste Bremse mit Balken (Prozent verdeckt). Haken wie in A.
-// Vorgänger bf-auswahl-oben beendet 07.12.2026, Gewinner A fest im Code.
+// A/B-Test bf-anzeichen-vor-formular (ab-tests.json): b zeigt im Formular-Schritt die eigenen Anzeichen aus Frage 2 bis 5
+// (Muster figur-check fc-anzeichen-vor-formular), die Bremse selbst bleibt bis nach dem Eintragen offen. Felder, Haken, Absenden und Tracking wie in A.
+// Vorgänger bf-profil-vor-formular beendet 14.12.2026, Gewinner A fest im Code (davor bf-auswahl-oben, ebenfalls A).
 import { abZuteilen } from '../../lib/ab';
 const ab = await abZuteilen(Astro, 'bauchfett');
-const b = ab?.variant === 'b' && (ab.test === 'bf-profil-vor-formular' || ab.test === 'dev');
+const b = ab?.variant === 'b' && (ab.test === 'bf-anzeichen-vor-formular' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 // Google Tag (wie /koerper-report): Consent-Mode-v2, Conversions nur bei Google-Klick
@@ -357,25 +358,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
       <!-- Formular -->
       <div class="step form" data-s="form">
         <div class="tag">Auswertung fertig</div>
-        {b ? (
-        <Fragment>
-          <h2>Bei dir hält <em id="tz-main">eine Bremse</em> am stärksten fest.</h2>
-          <div class="profile tz">
-            <div class="p-label">Dein Bremsen-Profil</div>
-            <div class="bars">
-              <div class="bar-row" id="tz-c"><div class="bl"><b>Cortisol-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-pc">00 %</span></div><div class="bar"><i id="tz-fc"></i></div></div>
-              <div class="bar-row" id="tz-i"><div class="bl"><b>Insulin-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-pi">00 %</span></div><div class="bar"><i id="tz-fi"></i></div></div>
-              <div class="bar-row" id="tz-h"><div class="bl"><b>Hormon-Bremse</b><span class="tz-pct" aria-hidden="true" id="tz-ph">00 %</span></div><div class="bar"><i id="tz-fh"></i></div></div>
-            </div>
-            <p class="tz-note">Die Prozente und warum deine Bremse festhält, siehst du direkt nach dem Eintragen.</p>
-          </div>
-        </Fragment>
-        ) : (
-        <Fragment>
-          <h2>Dein Bremsen-Profil <em>ist bereit.</em></h2>
-          <p class="sub">Trag dich ein. Du siehst dein Profil sofort und bekommst es zusätzlich per Mail.</p>
-        </Fragment>
-        )}
+        <h2 id={b ? 'form-h' : undefined}>Dein Bremsen-Profil <em>ist bereit.</em></h2>
+        {b && <ul class="az" id="az" hidden></ul>}
+        <p class="sub" id={b ? 'form-sub' : undefined}>Trag dich ein. Du siehst dein Profil sofort und bekommst es zusätzlich per Mail.</p>
         <div class="fields">
           <div class="field"><input type="text" id="fn" placeholder="Dein Vor- und Nachname" autocomplete="name" required /></div>
           <div class="field"><input type="email" id="em" placeholder="Deine E-Mail" autocomplete="email" required /></div>
@@ -608,32 +593,38 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
 
   {b && (
   <Fragment>
-    {/* Variante b (bf-profil-vor-formular): Vorschau des eigenen Profils im Formular-Schritt, nur für b ausgeliefert */}
+    {/* Variante b (bf-anzeichen-vor-formular): eigene Anzeichen im Formular-Schritt, nur für b ausgeliefert */}
     <style is:inline>
-      .form .profile.tz { text-align: left; max-width: 28rem; margin: 0.9rem auto 0.9rem; padding: 0.85rem 1rem; }
-      .tz .p-label { margin-bottom: 0; }
-      .tz .bars { gap: 0.4rem; margin: 0.45rem 0 0.2rem; }
-      .tz .bar-row .bl { font-size: 0.82rem; margin-bottom: 0.15rem; }
-      .tz-pct { color: var(--ink); filter: blur(4px); user-select: none; }
-      .tz-note { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.45rem; }
+      #form-h { text-wrap: balance; }
+      .az { list-style: none; max-width: 28rem; margin: 0.3rem auto 0.9rem; padding: 0; text-align: left; border-top: var(--hairline); }
+      .az[hidden] { display: none; }
+      .az li { display: flex; gap: 0.65rem; padding: 0.45rem 0.1rem; border-bottom: var(--hairline); font-size: 0.95rem; line-height: 1.4; color: var(--ink); }
+      .az li::before { content: ''; flex-shrink: 0; width: 0.45rem; height: 0.45rem; margin-top: 0.45rem; border-radius: 50%; background: var(--rust); }
     </style>
     <script is:inline>
       (function () {
-        // Profil-Vorschau füllen, bevor der Formular-Schritt erscheint (finishProfile läuft vor load)
-        var ladeOriginal = load;
-        load = function () { zeigeVorschau(); ladeOriginal(); };
-        function zeigeVorschau() {
-          var a = quizAnswers;
-          if (a.bf_main_label) document.getElementById('tz-main').textContent = 'die ' + a.bf_main_label;
-          var werte = { c: a.bf_cortisol, i: a.bf_insulin, h: a.bf_hormon };
-          Object.keys(werte).forEach(function (k) {
-            var v = werte[k] || 20;
-            document.getElementById('tz-p' + k).textContent = v + ' %';
-            if (k === a.bf_main) document.getElementById('tz-' + k).classList.add('main');
-            // Balken füllen, sobald der Formular-Schritt sichtbar ist (load zeigt ihn nach 3,2 s)
-            setTimeout(function () { document.getElementById('tz-f' + k).style.width = v + '%'; }, 3300);
-          });
+        // Nur Antworten, die auf der Seite selbst als Zeichen einer Bremse erklärt sind (Tipps zu Frage 2 bis 5).
+        // Neutrale Antworten (schläft durch, nichts Besonderes, regelmässig, Pille) zählen nicht.
+        var ANZEICHEN = {
+          q2: { hart_rund: 'Dein Bauch ist eher hart und rund.', weich: 'Dein Bauchfett ist weich, du kannst es greifen.', abends: 'Dein Bauch ist morgens flach und abends aufgebläht.', beides: 'Dein Bauch ist vorne rund und an den Seiten weich.' },
+          q3: { wach: 'Du wachst nachts auf.', einschlafen: 'Abends kommst du nicht runter, der Kopf läuft weiter.', kurz: 'Du schläfst unter 6 Stunden.' },
+          q4: { muede: 'Nach dem Essen wirst du müde.', hunger: 'Zwei Stunden nach dem Essen hast du wieder Hunger.', suess: 'Abends kommt der Heisshunger auf Süsses.' },
+          q5: { unregel: 'Dein Zyklus ist unregelmässig geworden.', wechsel: 'Du bist in den Wechseljahren.', keine: 'Du hast keine Periode mehr.' }
+        };
+        function zeigeAnzeichen() {
+          var liste = [];
+          ['q2', 'q3', 'q4', 'q5'].forEach(function (q) { var t = ANZEICHEN[q][quizAnswers[q]]; if (t) liste.push(t); });
+          // Unter 2 Anzeichen gibt es kein Muster zu zeigen: Ansicht bleibt wie in A
+          if (liste.length < 2) return;
+          document.getElementById('form-h').innerHTML = 'Du hast <em>' + liste.length + ' von 4</em> typischen Anzeichen für eine Bremse am Bauch.';
+          var ul = document.getElementById('az');
+          liste.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+          ul.hidden = false;
+          document.getElementById('form-sub').textContent = 'Welche Bremse dahintersteckt und wie du sie löst, siehst du direkt nach dem Eintragen.';
         }
+        // load() zeigt den Formular-Schritt nach 3,2 s, vorher füllen. Ein Fehler hier darf das Formular nie aufhalten.
+        var ladeOriginal = load;
+        load = function () { try { zeigeAnzeichen(); } catch (e) {} ladeOriginal(); };
       })();
     </script>
   </Fragment>

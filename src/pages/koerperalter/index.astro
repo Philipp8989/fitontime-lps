@@ -18,11 +18,12 @@ import ProofPaare from '../../components/ProofPaare.astro';
 import { abZuteilen } from '../../lib/ab';
 // A/B-Test ka-ausweis-zuerst beendet 07.12.2026, Gewinner b fest im Code (Altersauswahl direkt unter der
 // Headline, Frage aus der Ausweis-Anzeige). abZuteilen bleibt für den Nachfolgetest.
-// Nachfolgetest ka-teil-ergebnis: b zeigt im Formular-Schritt ein Teil-Ergebnis (Ausweis-Alter, Treiber).
+// ka-teil-ergebnis beendet 14.12.2026, Gewinner a (Formular-Schritt ohne Teil-Ergebnis), b-Code entfernt.
+// Test ka-handy-zuletzt: b teilt das Formular in zwei Schritte, erst Name und E-Mail, dann allein die Handynummer mit Haken.
 // b nur für diesen Test: der beendete ka-ausweis-zuerst liefert weiter "b" an alle, das darf die neue Variante nicht auslösen.
 // Unabhängig vom alten WhatsApp-Test oben (PUBLIC_KA_WA_TEST, ?v=), der bleibt aus.
 const ab = await abZuteilen(Astro, 'koerperalter');
-const b = ab?.variant === 'b' && (ab.test === 'ka-teil-ergebnis' || ab.test === 'dev');
+const b = ab?.variant === 'b' && (ab.test === 'ka-handy-zuletzt' || ab.test === 'dev');
 const impressumUrl = 'https://fitontime.ch/impressum-datenschutz';
 const datenschutzUrl = 'https://fitontime.ch/impressum-datenschutz';
 const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
@@ -261,21 +262,15 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
         <div class="tag">Auswertung fertig</div>
         {b ? (
         <Fragment>
-          {/* A/B ka-teil-ergebnis, Variante b: Teil-Ergebnis vor dem Formular. Ausweis-Zahl offen, Körperalter verschwommen,
-              die zwei grössten Treiber mit Namen (gleiche Auswahl wie /koerperalter/ergebnis). Felder und Absenden wie a. */}
-          <h2 id="kb-h2">Dein Körperalter <em>ist bereit.</em></h2>
-          <div class="compare kb-compare" id="kb-cmp">
-            <div><b id="kb-real">47</b><span>laut Ausweis</span></div>
-            <div><b><span class="blur" id="f-age">52</span></b><span>dein Körper</span></div>
-          </div>
-          <p class="kb-kopf">Das treibt es hoch: <strong id="kb-treiber">Zu wenig Muskeln</strong></p>
+          {/* A/B ka-handy-zuletzt, Variante b: Schritt 1 Name und E-Mail, Schritt 2 allein die Handynummer. Felder, Prüfung,
+              Absenden und Lead-Body wie a. */}
+          <h2 id="kb-s1">Dein Körperalter <em>ist bereit.</em></h2>
+          <h2 id="kb-s2" hidden>Fast da, <span id="kb-name">Sarah</span>. <em>Noch deine Handynummer.</em></h2>
         </Fragment>
         ) : (
-        <Fragment>
         <h2>Dein Körperalter <em>ist bereit.</em></h2>
-        <div class="teaser"><div class="tl">Dein Körperalter</div><div class="tn"><span class="blur" id="f-age">52</span> Jahre</div></div>
-        </Fragment>
         )}
+        <div class="teaser"><div class="tl">Dein Körperalter</div><div class="tn"><span class="blur" id="f-age">52</span> Jahre</div></div>
         <p class="sub">Trag dich ein und du siehst dein Körperalter sofort.</p>
         <div class="fields">
           <div class="field"><input type="text" id="fn" placeholder="Dein Vor- und Nachname" autocomplete="name" required /></div>
@@ -288,7 +283,9 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
           <input type="checkbox" id="ds" />
           <label for="ds">Ich akzeptiere die <a href={datenschutzUrl} target="_blank">Datenschutzbestimmungen</a> und Fit on Time darf mich zu meinem Ergebnis anrufen.</label>
         </div>
+        {b && <button class="btn btn--primary btn--block" id="kb-weiter" type="button">Weiter <span class="btn-arrow">&rarr;</span></button>}
         <button class="btn btn--primary btn--block" id="sbtn" onclick="send()">Mein Körperalter ansehen <span class="btn-arrow">&rarr;</span></button>
+        {b && <p class="form-proof" id="kb-zurueck-row" style="display:none"><a href="#" id="kb-zurueck">Name oder E-Mail ändern</a></p>}
         <div class="form-proof">Deine Daten sind sicher und werden nicht weitergegeben.</div>
       </div>
 
@@ -526,41 +523,55 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,
   </script>
 
   {b && (
-    <Fragment>
-      <style>
-        /* Kopf-Stile sind per Attribut gescopt, darum hier per id, damit sie greifen */
-        #kb-cmp { margin: 0.7rem auto 0.7rem; max-width: 28rem; }
-        #kb-cmp div { padding: 0.5rem 0; }
-        #kb-cmp b { font-size: 2.2rem; }
-        #kb-cmp span { display: block; margin-top: 0.15rem; }
-        #kb-cmp #f-age { display: inline-block; margin: 0; font-size: inherit; opacity: 1; filter: blur(8px); }
-        .kb-kopf { max-width: 28rem; margin: 0 auto 0.9rem; font-size: 0.95rem; line-height: 1.45; }
-        .kb-kopf strong { font-weight: 600; }
-      </style>
-      <script is:inline>
-        // Variante b (ka-teil-ergebnis): nach dem Quiz Ausweis-Alter, Richtung und die zwei grössten Treiber zeigen.
-        // Treiber-Auswahl wie auf /koerperalter/ergebnis. Das Körperalter selbst bleibt bis zum Absenden verschwommen.
-        (function () {
-          var D = [
-            { k: 'q3', bad: ['nie', 'selten'], w: 15, h: 'Zu wenig Muskeln' },
-            { k: 'q4', bad: ['mehr', 'etwas'], w: 14, h: 'Der Bauch wächst' },
-            { k: 'q2', bad: ['dauer', 'loch', 'morgens'], w: 13, h: 'Wenig Energie' },
-            { k: 'q5', bad: ['wach', 'ein', 'unausgeruht'], w: 12, h: 'Schlaf' },
-            { k: 'q6', bad: ['hoch', 'mittel'], w: 11, h: 'Süsses und Snacks' }
-          ];
-          var orig = window.finish;
-          window.finish = function () {
-            orig();
-            var a = window.quizAnswers || {};
-            document.getElementById('kb-real').textContent = a.real_age;
-            if ((a.jahre_drueber || 0) >= 1) document.getElementById('kb-h2').innerHTML = 'Dein Körper ist <em>älter als dein Ausweis.</em>';
-            var hits = D.filter(function (d) { return d.bad.indexOf(a[d.k]) !== -1; }).sort(function (x, y) { return y.w - x.w; }).slice(0, 2);
-            if (!hits.length) hits = [D[0]];
-            document.getElementById('kb-treiber').textContent = hits.map(function (d) { return d.h; }).join(' · ');
-          };
-        })();
-      </script>
-    </Fragment>
+    <script is:inline>
+      // Variante b (ka-handy-zuletzt): Formular in zwei Schritten. Schritt 1 Name und E-Mail (gleiche Prüfung wie send()),
+      // Schritt 2 allein die Handynummer mit Begründung und Haken. Abgeschickt wird wie bisher über send().
+      (function () {
+        function $(id) { return document.getElementById(id); }
+        var form = document.querySelector('.step[data-s="form"]');
+        var nur1 = [$('fn').parentElement, $('em').parentElement, form.querySelector('.sub'), $('kb-weiter')];
+        var nur2 = [$('ph').parentElement, form.querySelector('.form-hint'), $('dsRow'), $('sbtn'), $('kb-zurueck-row')];
+        function schritt(n) {
+          $('kb-s1').hidden = n !== 1;
+          $('kb-s2').hidden = n !== 2;
+          nur1.forEach(function (el) { el.style.display = n === 1 ? '' : 'none'; });
+          nur2.forEach(function (el) { el.style.display = n === 2 ? '' : 'none'; });
+        }
+        function weiter() {
+          var fnEl = $('fn'), emEl = $('em'), errEl = $('formErr');
+          var fn = fnEl.value.trim(), em = emEl.value.trim();
+          [fnEl, emEl].forEach(function (el) { el.parentElement.classList.remove('err'); el.removeAttribute('aria-invalid'); });
+          errEl.hidden = true;
+          var bad = [];
+          if (!validName(fn)) bad.push([fnEl, 'deinen Vor- und Nachnamen']);
+          if (!validEmail(em)) bad.push([emEl, 'eine gültige E-Mail']);
+          if (bad.length) {
+            bad.forEach(function (x) { x[0].parentElement.classList.add('err'); x[0].setAttribute('aria-invalid', 'true'); });
+            errEl.textContent = 'Bitte trag ' + bad.map(function (x) { return x[1]; }).join(' und ') + ' ein.';
+            errEl.hidden = false;
+            bad[0][0].focus();
+            return;
+          }
+          $('kb-name').textContent = fn.split(' ')[0];
+          schritt(2);
+          $('ph').focus();
+          document.getElementById('qn').textContent = 'Letzter Schritt';
+        }
+        schritt(1);
+        $('fn').setAttribute('enterkeyhint', 'next');
+        $('em').setAttribute('enterkeyhint', 'next');
+        $('fn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('em').focus(); } });
+        $('em').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); weiter(); } });
+        $('kb-weiter').addEventListener('click', weiter);
+        $('kb-zurueck').addEventListener('click', function (e) {
+          e.preventDefault();
+          $('formErr').hidden = true;
+          schritt(1);
+          document.getElementById('qn').textContent = 'Fast fertig';
+          $('fn').focus();
+        });
+      })();
+    </script>
   )}
 
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>

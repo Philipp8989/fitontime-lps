@@ -1,9 +1,11 @@
 ---
-// Figur-Check Fassung T "Die Einladung" mit Opt-in (Variante A). Inhalt: src/components/EinladungFunnel.astro
-// A/B-Test ek-frage-zuerst (ab-tests.json): b zeigt Frage 1 direkt im ersten Bildschirm statt der Geschlechts-Auswahl.
+// Figur-Check Fassung T "Die Einladung" mit Opt-in. Inhalt: src/components/EinladungFunnel.astro
+// A/B-Test ek-frage-zuerst beendet 14.12.2026, Gewinner A (Frau/Mann-Auswahl bleibt), Code von b entfernt.
+// A/B-Test ek-anzeichen-vor-formular (ab-tests.json, ab 14.12.2026): b zeigt im Formular-Schritt die eigenen Anzeichen
+// als Überschrift plus Liste statt Zahlen-Kasten, wie der Gewinner fc-anzeichen-vor-formular auf /figur-check/.
 import EinladungFunnel from '../../components/EinladungFunnel.astro';
 import { abZuteilen } from '../../lib/ab';
 const ab = await abZuteilen(Astro, 'figur-check-einladung');
-const b = ab?.variant === 'b';
+const b = ab?.variant === 'b' && (ab.test === 'ek-anzeichen-vor-formular' || ab.test === 'dev');
 ---
-<EinladungFunnel frageZuerst={b} ab={ab} />
+<EinladungFunnel anzeichenListe={b} ab={ab} />

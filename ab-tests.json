@@ -160,8 +160,10 @@
           "name": "Frage 1 sofort"
         }
       ],
-      "status": "laeuft",
-      "start": "2026-11-30T09:00:00Z"
+      "status": "beendet",
+      "start": "2026-11-30T09:00:00Z",
+      "gewinner": "a",
+      "ende": "2026-12-14T09:20:00Z"
     },
     {
       "id": "kr-kundin-vor-formular",
@@ -184,7 +186,10 @@
           "name": "Kundin wie du vor dem Formular"
         }
       ],
-      "status": "geplant"
+      "status": "beendet",
+      "gewinner": "a",
+      "start": "2026-11-30T12:21:53Z",
+      "ende": "2026-12-14T09:00:00Z"
     },
     {
       "id": "aw-esstag-zuerst",
@@ -207,7 +212,10 @@
           "name": "Esstag-Frage zuerst"
         }
       ],
-      "status": "geplant"
+      "status": "beendet",
+      "gewinner": "b",
+      "start": "2026-11-30T12:21:53Z",
+      "ende": "2026-12-14T09:20:00Z"
     },
     {
       "id": "bf-profil-vor-formular",
@@ -230,7 +238,10 @@
           "name": "Eigene Bremse vor dem Formular"
         }
       ],
-      "status": "geplant"
+      "status": "beendet",
+      "gewinner": "a",
+      "start": "2026-12-07T08:25:51Z",
+      "ende": "2026-12-14T09:20:00Z"
     },
     {
       "id": "ic-ergebnis-vor-formular",
@@ -253,7 +264,10 @@
           "name": "Einstufung vor dem Formular"
         }
       ],
-      "status": "geplant"
+      "status": "beendet",
+      "gewinner": "a",
+      "start": "2026-12-07T08:25:51Z",
+      "ende": "2026-12-14T09:00:00Z"
     },
     {
       "id": "ka-teil-ergebnis",
@@ -276,7 +290,10 @@
           "name": "Teil-Ergebnis vor dem Formular"
         }
       ],
-      "status": "geplant"
+      "status": "beendet",
+      "gewinner": "a",
+      "start": "2026-12-07T08:25:51Z",
+      "ende": "2026-12-14T09:00:00Z"
     },
     {
       "id": "fc-anzeichen-vor-formular",
@@ -299,9 +316,179 @@
           "name": "Eigene Anzeichen vor dem Formular"
         }
       ],
-      "status": "laeuft",
+      "status": "beendet",
       "start": "2026-12-10T07:38:41Z",
-      "notiz": "Seit dem Start zeigen Ergebnisseite und Bot in beiden Varianten die echte Zahl der Anzeichen (vorher gewürfelt 84 bis 92 %)."
+      "notiz": "Seit dem Start zeigen Ergebnisseite und Bot in beiden Varianten die echte Zahl der Anzeichen (vorher gewürfelt 84 bis 92 %).",
+      "gewinner": "b",
+      "ende": "2026-12-14T09:00:00Z"
+    },
+    {
+      "id": "ic-name-zuerst",
+      "lp_slug": "insulin-check",
+      "name": "Formular in zwei Schritten: erst nur der Vorname",
+      "hypothese": "85 % brechen am Formular-Schritt ab. Inhalt vor dem Formular hat hier verloren (ic-ergebnis-vor-formular, A 5,8 % gegen B 2,8 %). Gewonnen hat der Einstieg mit einer kleinen Antwort (ic-heisshunger-zuerst). Kommt nach Frage 9 statt Vorname, E-Mail, Telefon und Haken auf einmal nur eine Frage mit einem Feld ('Für wen ist deine Auswertung?'), tippt fast jede den Namen ein. Danach trägt sie E-Mail und Telefon öfter ein, weil sie schon angefangen hat und die Frage sie mit Namen anspricht. Mehr Leads pro Besucher.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Schritt 1 H1 'Für wen ist deine Auswertung?', Text 'Deine 9 Antworten sind ausgewertet. Sag uns noch, wie du heisst.', nur das Feld Vorname, Knopf 'Weiter' (gleiche Prüfung wie bisher). Schritt 2 H1 '<Vorname>, wohin dürfen wir deine Auswertung schicken?', Text 'Du siehst sie gleich danach hier auf der Seite.', dazu E-Mail, Telefon, Haken und Knopf 'Auswertung anzeigen' wie bisher, plus Link 'Vornamen ändern'. Einstieg, Quiz, Felder, Prüfung, Absenden, Lead-Body, Ergebnis und Tracking bleiben gleich.",
+      "muster": "PAT-2026-04-30-FRICTION-002 Multi-Step-Form (Schritt 1 am wenigsten heikel), Mini-Antwort zuerst wie Gewinner ic-heisshunger-zuerst. Wette auf FoT-Daten.",
+      "risiko": "Wer die Telefonnummer nicht geben will, bricht weiter ab, jetzt einen Klick später, und der zusätzliche Klick kostet die Unentschlossenen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Erst nur der Vorname"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "ka-handy-zuletzt",
+      "lp_slug": "koerperalter",
+      "name": "Formular in zwei Schritten: Handynummer allein zuletzt",
+      "hypothese": "85 % der Frauen, die das Quiz beenden, tragen sich nicht ein. Mehr Ergebnis vor dem Formular hat verloren (ka-teil-ergebnis, A 10,3 % gegen B 6,1 %). Heute stehen Name, Handynummer mit +41 und der Hinweis auf einen Anruf gleichzeitig da. Sieht sie unter der verschwommenen Zahl zuerst nur Name und E-Mail und danach allein die Handynummer mit Begründung ('Fast da, <Vorname>. Noch deine Handynummer.'), gibt sie die Nummer öfter her, weil sie schon zwei Drittel geschafft hat.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Schritt 1 wie bisher H2, verschwommenes Körperalter und 'Trag dich ein und du siehst dein Körperalter sofort.', aber nur Name und E-Mail, Knopf 'Weiter' (gleiche Prüfung wie bisher). Schritt 2 H2 'Fast da, <Vorname>. Noch deine Handynummer.', verschwommenes Körperalter, Feld Handynummer, bisheriger Hinweis zum Anruf, Haken, Knopf 'Mein Körperalter ansehen', Link 'Name oder E-Mail ändern', Fortschritt 'Letzter Schritt'. Startseite, Quiz, Felder, Prüfung, Absenden, Lead-Body, Ergebnisseite und Tracking bleiben gleich.",
+      "muster": "PAT-2026-04-30-FRICTION-002 Multi-Step-Form (heikles Feld zuletzt, Sunk Cost), Mechanik 'zwei Zahlen' bleibt als Antrieb sichtbar. Wette.",
+      "risiko": "Wer keine Handynummer geben will, steigt auch nach Name und E-Mail aus, und der zusätzliche Klick kostet die Unentschlossenen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Handynummer zuletzt"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "ek-anzeichen-vor-formular",
+      "lp_slug": "figur-check-einladung",
+      "name": "Eigene Anzeichen als Überschrift und Liste über dem Formular",
+      "hypothese": "Auf /einladung/ gehen am Formular 88 % der Frauen verloren, die alle 7 Fragen beantwortet haben (30.11. bis 14.12., Meta-Handy: 381 Abschlüsse, 44 Leads). Heute steht dort 'Dein Ergebnis ist startklar' und ein Kasten mit '3/4'. Auf /figur-check/ hat genau dieser Schritt mit den eigenen Anzeichen als Überschrift plus Liste die Quote von 3,8 auf 12,9 % Leads pro Besucher gehoben. Sieht sie ihre eigenen Sätze statt einer Zahl im Kasten, trägt sie sich öfter ein.",
+      "aenderung": "Variante b, nur im Formular-Schritt und ab 2 Anzeichen: Überschrift 'Du hast 3 von 4 typischen Anzeichen für den Sparmodus.' mit der echten Zahl, darunter die eigenen Anzeichen als nummerierte Liste (gleiche Sätze und Optik wie das Muster auf der Einladung), dann 'Was das für deinen Stoffwechsel heisst, siehst du direkt nach dem Eintragen.' Der Kasten 'Dein Zwischenergebnis 3/4' fällt weg. Unter 2 Anzeichen sieht b aus wie a. Startseite, Fragen, Felder, Haken, Knopf, Absenden, Einladung, Kalender und Tracking gleich.",
+      "muster": "Belegter Gewinner fc-anzeichen-vor-formular auf /figur-check/ (99,6 %, gleiche Fragen, gleiche Zählung), Lernsatz Personalisierung aus den eigenen Antworten, PAT-2026-04-30-FLOW-001",
+      "risiko": "/einladung/ zeigt die Zahl schon heute im Kasten, der Unterschied zu a ist kleiner als auf /figur-check/ (dort stand vorher nichts). Dazu rutschen die Felder auf dem Handy um rund 190 px nach unten.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Eigene Anzeichen als Liste"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "fc-whatsapp-freiwillig",
+      "lp_slug": "figur-check",
+      "name": "Formular ohne Sperre: WhatsApp-Haken freiwillig, Knopf immer aktiv",
+      "hypothese": "Nach 7 Fragen tragen sich auf /figur-check/ nur rund 22 % der Frauen ein (30.11. bis 14.12., Meta-Handy: 129 Abschlüsse, 28 Leads, a und b gemischt). Der Knopf bleibt grau, bis beide Haken gesetzt sind, auch der WhatsApp-Haken. Wer nicht per WhatsApp angeschrieben werden will, kommt gar nicht weiter, und niemand sagt ihr warum. Auf /einladung/ und /abnehm-auswertung/ ist WhatsApp freiwillig. Ohne diese Sperre tragen sich mehr Frauen ein.",
+      "aenderung": "Variante b, nur im Formular-Schritt: Knopf 'Mein Ergebnis jetzt ansehen' ist von Anfang an aktiv, der WhatsApp-Haken bleibt mit gleichem Text, ist aber freiwillig. Pflicht bleibt der Datenschutz-Haken. Fehlt er, steht unter dem Knopf 'Bitte bestätige noch den Datenschutz.' und der Haken sowie leere Felder werden markiert. Gesendet wird dasselbe (wa_optin nur, wenn angehakt). Startseite, Fragen, eigene Anzeichen, Felder, Ergebnisseite und Tracking gleich.",
+      "muster": "PAT-2026-04-30-FRICTION-001, Vorbild im Repo: /einladung/ und /abnehm-auswertung/ mit freiwilligem WhatsApp (dort 36 % Eintrag nach Abschluss). Vorläufer fc-kurzform ohne Ergebnis gestoppt. Wette.",
+      "risiko": "Weniger Frauen geben die WhatsApp-Erlaubnis. Dann schreibt der Bot nur einem Teil der Leads, und das Setting hängt mehr am Telefon: Leads pro Besucher können steigen, Termine pro Lead sinken.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "WhatsApp freiwillig"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "aw-ich-bin-zuerst",
+      "lp_slug": "abnehm-auswertung",
+      "name": "Einstieg 'Ich bin: Frau / Mann' wie die Schwester-Funnels",
+      "hypothese": "Auf /abnehm-auswertung/ starten nur 22 % der Besucherinnen aus Facebook und Instagram das Quiz (30.11. bis 14.12.: 463 Aufrufe, 104 Starts), auf /einladung/ und /figur-check/ 35 und 38 %. Beide beginnen mit 'Ich bin: Frau / Mann', diese Seite mit Start-Knopf (früher) oder Esstag-Frage (Gleichstand). Auf /einladung/ hat die Frau/Mann-Auswahl gegen 'Frage 1 sofort' gewonnen (74 %). Ein Tipp ohne Nachdenken ist der leichteste erste Schritt. So starten mehr Frauen, und weil hier das Formular am besten hält (36 % der Abschlüsse), entstehen mehr Leads pro Besucher.",
+      "aenderung": "Variante b: Label, H1 'Finde heraus, was dich beim Abnehmen bremst.' und Einleitung bleiben. Statt der Karte mit der Esstag-Frage stehen 'Ich bin' und die Knöpfe Frau und Mann (wie /einladung/), daneben bzw. darunter das Vorschau-Blatt 'So sieht deine Auswertung aus' der früheren Startseite. Ein Tipp startet das Quiz bei Frage 1 (Esstag) und merkt das Geschlecht (bisher fest frau). Fragen, Formular, Danke-Seite und Tracking gleich.",
+      "muster": "Eigener FoT-Beleg ek-frage-zuerst (Frau/Mann-Auswahl schlug Frage 1 sofort, 74 %), Start-Quoten der Schwester-Funnels 35 bis 38 %, PAT-2026-04-30-FLOW-001",
+      "risiko": "Die Esstag-Frage passt zu den Anzeigen-Hooks ('wenig gegessen, trotzdem nicht abgenommen'), die Frau/Mann-Auswahl nicht. Wer die Frage aus der Anzeige sucht, sieht sie erst nach dem Tipp. Ausserdem läuft auf der Seite gerade keine Werbung, Zahlen kommen erst mit neuen Anzeigen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Ich bin: Frau / Mann"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "bf-anzeichen-vor-formular",
+      "lp_slug": "bauchfett",
+      "name": "Eigene Anzeichen über dem Formular, Bremse bleibt offen",
+      "hypothese": "Seit 01.12. starten 200 von 681 Besucherinnen den Check, 170 beenden ihn, nur 22 tragen sich ein (13 %). Der Einstieg ist getestet (bf-auswahl-oben verlor). bf-profil-vor-formular verlor, weil es die Antwort (die eigene Bremse) vorwegnahm. Sieht sie stattdessen nur, wie viele der 4 typischen Anzeichen sie hat und welche, merkt sie, dass ihre Antworten gezählt wurden, die Bremse bleibt offen, und sie trägt sich öfter ein. Gleiches Muster wie der Gewinner fc-anzeichen-vor-formular (12,9 % gegen 3,8 %).",
+      "aenderung": "Variante b, nur im Formular-Schritt: Überschrift 'Du hast 3 von 4 typischen Anzeichen für eine Bremse am Bauch.' mit der echten Zahl aus Frage 2 bis 5 (Bauchgefühl, Schlaf, nach dem Essen, Zyklus), darunter die eigenen Anzeichen als Liste, dann 'Welche Bremse dahintersteckt und wie du sie löst, siehst du direkt nach dem Eintragen.' Neutrale Antworten zählen nicht, unter 2 Anzeichen sieht b aus wie a. Keine Bremse, keine Prozente, keine Balken. Startseite, Fragen, Felder, beide Haken, Knopf, Absenden, Ergebnisseite und Tracking bleiben gleich.",
+      "muster": "Gewinner fc-anzeichen-vor-formular (figur-check, +234 %), PAT-2026-04-30-UNCONV-003 Curiosity-Gap, Lehre aus bf-profil-vor-formular (Antwort vorweg verlor). Als Anzeichen zählen nur Antworten, die die Seite selbst in den Tipps zu Frage 2 bis 5 erklärt.",
+      "risiko": "Auf bauchfett hat Inhalt vor dem Formular gerade deutlich verloren (2,4 % gegen 4,5 %). Liegt das am Platz vor dem Formular und nicht am Verraten der Bremse, verliert b wieder, zumal Felder und Knopf auf dem Handy rund 170 px tiefer liegen.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Eigene Anzeichen vor dem Formular"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "kr-frage-zuerst",
+      "lp_slug": "koerper-report",
+      "name": "Frage 1 statt Frau/Mann im ersten Bildschirm",
+      "hypothese": "Seit 01.12. starten nur 604 von 2.246 Besucherinnen das Quiz (27 %). Wer startet, beendet es zu 91 % und trägt sich zu 28 % ein. Der grösste Verlust liegt also vor dem ersten Tipp, nicht am Formular. Ist der erste Tipp schon die Antwort auf 'Bist du beruflich sehr ausgelastet?' (die Zielgruppe der Seite) statt auf 'Verrate uns vorab dein Geschlecht', erkennen sich mehr Besucherinnen wieder, starten öfter, und es entstehen mehr Leads pro Besucher.",
+      "aenderung": "Variante b, im ersten Bildschirm und im Schluss-Aufruf: H1 bleibt. Unterzeile ('Beantworte diese 7 Fragen ...') und Frau/Mann-Auswahl werden ersetzt durch eine Karte 'Frage 1 von 7 · kostenlos', 'Bist du beruflich sehr ausgelastet?' mit Ja, Nein und Ja, im Schichtdienst. Ein Tipp startet das Quiz mit dieser Antwort bei Frage 2 (gleiche Events quiz_start und quiz_answer q1 wie in A). Geschlecht wird als frau gesetzt. Fragen 2 bis 7, Formular, Absenden, Weiterleitung und Tracking bleiben gleich.",
+      "muster": "Erste Frage im ersten Bildschirm: FoT-Gewinner ic-heisshunger-zuerst (96 %) und ka-ausweis-zuerst (87 %), ZFDM zweimal gewonnen. PAT-2026-04-30-FLOW-001 (Micro-Yes). Lehre aus ek-frage-zuerst (verlor ohne Versprechen oben): die H1 mit dem Versprechen bleibt stehen.",
+      "risiko": "Ohne die Unterzeile fehlt die Antwort auf 'was bekomme ich' (7 Fragen, Auswertung von Coaches, kostenlos), und Frauen ohne Stressjob lesen die Arbeitsfrage als 'nicht für mich', dann starten gleich viele oder weniger.",
+      "basis": "view",
+      "ziel": "lead",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher"
+        },
+        {
+          "id": "b",
+          "name": "Frage 1 sofort"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T09:40:13Z"
     }
   ]
 }

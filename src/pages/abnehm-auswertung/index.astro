@@ -19,9 +19,11 @@ import ProofPaare from '../../components/ProofPaare.astro';
 import { abZuteilen } from '../../lib/ab';
 
 const ab = await abZuteilen(Astro, 'abnehm-auswertung');
-// A/B aw-esstag-zuerst: b zeigt die Esstag-Frage (Hook von AW3, AW8, AW9, AW10) als Frage 1 im ersten Bildschirm.
-// Antwortfelder bleiben q1 bis q9 wie in A (HubSpot-Notiz), nur die Reihenfolge im Quiz ändert sich.
-const b = ab?.variant === 'b';
+// A/B-Test aw-esstag-zuerst beendet 14.12.2026, Gewinner B (knapp, nach 2 Wochen): Die Esstag-Frage (Hook von AW3, AW8,
+// AW9, AW10) steht fest als Frage 1 im ersten Bildschirm. Antwortfelder bleiben q1 bis q9 (HubSpot-Notiz), nur die Reihenfolge ist anders.
+// A/B-Test aw-ich-bin-zuerst (ab-tests.json, ab 14.12.2026): b startet mit "Ich bin: Frau / Mann" wie /einladung/ und
+// /figur-check/ statt mit der Esstag-Frage, rechts das Vorschau-Blatt. Quiz ab Frage 1, Formular und Tracking wie in A.
+const b = ab?.variant === 'b' && (ab.test === 'aw-ich-bin-zuerst' || ab.test === 'dev');
 const SLUG = 'abnehm-auswertung';
 const LP_NAME = 'Abnehm-Auswertung (Termin-Funnel, Brief)';
 
@@ -92,8 +94,8 @@ const FRAGEN = [
   ] },
 ];
 const N = FRAGEN.length;
-// Anzeige-Reihenfolge: a wie im Setting-Skript, b mit Esstag (Index 4) zuerst
-const ORDER = b ? [4, 0, 1, 2, 3, 5, 6, 7, 8] : FRAGEN.map((_, i) => i);
+// Anzeige-Reihenfolge: Esstag (Index 4) zuerst, danach wie im Setting-Skript
+const ORDER = [4, 0, 1, 2, 3, 5, 6, 7, 8];
 const ESSTAG = FRAGEN[4];
 
 // Einwände aus den Setting-Calls und dem Setting-Skript ("Was kostet mich das", "Ich bin mir nicht so sicher", "keine Zeit")
@@ -140,9 +142,8 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
     .au-btn:hover { background: #3a322a; transform: translateY(-1px); }
     .au-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .au-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-    .au-start { margin-top: 1.6rem; }
     .au-beleg { font-size: 0.86rem; color: var(--ink-soft); margin-top: 1rem; }
-    /* Variante b: Frage 1 im ersten Bildschirm, Rahmen vom Vorschau-Blatt */
+    /* Frage 1 im ersten Bildschirm, Rahmen vom Vorschau-Blatt */
     .au-hero--b { padding-top: 1rem; gap: 1.1rem; }
     .au-hero--b h1 { font-size: clamp(2.2rem, 7.6vw, 4.75rem); margin: 0.5rem 0 0.6rem; }
     .au-gate h2 { font-size: clamp(1.45rem, 4.4vw, 1.9rem); margin: 0.3rem 0 0.6rem; text-wrap: balance; }
@@ -157,14 +158,6 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
     /* Vorschau-Blatt */
     .au-blatt { background: var(--cream-bright); border: 1px solid var(--gold); padding: 6px; box-shadow: var(--shadow-soft); }
     .au-blatt-innen { border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); padding: 1.4rem 1.3rem 1.2rem; }
-    .au-blatt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
-    .au-blatt-kopf i { font-family: var(--font-display); font-size: 0.85rem; color: var(--ink-soft); }
-    .au-blatt-titel { font-family: var(--font-display); font-weight: 300; font-size: clamp(2rem, 5vw, 2.5rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0.6rem 0 1rem; }
-    .au-blatt dl { display: grid; grid-template-columns: 6.5rem 1fr; }
-    .au-blatt dt, .au-blatt dd { border-top: var(--hairline); padding: 0.7rem 0; }
-    .au-blatt dt { font-size: 0.8rem; color: var(--ink-soft); padding-top: 0.8rem; }
-    .au-blatt dd { font-weight: 500; font-size: 0.94rem; }
-    .au-blatt dd.offen { color: var(--ink-soft); font-weight: 400; font-style: italic; }
 
     /* Zahlen und Beweis */
     .au-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -301,13 +294,32 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
 
   <!-- ===== 1 Start ===== -->
   <section class="au-step" id="s-start">
-    {b ? (
     <div class="au-wrap au-hero au-hero--b">
       <div>
         <p class="au-label">Abnehm-Auswertung · 2 Minuten · kostenlos</p>
         <h1>Finde heraus, was dich beim <em>Abnehmen</em> bremst.</h1>
         <p class="au-lead">Die 9 Fragen aus dem ersten Gespräch mit deiner Coach. Danach kennst du deinen ersten Schritt für heute.</p>
+        {b && (
+        <Fragment>
+          <p class="au-ichbin-label">Ich bin</p>
+          <div class="au-ichbin">
+            <button type="button" class="au-btn" data-start data-ichbin="frau">Frau</button>
+            <button type="button" class="au-btn au-btn--leer" data-start data-ichbin="mann">Mann</button>
+          </div>
+          <p class="au-beleg">Über 4'000 Frauen in der Schweiz begleitet. Seit 2016.</p>
+        </Fragment>
+        )}
       </div>
+      {b ? (
+      <div>
+        <p class="au-soft" style="margin-bottom:0.9rem;font-size:0.9rem">So sieht deine Auswertung aus</p>
+        <div class="au-blatt" aria-hidden="true"><div class="au-blatt-innen">
+          <div class="au-blatt-kopf"><span class="au-label">Deine Auswertung</span><i>Fit on Time</i></div>
+          <p class="au-blatt-titel">Was dich bremst</p>
+          <dl><dt>Dein Ziel</dt><dd>So viele Kilo, seit wann und warum</dd><dt>Dein Esstag</dt><dd>Wo dein Körper dich ausbremst</dd><dt>Schritt 1</dt><dd>Was du ab heute änderst</dd><dt>Schritt 2 bis 4</dt><dd class="offen">gehst du mit deiner Coach durch</dd></dl>
+        </div></div>
+      </div>
+      ) : (
       <div>
         <div class="au-blatt au-gate"><div class="au-blatt-innen">
           <p class="au-label">Frage 1 von 9</p>
@@ -320,26 +332,8 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
         </div></div>
         <p class="au-beleg">Über 4'000 Frauen in der Schweiz begleitet. Seit 2016.</p>
       </div>
+      )}
     </div>
-    ) : (
-    <div class="au-wrap au-hero">
-      <div>
-        <p class="au-label">9 Fragen · 2 Minuten · kostenlos</p>
-        <h1>Deine persönliche <em>Abnehm-Auswertung</em></h1>
-        <p class="au-lead">Wir stellen dir die Fragen, die dir auch unsere Coaches im ersten Gespräch stellen. Danach siehst du, was dich bisher gebremst hat, und bekommst den ersten Schritt deines Fahrplans, den du gleich heute umsetzen kannst.</p>
-        <p class="au-start"><button type="button" class="au-btn" data-start>Auswertung starten</button></p>
-        <p class="au-beleg">Über 4'000 Frauen in der Schweiz begleitet. Seit 2016.</p>
-      </div>
-      <div>
-        <p class="au-soft" style="margin-bottom:0.9rem;font-size:0.9rem">So sieht deine Auswertung aus</p>
-        <div class="au-blatt" aria-hidden="true"><div class="au-blatt-innen">
-          <div class="au-blatt-kopf"><span class="au-label">Deine Auswertung</span><i>Fit on Time</i></div>
-          <p class="au-blatt-titel">Was dich bremst</p>
-          <dl><dt>Dein Ziel</dt><dd>So viele Kilo, seit wann und warum</dd><dt>Dein Esstag</dt><dd>Wo dein Körper dich ausbremst</dd><dt>Schritt 1</dt><dd>Was du ab heute änderst</dd><dt>Schritt 2 bis 4</dt><dd class="offen">gehst du mit deiner Coach durch</dd></dl>
-        </div></div>
-      </div>
-    </div>
-    )}
     <section class="au-beweis" aria-labelledby="beweis-h">
       <div class="au-wrap">
         <div class="au-beweis-kopf">
@@ -663,7 +657,7 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       weiter();
     });
     $('fb-weiter').addEventListener('click', weiter);
-    // Variante b: Tipp auf Frage 1 im ersten Bildschirm startet das Quiz und beantwortet dort dieselbe Zeile (nur in b vorhanden)
+    // Tipp auf Frage 1 im ersten Bildschirm startet das Quiz und beantwortet dort dieselbe Zeile
     document.querySelectorAll('[data-gate]').forEach(function (g) {
       g.addEventListener('click', function () {
         if (!started) { started = true; tk('quiz_start'); }
@@ -798,5 +792,30 @@ const ZAHLEN = [['4\'000+', 'Frauen in der Schweiz begleitet'], ['1:1', 'mit dei
       try { var l = JSON.parse(sessionStorage.getItem('fot_sd_lead') || '{}'); if (l.email || l.phone) fetch('/api/booked', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(l) }).catch(function () {}); } catch (x) {}
     });
   </script>
+  {b && (
+    <Fragment>
+      <style is:inline>
+        /* A/B aw-ich-bin-zuerst: Auswahl wie die Schwester-Funnels, Vorschau-Blatt wie die frühere Startseite */
+        .au-ichbin-label { margin: 1.4rem 0 0.6rem; font-size: 0.9rem; color: var(--ink-soft); }
+        .au-ichbin { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; max-width: 26rem; }
+        .au-btn--leer { background: transparent; color: var(--ink); }
+        .au-btn--leer:hover { color: var(--cream-bright); }
+        .au-blatt-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+        .au-blatt-kopf i { font-family: var(--font-display); font-size: 0.85rem; color: var(--ink-soft); }
+        .au-blatt-titel { font-family: var(--font-display); font-weight: 300; font-size: clamp(2rem, 5vw, 2.5rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0.6rem 0 1rem; }
+        .au-blatt dl { display: grid; grid-template-columns: 6.5rem 1fr; }
+        .au-blatt dt, .au-blatt dd { border-top: var(--hairline); padding: 0.7rem 0; }
+        .au-blatt dt { font-size: 0.8rem; color: var(--ink-soft); padding-top: 0.8rem; }
+        .au-blatt dd { font-weight: 500; font-size: 0.94rem; }
+        .au-blatt dd.offen { color: var(--ink-soft); font-weight: 400; font-style: italic; }
+      </style>
+      <script is:inline>
+        // A/B aw-ich-bin-zuerst: Auswahl als Geschlecht merken. Den Start (quiz_start, Frage 1) macht der data-start-Knopf wie in A.
+        document.querySelectorAll('[data-ichbin]').forEach(function (k) {
+          k.addEventListener('click', function () { answers.gender = k.dataset.ichbin; });
+        });
+      </script>
+    </Fragment>
+  )}
 </body>
 </html>
