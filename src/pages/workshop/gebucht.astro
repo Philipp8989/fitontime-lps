@@ -96,7 +96,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
     // KI-Plan (/plan/): der Termin ist das Gespräch über den Plan
     if (fnl === 'ki-plan') {
       var hk = document.querySelector('#headline em'); if (hk) hk.textContent = 'Dein Plan-Gespräch ist gebucht.';
-      var pk = document.querySelector('.pill'); if (pk) pk.textContent = '✓ Kostenloses Gespräch über deinen Plan mit deiner Coach';
+      var pk = document.querySelector('.pill'); if (pk) pk.textContent = '✓ Kostenloses Gespräch über deinen Plan mit deinem Coach';
       document.title = 'Dein Plan-Gespräch ist gebucht | Fit on Time';
       // A/B-Test kp-umsetzung: Variante b nennt den Termin Umsetzungsgespräch, die Bestätigung auch
       var kpAb = (sessionStorage.getItem('fot_kp_ab') || '').split(':');
@@ -106,7 +106,7 @@ const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').t
         document.title = 'Dein Umsetzungsgespräch ist gebucht | Fit on Time';
       }
       var fk = document.querySelectorAll('.feature');
-      if (fk[2]) { fk[2].querySelector('h3').textContent = 'Dein Plan liegt deiner Coach vor'; fk[2].querySelector('p').textContent = 'Sie kennt deine Antworten und deinen Plan. Wenn du die ersten Schritte schon ausprobierst, erzähl ihr, was leicht ging und was nicht.'; }
+      if (fk[2]) { fk[2].querySelector('h3').textContent = 'Dein Plan liegt deinem Coach vor'; fk[2].querySelector('p').textContent = 'Dein Coach kennt deine Antworten und deinen Plan. Wenn du die ersten Schritte schon ausprobierst, erzähl im Gespräch, was leicht ging und was nicht.'; }
       if (fk[1]) { fk[1].querySelector('p').textContent = 'Wir rufen dich zum vereinbarten Zeitpunkt an. Plane 45 bis 60 Minuten ungestört ein, am besten zu Hause und nicht unterwegs oder im Auto.'; }
     }
     // Textfassung mit Brief: Vorbereitung ist mit dem Quiz erledigt, Show-up-Hebel aus der Setter-SOP (ruhiger Ort, Klarheit statt Verkauf)
