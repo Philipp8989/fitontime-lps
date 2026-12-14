@@ -13,8 +13,16 @@ import CookieBanner from '../../components/CookieBanner.astro';
 import ScaleeeCredit from '../../components/ScaleeeCredit.astro';
 import { FRAGEN, FREITEXT, PAINS, PAIN_KEY } from '../../lib/ki-plan';
 import { STIMMEN, GOOGLE } from '../../lib/ki-plan-stimmen';
+import { abZuteilen } from '../../lib/ab';
 
 const SLUG = 'ki-plan';
+// A/B-Test kp-umsetzung (ab-tests.json, ab 14.12.2026, Feedback Filip per Loom: "der Pitch ist sehr schwach, kommt so nebenbei"):
+// b verkauft das Gespräch als Umsetzungsgespräch mit vier festen Versprechen (nie wieder Diät, Umsetzungsplan 8 Wochen,
+// Strategien aus dem Coaching, Resultate in den ersten 4 Wochen), als dunkler Block plus Hinweis direkt unter dem Plan-Kopf.
+// Start, Fragen, Formular, Plan-Inhalt, Kalender und Tracking gleich. Ziel: Termine pro Lead.
+const AB_TEST = 'kp-umsetzung';
+const ab = await abZuteilen(Astro, SLUG);
+const UM = ab?.variant === 'b' && (ab.test === AB_TEST || ab.test === 'dev');
 const LP_NAME = 'KI-Plan (Termin-Funnel)';
 const IMPRESSUM_URL = 'https://fitontime.ch/impressum-datenschutz';
 const GOOGLE_ADS_ID = (import.meta.env.PUBLIC_GOOGLE_ADS_ID || 'AW-955413991').trim();
@@ -55,9 +63,11 @@ const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
   <link rel="preload" href="/fonts/ki-plan/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/ki-plan/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script is:inline src="https://t.hyros.com/v1/lst/universal-script?ph=689a71ca1ab3be1cb1caddbe6b7902a4ad2c51a228f4ec9ea7fef3123a705f63"></script>
-  <script is:inline data-slug={SLUG}>
+  <script is:inline data-slug={SLUG} data-ab={ab && !ab.forced ? `${ab.test}:${ab.variant}` : ''}>
     // Funnel-Marker für /workshop/gebucht
     try { sessionStorage.setItem('fot_funnel', document.currentScript.dataset.slug); } catch (e) {}
+    // A/B-Variante für /workshop/gebucht (meldet den Termin je Variante). Leer bei erzwungener Vorschau oder ohne Test.
+    try { sessionStorage.setItem('fot_kp_ab', document.currentScript.dataset.ab || ''); } catch (e) {}
   </script>
 </head>
 <body class="kp" data-slug={SLUG} data-lpname={LP_NAME}>
@@ -325,6 +335,7 @@ const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
           <h1 id="plan-titel" tabindex="-1"></h1>
           <p class="kurz" id="plan-kurz"></p>
           <div class="plan-meta" id="plan-meta"></div>
+          {UM && <div class="um-band"><p><b>Ein Plan allein nimmt noch kein Kilo ab.</b> Im kostenlosen Umsetzungsgespräch zeigen wir dir, wie du ihn durchziehst.</p><a class="btn" href="#p-coach" data-zum-termin>Umsetzungsgespräch buchen</a></div>}
         </header>
         <div class="plan-body">
           <div>
@@ -332,20 +343,37 @@ const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
             <section class="p-block" id="p-bremsen"><span class="tape tape--schwarz">Deine Bremsen</span><h2>Das bremst dich am meisten</h2><div class="bremsen" id="bremsen"></div></section>
             <section class="p-block" id="p-tage"><span class="tape tape--schwarz">Dein Start</span><h2>Deine ersten 7 Tage</h2><ul class="tage" id="tage"></ul><p class="tage-stand" id="tage-stand"></p></section>
             <section class="p-block" id="p-wochen"><span class="tape tape--schwarz">Danach</span><h2>Woche 2 bis 4</h2><div class="wochen" id="wochen"></div></section>
-            <section class="p-block" id="p-coach">
-              <span class="tape">Kostenloses Gespräch</span>
-              <h2>Geh deinen Plan mit einer Coachin durch</h2>
-              <p style="max-width:54ch;margin-bottom:1.2rem;font-weight:500">Ein Plan auf dem Bildschirm ist ein Anfang. Im Gespräch schaut eine Coachin von Fit on Time mit dir an, was sich nur im Gespräch klären lässt:</p>
+            <section class:list={['p-block', UM && 'p-um']} id="p-coach">
+              {UM ? (
+                <Fragment>
+                  <span class="tape">Kostenlos für dich</span>
+                  <h2>Hol dir dein Umsetzungsgespräch</h2>
+                  <p class="um-lead">Die meisten Frauen wissen längst, was sie tun müssten. Es scheitert am Dranbleiben. Im Umsetzungsgespräch gehen wir deinen Plan mit dir durch und zeigen dir, wie du ihn in deinem Alltag durchziehst.</p>
+                  <ol class="um-liste">
+                    <li><b>Nie wieder Diät</b><span>Wie du abnimmst und dabei Brot, Pasta und Kartoffeln isst.</span></li>
+                    <li><b>Dein Umsetzungsplan für 8 Wochen</b><span>Was du Woche für Woche machst, passend zu deinem Alltag.</span></li>
+                    <li><b>Strategien, die wir sonst nur im Coaching teilen</b><span>Damit bleiben unsere Kundinnen dran, auch wenn der Alltag voll ist.</span></li>
+                    <li><b>Resultate in den ersten 4 Wochen</b><span>Was sich als Erstes ändert und woran du es merkst.</span></li>
+                  </ol>
+                  <p class="um-dazu">Und aus deinen Antworten schauen wir genau an:</p>
+                </Fragment>
+              ) : (
+                <Fragment>
+                  <span class="tape">Kostenloses Gespräch</span>
+                  <h2>Geh deinen Plan mit einer Coachin durch</h2>
+                  <p style="max-width:54ch;margin-bottom:1.2rem;font-weight:500">Ein Plan auf dem Bildschirm ist ein Anfang. Im Gespräch schaut eine Coachin von Fit on Time mit dir an, was sich nur im Gespräch klären lässt:</p>
+                </Fragment>
+              )}
               <ul class="coach-liste" id="coach"></ul>
               <div class="termin-box" id="zusage">
-                <div class="termin-kopf"><b>Termin wählen</b><span>Kostenlos · per Telefon · 45 bis 60 Minuten</span></div>
+                <div class="termin-kopf"><b>{UM ? 'Termin für dein Umsetzungsgespräch' : 'Termin wählen'}</b><span>Kostenlos · per Telefon · 45 bis 60 Minuten</span></div>
                 <div id="bookingembed"></div>
               </div>
               <p class="plan-neu"><button class="link" type="button" id="neu">Neuen Plan mit anderen Antworten erstellen</button></p>
             </section>
           </div>
           <aside class="plan-seite">
-            <a class="btn" href="#p-coach" data-zum-termin>Gespräch buchen</a>
+            <a class="btn" href="#p-coach" data-zum-termin>{UM ? 'Umsetzungsgespräch buchen' : 'Gespräch buchen'}</a>
             <figure class="frau">
               <div class="frau-bild">
                 <video data-auto muted loop playsinline preload="metadata" poster={`${M}/rahel.jpg`} aria-label="Rahel, Kundin von Fit on Time, im Gespräch"><source src={`${M}/rahel.mp4`} type="video/mp4" /></video>
@@ -356,7 +384,7 @@ const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
           </aside>
         </div>
       </div>
-      <div class="sticky-termin" id="sticky"><button class="btn" type="button" id="sticky-btn">Gespräch über meinen Plan buchen</button></div>
+      <div class="sticky-termin" id="sticky"><button class="btn" type="button" id="sticky-btn">{UM ? 'Umsetzungsgespräch buchen' : 'Gespräch über meinen Plan buchen'}</button></div>
     </div>
   </main>
 
@@ -369,7 +397,7 @@ const PLAKAT: Record<string, { art: string; video?: string; bild?: string }> = {
 
   <script type="application/json" id="fragen-daten" set:html={JSON.stringify({ fragen: FRAGEN, frei: FREITEXT, bereiche: BEREICHE, pains: PAINS, painKey: PAIN_KEY, media: M, paare: P })} />
 
-  <CookieBanner metaPixelId="1316450223953563" googleAdsId={GOOGLE_ADS_ID} consentKey="fot_consent" impressumUrl={IMPRESSUM_URL} datenschutzUrl={IMPRESSUM_URL} />
+  <CookieBanner metaPixelId="1316450223953563" googleAdsId={GOOGLE_ADS_ID} consentKey="fot_consent" impressumUrl={IMPRESSUM_URL} datenschutzUrl={IMPRESSUM_URL} ab={ab} />
 
   <script is:inline>
     (function () {

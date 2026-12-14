@@ -318,6 +318,25 @@ body.kp { margin: 0; min-height: 100vh; background: var(--paper); color: var(--i
 .termin-kopf span { font-weight: 700; font-size: .92rem; color: var(--yellow); }
 #bookingembed { min-height: 640px; background: #fff; }
 .plan-neu { margin-top: 1.5rem; }
+
+/* A/B-Test kp-umsetzung, Variante b: das Gespräch als Umsetzungsgespräch, dunkler Block statt Abschnitt am Ende */
+.um-band { margin-top: 1.6rem; border: var(--line); background: var(--yellow); box-shadow: var(--shadow); padding: 1rem 1.2rem; display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; }
+.um-band p { font-weight: 500; max-width: 44ch; }
+.um-band b { font-weight: 800; }
+.p-um { background: var(--ink); color: #fff; margin-top: clamp(2rem, 5vh, 3.25rem); padding: clamp(1.4rem, 4vw, 2.75rem); box-shadow: 6px 6px 0 var(--red); }
+.p-um :focus-visible { outline-color: var(--yellow); }
+.um-lead { font-weight: 500; font-size: clamp(1.1rem, 1.5vw, 1.3rem); max-width: 52ch; margin-bottom: 1.6rem; }
+.um-liste { list-style: none; margin: 0 0 1.8rem; padding: 0; counter-reset: um; border-top: 2px solid rgb(255 255 255 / .3); }
+.um-liste li { counter-increment: um; display: grid; grid-template-columns: clamp(2.4rem, 5vw, 3.8rem) minmax(0, 1fr); column-gap: 1rem; row-gap: .25rem; padding: 1rem 0; border-bottom: 2px solid rgb(255 255 255 / .3); }
+.um-liste li::before { content: counter(um); grid-row: span 2; font-family: var(--display); font-size: clamp(2.4rem, 4.5vw, 3.6rem); line-height: .9; color: var(--yellow); }
+.um-liste b { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.35rem, 2.2vw, 1.9rem); line-height: 1.1; }
+.um-liste span { grid-column: 2; font-weight: 500; }
+.um-dazu { font-weight: 800; margin-bottom: .8rem; }
+.p-um .coach-liste .nr { color: var(--yellow); }
+.p-um .termin-box { color: var(--ink); box-shadow: none; border-color: #fff; }
+.p-um .termin-kopf { background: var(--red); }
+.p-um .termin-kopf span { color: #fff; }
+.p-um .link:hover { color: var(--yellow); }
 .plan-seite { position: sticky; top: 1rem; display: grid; gap: 1.25rem; padding-top: clamp(2rem, 5vh, 3.25rem); }
 .plan-seite .frau { box-shadow: 4px 4px 0 var(--ink); }
 .plan-seite .btn { width: 100%; font-size: 1.25rem; min-height: 3.5rem; }
@@ -376,6 +395,7 @@ body.kp.sticky-an .lp-legal-bar { display: none; }
   .tag .tg { grid-column: 2; line-height: 1; }
   .tag > div { grid-column: 2; }
   .sticky-termin { display: block; }
+  .um-band .btn { width: 100%; }
   .kp-top-tag { font-size: .78rem; padding: .25rem .5rem; }
 }
 @media (prefers-reduced-motion: reduce) {

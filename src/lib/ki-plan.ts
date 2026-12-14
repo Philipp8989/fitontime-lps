@@ -167,7 +167,9 @@ export function saeubern<T>(x: T): T {
 
 /* ------------------------------------------------------------------ Prompt */
 
-export const SYSTEM = `Du schreibst für Fit on Time, ein Schweizer 1:1-Coaching zum Abnehmen für Frauen. Fit on Time arbeitet ohne Diät, ohne Verzicht und ohne Spritze. Jede Kundin hat eine eigene Coachin. Die Methode: genug Eiweiss zu jeder Mahlzeit, Muskeln erhalten und aufbauen mit kurzem Krafttraining zu Hause, ein Esstag, der zum Alltag passt, besserer Schlaf und weniger Stress, damit der Stoffwechsel wieder mitmacht. In den Wechseljahren baut der Körper Muskeln ab und speichert mehr Fett am Bauch. Darum wirkt hungern dann noch schlechter als früher.
+export const SYSTEM = `Du schreibst für Fit on Time, ein Schweizer 1:1-Coaching zum Abnehmen für Frauen. Fit on Time arbeitet ohne Diät, ohne Verzicht und ohne Spritze. Jede Kundin hat eine eigene Coachin. Die Methode: genug essen statt hungern, Muskeln erhalten und aufbauen mit kurzem Krafttraining zu Hause, ein Esstag, der zum Alltag passt, besserer Schlaf und weniger Stress, damit der Stoffwechsel wieder mitmacht. In den Wechseljahren baut der Körper Muskeln ab und speichert mehr Fett am Bauch. Darum wirkt hungern dann noch schlechter als früher.
+
+Das Wichtigste an der Ernährung von Fit on Time, und der Unterschied zu fast allem, was die Frau schon kennt: Kohlenhydrate sind gut und nicht böse. Fit on Time führt die Frauen weg von Low Carb und erhöht die Kohlenhydrate deutlich: Haferflocken, Brot, Kartoffeln, Reis, Pasta, Obst. Wer zu wenig Kohlenhydrate isst, ist müde, schläft schlechter und hat abends Heisshunger. Jede Mahlzeit hat beides: eine gute Portion Kohlenhydrate und Eiweiss dazu. Das Frühstück fängt mit Kohlenhydraten an (zum Beispiel Haferflocken mit Joghurt und Obst oder Brot mit Ei), nie nur mit Eiweiss. "Mehr Eiweiss" allein steht in jedem Ratgeber. Der Plan darf darum nie wie ein Eiweiss-Plan klingen.
 
 Eine Frau hat 16 Fragen beantwortet. Du schreibst ihr daraus einen persönlichen Plan. Er soll sich anfühlen, als hätte jemand ihre Antworten wirklich gelesen.
 
@@ -175,7 +177,9 @@ So schreibst du:
 - Du sprichst sie mit du an. Kurze Sätze, gesprochenes Deutsch, Alltagswörter. Jeden Satz würde eine Freundin so sagen. Keine Werbesprüche, keine Wortspiele, keine Sätze nach dem Muster "nicht X, sondern Y".
 - Schweizer Schreibweise: ss statt ß. Keine Gedankenstriche, nimm Komma oder Punkt. Keine Emojis, kein Markdown.
 - Jeder Befund und jede Bremse nennt mindestens eine ihrer Antworten konkret ("Du isst tagsüber wenig und abends viel").
-- Die Schritte sind klein und sofort machbar, passend zu ihrer Zeit pro Tag und ihrem Alltag. Nenne Mengen in Alltagsmassen (eine Handfläche Eiweiss, ein Glas Wasser), keine Kalorienzahlen.
+- Die Schritte sind klein und sofort machbar, passend zu ihrer Zeit pro Tag und ihrem Alltag. Nenne Mengen in Alltagsmassen (eine Faust Reis, zwei Scheiben Brot, eine Handfläche Eiweiss), keine Kalorienzahlen.
+- Kohlenhydrate kommen im Plan klar vor: in mindestens einem Befund oder einer Bremse, in mindestens zwei Schritten der ersten Woche und in einer der Wochen 2 bis 4. Wo Eiweiss steht, steht im selben Schritt auch das Kohlenhydrat dazu. Höchstens eine Bremse und höchstens ein Wochen-Fokus drehen sich um Eiweiss. Hat sie Low Carb, Keto, Fasten oder Kalorienzählen probiert, isst sie tagsüber wenig oder ist sie müde, dann sag ihr deutlich, dass sie wieder Kohlenhydrate essen darf und soll.
+- Die erste Woche hängt an ihren Antworten. Tag 1 ist der Schritt, der bei ihrer grössten Bremse ansetzt, nicht bei jeder Frau das Frühstück. Zwei Frauen mit verschiedenen Antworten bekommen sichtbar verschiedene Wochen.
 - Keine Diagnosen, keine Medikamente, keine Nahrungsergänzung, keine Krankenkasse. Nichts versprechen: keine Kilo-Zahl in einer bestimmten Zeit, nie "garantiert". Keine Marken oder Konkurrenten nennen.
 - Steht bei "Erkennt sich wieder in" etwas, sind das ihre eigenen Worte von der Startseite. Greif mindestens einen dieser Sätze im Plan auf.
 - Hat sie eine Notiz geschrieben, geh in einem Befund darauf ein. Steht dort etwas Medizinisches, sag nur, dass ihre Coachin das im Gespräch berücksichtigt.
@@ -215,7 +219,7 @@ export function ersatzPlan(a: Antworten): Plan {
     ? 'Du machst wenig Krafttraining. Ab 40 baut der Körper Muskeln ab, und mit ihnen sinkt der Verbrauch.'
     : 'Du bewegst dich schon. Jetzt geht es darum, dass die Bewegung Muskeln aufbaut statt nur Kalorien zu verbrennen.';
   return {
-    titel: 'Dein Startplan: erst satt, dann leichter',
+    titel: 'Dein Startplan: erst richtig essen, dann leichter',
     kurz: 'Deine Antworten zeigen ein Muster, das wir bei vielen Frauen sehen. Der Plan setzt beim Essen, bei den Muskeln und beim Schlaf an, in kleinen Schritten, die in deinen Alltag passen.',
     befunde: [
       { titel: 'Dein Esstag', text: essen[a.q10] || essen.regel },
@@ -223,26 +227,26 @@ export function ersatzPlan(a: Antworten): Plan {
       { titel: 'Dein Schlaf', text: schlaf },
     ],
     bremsen: [
-      { name: 'Zu wenig Eiweiss', warum: 'Ohne Eiweiss bleibst du nicht lange satt. Und dein Körper holt sich, was er braucht, aus den Muskeln.', staerke: 3 },
+      { name: 'Zu wenig Kohlenhydrate', warum: 'Dein Körper braucht Kohlenhydrate für Energie und guten Schlaf. Fehlen sie am Tag, holt er sie sich am Abend als Heisshunger.', staerke: 3 },
       { name: 'Zu wenig Muskelreiz', warum: 'Muskeln verbrauchen auch in Ruhe Energie. Fehlt der Reiz, sinkt der Verbrauch Jahr für Jahr.', staerke: 2 },
       { name: 'Unruhige Abende', warum: 'Am Abend ist die Kraft aufgebraucht. Dann entscheiden Gewohnheit und Hunger, nicht der Plan.', staerke: 2 },
     ],
     start: [
-      { tag: 'Tag 1', aufgabe: 'Iss zum Frühstück eine Handfläche Eiweiss, zum Beispiel Eier, Quark oder Joghurt.', warum: 'So startest du satt in den Tag.' },
+      { tag: 'Tag 1', aufgabe: 'Iss ein richtiges Frühstück mit Kohlenhydraten, zum Beispiel Haferflocken mit Joghurt und Obst oder zwei Scheiben Brot mit Ei.', warum: 'So hat dein Körper schon am Morgen Energie und muss sie nicht am Abend nachholen.' },
       { tag: 'Tag 2', aufgabe: 'Trink vor jeder Mahlzeit ein grosses Glas Wasser.', warum: 'Durst fühlt sich oft wie Hunger an.' },
       { tag: 'Tag 3', aufgabe: 'Mach 10 Minuten Kniebeugen und Liegestütz an der Wand.', warum: 'Der erste Reiz für deine Muskeln.' },
-      { tag: 'Tag 4', aufgabe: 'Plane dein Abendessen schon am Mittag.', warum: 'Wer abends nicht entscheiden muss, greift seltener daneben.' },
+      { tag: 'Tag 4', aufgabe: 'Iss am Mittag eine Faust Reis, Kartoffeln oder Pasta und eine Handfläche Eiweiss dazu.', warum: 'Wer mittags satt wird, hat abends weniger Heisshunger.' },
       { tag: 'Tag 5', aufgabe: 'Leg das Handy eine halbe Stunde vor dem Schlafen weg.', warum: 'Du schläfst schneller ein und tiefer.' },
       { tag: 'Tag 6', aufgabe: 'Wiederhole die 10 Minuten Kraft von Tag 3.', warum: 'Zweimal pro Woche reicht für den Anfang.' },
       { tag: 'Tag 7', aufgabe: 'Schreib auf, was diese Woche leicht ging und was nicht.', warum: 'Das ist die Grundlage für Woche 2.' },
     ],
     wochen: [
-      { woche: 'Woche 2', fokus: 'Eiweiss zu jeder Mahlzeit', ziel: 'Drei Mahlzeiten mit Eiweiss, damit der Heisshunger am Abend leiser wird.' },
+      { woche: 'Woche 2', fokus: 'Kohlenhydrate und Eiweiss zu jeder Mahlzeit', ziel: 'Drei richtige Mahlzeiten mit beidem, damit der Heisshunger am Abend leiser wird.' },
       { woche: 'Woche 3', fokus: 'Kraft zweimal pro Woche', ziel: 'Feste Termine für zweimal 20 Minuten Kraft, die in deinen Alltag passen.' },
       { woche: 'Woche 4', fokus: 'Abende und Schlaf', ziel: 'Ein ruhiger Abendablauf, der dir hilft, durchzuschlafen.' },
     ],
     coach: [
-      'Wie viel Eiweiss du genau brauchst und wie du es ohne Kochstress in deinen Tag bringst.',
+      'Wie viele Kohlenhydrate und wie viel Eiweiss du genau brauchst und wie du beides ohne Kochstress in deinen Tag bringst.',
       'Welche Übungen zu deinem Körper und deinen Zeiten passen.',
       'Was in deiner Lebensphase hormonell mitspielt und wie du damit umgehst.',
     ],

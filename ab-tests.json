@@ -489,6 +489,31 @@
       ],
       "status": "laeuft",
       "start": "2026-12-14T09:40:13Z"
+    },
+    {
+      "id": "kp-umsetzung",
+      "lp_slug": "ki-plan",
+      "name": "Plan-Seite: Umsetzungsgespräch mit vier Versprechen statt 'Plan mit Coachin durchgehen'",
+      "hypothese": "Filip (Loom 14.12.2026): Der Pitch fürs Gespräch ist sehr schwach und kommt nebenbei, 'Geh deinen Plan mit einer Coachin durch' ankert nicht. Wer nach dem Plan ein Umsetzungsgespräch mit klarem Nutzen angeboten bekommt (nie wieder Diät, Umsetzungsplan für 8 Wochen, Strategien aus dem Coaching, Resultate in den ersten 4 Wochen), bucht öfter einen Termin als mit dem Angebot, den Plan durchzugehen.",
+      "aenderung": "Variante b: Unter dem Plan-Kopf steht ein Hinweis mit Knopf 'Umsetzungsgespräch buchen'. Der Abschnitt vor dem Kalender ist ein dunkler Block mit H2 'Hol dir dein Umsetzungsgespräch', vier festen Versprechen und danach den drei persönlichen Punkten aus dem Plan. Knöpfe, Kalender-Kopf und Bestätigungsseite sagen Umsetzungsgespräch. Start, Fragen, Formular, Plan-Inhalt und Tracking gleich.",
+      "muster": "Vorschlag des Kunden (Filip, Loom 14.12.2026), Angebot nach Quiz-Ergebnis als eigener Nutzen statt als Anhang (PAT-2026-04-30-FLOW-001)",
+      "risiko": "Wenig Traffic (ein Adset mit 50 CHF pro Tag), Termine pro Lead brauchen Wochen bis zu einem Urteil. 'Resultate in den ersten 4 Wochen' ist ein stärkeres Versprechen als bisher auf der Seite.",
+      "basis": "lead",
+      "ziel": "termin",
+      "leitplanke": null,
+      "varianten": [
+        {
+          "id": "a",
+          "name": "Bisher: Plan mit Coachin durchgehen"
+        },
+        {
+          "id": "b",
+          "name": "Umsetzungsgespräch mit vier Versprechen"
+        }
+      ],
+      "status": "laeuft",
+      "start": "2026-12-14T15:30:00Z",
+      "notiz": "Ausnahme von Regel 4 der A/B-Routine (nur Leads): Die Änderung liegt hinter dem Formular, Ziel ist der Termin wie beim Pilot kr-buchung-befund. Termine meldet /workshop/gebucht je Variante (sessionStorage fot_kp_ab)."
     }
   ]
 }
