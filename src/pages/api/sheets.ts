@@ -368,7 +368,9 @@ SHEETS['prognose'] = {
 // Anlass: die Zaps Körperalter + Insulin-Check legten ab 06./07.12. keine Kontakte mehr an.
 // Quelle wortgleich wie der frühere Zap (aus der Property-Historie der Zap-Kontakte gelesen), damit die
 // Workflows "<Quelle> -> Deal erstellen" weiter greifen. Felder wie der Zap: Name, Telefon, Quelle, Datumsfelder.
-// Ohne HubSpot (nie per Zap angebunden): longevity, nervensystem, koerpertyp-test, nach-der-spritze, webinar, partner.
+// Quellen 1:1 aus den Zap-Einstellungen (Zapier, Konto Filip, 15.12.). Abgeschaltet: die Zaps dieser Sheets.
+// Ohne HubSpot (nie per Zap angebunden): nervensystem, koerpertyp-test, webinar, partner.
+// Die Zaps legten zusätzlich Opportunities in HighLevel (GHL) an, das entfällt mit dem Abschalten.
 const HUBSPOT_DIRECT: Record<string, string> = {
   prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung', 'ki-plan': 'KI-Plan',
   koerperalter: 'Körperalter', 'insulin-check': 'Insulin-Check',
@@ -378,6 +380,7 @@ const HUBSPOT_DIRECT: Record<string, string> = {
   'ab-40': 'Schalter', 'so-funktioniert-fot': 'Schalter', 'schilddruesen-analyse': 'Schalter',
   'modus-check': 'WebseiteNeu',
   workshop: '1zu1Workshop', 'workshop-c': '1zu1Workshop',
+  longevity: 'longevity', 'nach-der-spritze': 'Spritze',
 };
 
 // Funnels, deren Quiz-Antworten als Notiz am HubSpot-Kontakt landen (Setter eröffnen mit dem Quiz-Resultat)
