@@ -364,7 +364,13 @@ SHEETS['prognose'] = {
 
 // Funnels ohne Zap: Slug -> lead_quelle in HubSpot
 // ki-plan: die Antworten stehen in der Setter-Notiz von /api/ki-plan, darum keine zweite Notiz über HUBSPOT_NOTIZ.
-const HUBSPOT_DIRECT: Record<string, string> = { prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung', 'ki-plan': 'KI-Plan' };
+// koerperalter + insulin-check: ihre Zaps legen seit 06./07.12.2026 keine Kontakte mehr an (14+ Leads fehlten),
+// darum direkt. Quelle wortgleich wie der Zap, damit die Workflows "<Quelle> -> Deal erstellen" weiter greifen.
+// Läuft der Zap wieder, schreiben beide auf denselben Kontakt (Upsert per E-Mail), kein Duplikat.
+const HUBSPOT_DIRECT: Record<string, string> = {
+  prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung', 'ki-plan': 'KI-Plan',
+  koerperalter: 'Körperalter', 'insulin-check': 'Insulin-Check',
+};
 
 // Funnels, deren Quiz-Antworten als Notiz am HubSpot-Kontakt landen (Setter eröffnen mit dem Quiz-Resultat)
 const HUBSPOT_NOTIZ: Record<string, [string, string][]> = {
