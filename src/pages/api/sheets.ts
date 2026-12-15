@@ -364,12 +364,20 @@ SHEETS['prognose'] = {
 
 // Funnels ohne Zap: Slug -> lead_quelle in HubSpot
 // ki-plan: die Antworten stehen in der Setter-Notiz von /api/ki-plan, darum keine zweite Notiz über HUBSPOT_NOTIZ.
-// koerperalter + insulin-check: ihre Zaps legen seit 06./07.12.2026 keine Kontakte mehr an (14+ Leads fehlten),
-// darum direkt. Quelle wortgleich wie der Zap, damit die Workflows "<Quelle> -> Deal erstellen" weiter greifen.
-// Läuft der Zap wieder, schreiben beide auf denselben Kontakt (Upsert per E-Mail), kein Duplikat.
+// Seit 15.12.2026 laufen ALLE Funnels mit HubSpot-Anbindung direkt, Zapier ist abgelöst (Ansage Philipp).
+// Anlass: die Zaps Körperalter + Insulin-Check legten ab 06./07.12. keine Kontakte mehr an.
+// Quelle wortgleich wie der frühere Zap (aus der Property-Historie der Zap-Kontakte gelesen), damit die
+// Workflows "<Quelle> -> Deal erstellen" weiter greifen. Felder wie der Zap: Name, Telefon, Quelle, Datumsfelder.
+// Ohne HubSpot (nie per Zap angebunden): longevity, nervensystem, koerpertyp-test, nach-der-spritze, webinar, partner.
 const HUBSPOT_DIRECT: Record<string, string> = {
   prognose: 'Prognose', auswertung: 'Auswertung', 'abnehm-auswertung': 'Auswertung', 'ki-plan': 'KI-Plan',
   koerperalter: 'Körperalter', 'insulin-check': 'Insulin-Check',
+  'schilddruesen-report': 'Schilddrüse', 'figur-check': 'Schilddrüse', 'figur-check-einladung': 'Schilddrüse',
+  'stoffwechsel-report': 'Stoffwechsel 2026', 'koerper-report': 'Stoffwechsel 2026',
+  bauchfett: 'bauchfett',
+  'ab-40': 'Schalter', 'so-funktioniert-fot': 'Schalter', 'schilddruesen-analyse': 'Schalter',
+  'modus-check': 'WebseiteNeu',
+  workshop: '1zu1Workshop', 'workshop-c': '1zu1Workshop',
 };
 
 // Funnels, deren Quiz-Antworten als Notiz am HubSpot-Kontakt landen (Setter eröffnen mit dem Quiz-Resultat)
@@ -588,15 +596,25 @@ const handleLead: APIRoute = async ({ request }) => {
       liveLink = jam;
     }
 
-    // HubSpot direkt statt Zapier: das Prognose-Sheet hängt an keinem Zap (Lücke seit 20.10.).
-    // Der Workflow "Prognose -> Deal erstellen" in HubSpot legt danach Deal und Setter an.
+    // HubSpot direkt statt Zapier (alle Funnels seit 15.12.2026).
+    // Der Workflow "<Quelle> -> Deal erstellen" in HubSpot legt danach Deal und Setter an.
+    // 3 Versuche wie beim Dashboard-Insert: HubSpot-Suche hat ein Sekundenlimit, gleichzeitige Leads laufen sonst in 429.
     const hubspotToken = import.meta.env.HUBSPOT_TOKEN;
-    if (hubspotToken && HUBSPOT_DIRECT[lpSlug]) {
+    if (!hubspotToken && HUBSPOT_DIRECT[lpSlug]) console.error('[sheets] HUBSPOT_TOKEN fehlt, Lead nicht in HubSpot', lpSlug);
+    if (hubspotToken && HUBSPOT_DIRECT[lpSlug] && !followUp) {
       const [vorname, nachname] = splitName(data.name);
       const felder = HUBSPOT_NOTIZ[lpSlug];
-      waitUntil(upsertHubspotContact(hubspotToken, {
-        vorname, nachname, email: data.email, phone: data.phone || '', quelle: HUBSPOT_DIRECT[lpSlug],
-      }).then((kontakt: any) => {
+      const lead = { vorname, nachname, email: data.email, phone: data.phone || '', quelle: HUBSPOT_DIRECT[lpSlug] };
+      waitUntil((async () => {
+        const delays = [0, 2000, 6000];
+        for (let i = 0; ; i++) {
+          if (delays[i]) await new Promise((r) => setTimeout(r, delays[i]));
+          try { return await upsertHubspotContact(hubspotToken, lead); } catch (e: any) {
+            if (i === delays.length - 1) throw e;
+            console.warn(`[sheets] HubSpot Versuch ${i + 1}`, lpSlug, e?.message || e);
+          }
+        }
+      })().then((kontakt: any) => {
         if (!felder || !kontakt?.id) return;
         const a = data.answers || {};
         const zeilen = felder.filter(([k]) => a[k]).map(([k, label]) => `${label}: ${String(a[k]).slice(0, 300)}`);
