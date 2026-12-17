@@ -16,6 +16,8 @@ function mitAb(data: any): Record<string, any> {
   const t = typeof data?.ab?.test === 'string' ? data.ab.test.slice(0, 80) : '';
   const v = typeof data?.ab?.variant === 'string' ? data.ab.variant.slice(0, 20) : '';
   if (t && v && !a.ab_test) { a.ab_test = t; a.ab_variant = v; }
+  // WhatsApp-Opt-in mitschreiben: der Bot-Watchdog zählt nur Leads mit Haken (seit fc-whatsapp-freiwillig ist er optional)
+  if (typeof data?.wa_optin === 'boolean') a.wa_optin = data.wa_optin;
   return a;
 }
 
